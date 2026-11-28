@@ -2,7 +2,7 @@
 const UPD_GH='https://api.github.com/repos/jake750/Thabat/releases/latest';
 async function updLatest(){const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
   try{const r=await fetch(UPD_GH,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json(),a=n=>{const x=(j.assets||[]).find(y=>y.name===n);return x&&x.browser_download_url};
-    return{ver:String(j.tag_name||'').replace(/^v/,''),apk:a('Thabat.apk'),win:a('Thabat-Windows.zip'),mac:a('Thabat-Mac.zip'),page:j.html_url||'https://github.com/jake750/Thabat/releases/latest'}}finally{clearTimeout(tm)}}
+    return{ver:String(j.tag_name||'').replace(/^v/,''),apk:a('Thabat.apk'),win:a('Thabat-Windows.zip'),mac:a('Thabat-Mac.zip'),linux:a('Thabat-Linux.zip'),page:j.html_url||'https://github.com/jake750/Thabat/releases/latest'}}finally{clearTimeout(tm)}}
 /* Windows: the helper downloads the release zip and replaces the program files; an older helper without /selfupdate gets the zip link instead */
 async function updApply(L){
   if(ANDROID){if(L.apk)openExt(L.apk);else openExt(L.page);return}

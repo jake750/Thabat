@@ -73,5 +73,5 @@ const QA11={last:0};
 {const _r=qRenderMP;qRenderMP=function(el,...a){const r=_r(el,...a);try{setTimeout(qa11yPaint,0)}catch(e){}return r}}
 
 /* 160 · Mac: the launcher itself now offers the update (Thabat.command, 3.96); the «update now» window says so first */
-{const _m=macUpdHelp;macUpdHelp=function(...a){const r=_m(...a);try{const b=$('#infoBox .machow');if(b&&!$('#macAuto'))b.insertAdjacentHTML('beforebegin',`<p id="macAuto" class="tsmtop">${esc(t('mac.auto'))}</p>`)}catch(e){}return r}}
+{const _m=macUpdHelp;macUpdHelp=function(...a){const r=_m(...a);try{const b=$('#infoBox .machow');if(b&&!$('#macAuto'))b.insertAdjacentHTML('beforebegin',`<p id="macAuto" class="tsmtop">${esc(t(LINUX?'lnx.auto':'mac.auto'))}</p>`)}catch(e){}return r}}
 

@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-# Thabat video library server for macOS - created by jake750_
+# Thabat video library server for macOS and Linux - created by jake750_
 # Serves the folders you chose to your own devices (the phone on the same Wi-Fi, or anywhere through
 # Tailscale), like Thabat-Library.ps1 on Windows. Every request needs the secret token Thabat shows you;
 # files outside the chosen folders are never served. Port 47815.
-# Data: ~/Library/Application Support/Thabat (library.json, helper.key, thumbs/). Stop: create library.stop there.
+# Data: ~/Library/Application Support/Thabat on the Mac, ~/.local/share/thabat on Linux (3.186: the Linux zip ships this same file)
+# (library.json, helper.key, thumbs/). Stop: create library.stop there.
 import base64, json, os, re, secrets, socket, subprocess, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get('THABAT_LIB_PORT') or 47815)   # another port and folder only for tests
 HERE = os.environ.get('THABAT_LIB_HERE') or os.path.dirname(os.path.abspath(__file__))
-DIR = os.environ.get('THABAT_LIB_DIR') or os.path.expanduser('~/Library/Application Support/Thabat')
+LINUX = sys.platform.startswith('linux')
+DIR = os.environ.get('THABAT_LIB_DIR') or (os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'thabat') if LINUX
+                                            else os.path.expanduser('~/Library/Application Support/Thabat'))
 CFG = os.path.join(DIR, 'library.json')
 KEYF = os.path.join(DIR, 'helper.key')
 THUMBS = os.path.join(DIR, 'thumbs')
@@ -79,12 +82,43 @@ def resolve(cfg, i):
 
 def my_ips():
     ips = set()
-    try:
-        out = subprocess.run(['ifconfig'], capture_output=True, text=True, timeout=3).stdout
-        ips.update(re.findall(r'inet (\d+\.\d+\.\d+\.\d+)', out))
-    except Exception:
-        pass
+    # the Mac has ifconfig; Linux has «ip» (ifconfig is often missing there)
+    for cmd in (['ip', '-4', '-o', 'addr', 'show'], ['ifconfig']) if LINUX else (['ifconfig'],):
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=3).stdout
+            ips.update(re.findall(r'inet (\d+\.\d+\.\d+\.\d+)', out))
+        except Exception:
+            pass
+        if ips:
+            break
+    if not ips:
+        try:   # the address used to reach the network (a UDP «connect» sends nothing)
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.connect(('192.0.2.1', 9))
+            ips.add(s.getsockname()[0])
+            s.close()
+        except Exception:
+            pass
     return sorted(ip for ip in ips if not ip.startswith('127.') and not ip.startswith('169.254.'))
+
+
+def reveal(full, folder):
+    """Open a file, or show it in its folder (Finder on the Mac; the file manager on Linux)."""
+    if not LINUX:
+        subprocess.Popen(['open', '-R', full] if folder and not os.path.isdir(full) else ['open', full])
+        return
+    q = dict(stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    if folder and not os.path.isdir(full):
+        try:   # GNOME Files, Dolphin and others select the file through this standard D-Bus call
+            uri = 'file://' + urllib.parse.quote(full)
+            r = subprocess.run(['gdbus', 'call', '--session', '--dest', 'org.freedesktop.FileManager1', '--object-path', '/org/freedesktop/FileManager1',
+                                '--method', 'org.freedesktop.FileManager1.ShowItems', "['%s']" % uri.replace("'", '%27'), ''], timeout=5, **q)
+            if r.returncode == 0:
+                return
+        except Exception:
+            pass
+        full = os.path.dirname(full)
+    subprocess.Popen(['xdg-open', full], **q)
 
 
 def walk(ri, root, d, depth, count):
@@ -259,7 +293,7 @@ class H(BaseHTTPRequestHandler):
             full = resolve(cfg, q.get('id', ''))
             if not full:
                 return self.fail(404, 'path')
-            subprocess.Popen(['open', '-R', full] if q.get('folder') == '1' and not os.path.isdir(full) else ['open', full])
+            reveal(full, q.get('folder') == '1')
             return self.js({'ok': True})
         if q.get('t') != cfg['token']:
             return self.fail(403, 'token')
@@ -417,7 +451,8 @@ if __name__ == '__main__':
     save_cfg(load_cfg())
     KEY = the_key()
     try:
-        NAME = subprocess.run(['scutil', '--get', 'ComputerName'], capture_output=True, text=True, timeout=3).stdout.strip() or socket.gethostname()
+        NAME = (subprocess.run(['hostnamectl', '--pretty'] if LINUX else ['scutil', '--get', 'ComputerName'], capture_output=True, text=True, timeout=3).stdout.strip()
+                or socket.gethostname())
     except Exception:
         NAME = socket.gethostname()
     try:

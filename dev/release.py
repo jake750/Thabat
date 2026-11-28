@@ -13,6 +13,8 @@ What it does:
      the files in dev/mac/ (launchers, icon, read-me) replace or join the Mac zip,
      and the files in dev/win/ (helper, library server, Thabat.bat) the Windows zip
      and dev/vendor/pdfjs/ (pdf.js, loaded only when a book opens) goes to Thabat/pdfjs/ in both
+     Thabat-Linux.zip (3.186): the Mac zip just built without the Mac launchers, plus dev/linux/
+     (launchers, installer, icon, read-me); thabat-library.py is shared with the Mac
   4. Thabat.apk: android/base.apk with assets/www/Thabat.html swapped in (and assets/www/pdfjs/ added),
      zipaligned and signed with android/thabat-signing.keystore (alias thabat)
   5. copies the build into the owner's personal copy, after backing it up
@@ -57,7 +59,7 @@ def swap(src, out, name, html, drop_meta=False):
 
 
 def put_files(path, folder, prefix):
-    """Replace or add every file of folder in the zip under prefix; .command files stay executable."""
+    """Replace or add every file of folder in the zip under prefix; .command and .sh files stay executable."""
     new = {prefix + n: os.path.join(folder, n) for n in os.listdir(folder) if os.path.isfile(os.path.join(folder, n))}
     tmp = path + '.tmp'
     with zipfile.ZipFile(path) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zo:
@@ -67,7 +69,7 @@ def put_files(path, folder, prefix):
         for name, src in sorted(new.items()):
             it = zipfile.ZipInfo(name, date_time=time.localtime(os.path.getmtime(src))[:6])
             it.create_system = 3
-            it.external_attr = (0o100755 if name.endswith('.command') else 0o100644) << 16
+            it.external_attr = (0o100755 if name.endswith(('.command', '.sh')) else 0o100644) << 16
             it.compress_type = zipfile.ZIP_DEFLATED
             zo.writestr(it, open(src, 'rb').read())
     os.replace(tmp, path)
@@ -92,6 +94,22 @@ def put_tree(path, folder, prefix):
             it.compress_type = zipfile.ZIP_DEFLATED
             zo.writestr(it, open(src, 'rb').read())
     os.replace(tmp, path)
+
+
+def linux_zip():
+    """Thabat-Linux.zip from the Mac zip just built: the same page, mushaf/, tafsir/, pdf.js and data files,
+    without the Mac launchers (every file of dev/mac/ except the library server, which runs on Linux too), plus dev/linux/."""
+    mac_only = {'Thabat/' + n for n in os.listdir(os.path.join(ROOT, 'dev', 'mac')) if n != 'thabat-library.py'}
+    with zipfile.ZipFile('Thabat-Mac.zip') as zi, zipfile.ZipFile('Thabat-Linux.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zo:
+        for it in zi.infolist():
+            if it.filename not in mac_only:
+                zo.writestr(it, zi.read(it), compress_type=it.compress_type)
+    put_files('Thabat-Linux.zip', os.path.join(ROOT, 'dev', 'linux'), 'Thabat/')
+    with zipfile.ZipFile('Thabat-Linux.zip') as z:
+        names = set(z.namelist())
+    for n in ('Thabat.html', 'Thabat.sh', 'install.sh', 'thabat-library.py', 'thabat.png', 'LICENSE.txt'):
+        assert 'Thabat/' + n in names, n + ' missing from Thabat-Linux.zip'
+    assert not any(n.endswith('.command') for n in names), 'a Mac launcher in Thabat-Linux.zip'
 
 
 def ver_in(data):
@@ -138,6 +156,8 @@ def main():
     for z in ('Thabat-Windows.zip', 'Thabat-Mac.zip'):
         put_tree(z, VENDOR, 'Thabat/pdfjs/')
         put_files(z, DATA, 'Thabat/')
+    linux_zip()
+    print('Thabat-Linux.zip built')
     if not no_apk:
         if not os.environ.get('THABAT_KS_PASS'):
             sys.exit('Set THABAT_KS_PASS (ask the owner) or pass --no-apk')
@@ -187,7 +207,7 @@ def main():
         print('installed copy updated (%LOCALAPPDATA%\\Programs\\Thabat; old page in Thabat.html.bak)')
     print('versions:')
     print('  Thabat.html        ', ver_in(html))
-    for z in ('Thabat-Windows.zip', 'Thabat-Mac.zip'):
+    for z in ('Thabat-Windows.zip', 'Thabat-Mac.zip', 'Thabat-Linux.zip'):
         print(f'  {z:<19}', ver_in(zipfile.ZipFile(z).read('Thabat/Thabat.html')))
     if not no_apk:
         print('  Thabat.apk         ', ver_in(zipfile.ZipFile('Thabat.apk').read('assets/www/Thabat.html')))

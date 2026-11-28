@@ -53,7 +53,7 @@ document.addEventListener('paste',e=>{try{if(curView()!=='today'||$('.modal.on')
 
 /* 247: the PC course «⋯» opens its folder in Explorer (Finder on a Mac) */
 {const _lm=lshMenu;lshMenu=function(anchor,html,...a){const p=_lm(anchor,html,...a);try{if(anchor&&anchor.id==='lshPcM'&&p&&!p.querySelector('[data-k14of]')&&LIB.open&&LIB.via==='pc'){
-  p.insertAdjacentHTML('beforeend',`<button data-k14of="1">📂 ${t(MAC?'k14.ofMac':'k14.of')}</button>`);p.querySelector('[data-k14of]').onclick=()=>{closePP();const id=LIB.open;libFetch(libU('/open?id='+encodeURIComponent(id))).then(r=>{if(!r||!r.ok)toast(t('k14.ofFail'))}).catch(()=>toast(t('k14.ofFail')))}}}catch(e){}return p}}
+  p.insertAdjacentHTML('beforeend',`<button data-k14of="1">📂 ${t(LINUX?'lnx.of':MAC?'k14.ofMac':'k14.of')}</button>`);p.querySelector('[data-k14of]').onclick=()=>{closePP();const id=LIB.open;libFetch(libU('/open?id='+encodeURIComponent(id))).then(r=>{if(!r||!r.ok)toast(t('k14.ofFail'))}).catch(()=>toast(t('k14.ofFail')))}}}catch(e){}return p}}
 
 /* 250: restart the helper from Thabat, even when it does not answer */
 function k14HelperCmd(){let p='';try{p=decodeURIComponent(location.pathname).replace(/^\/+/,'').replace(/\//g,'\\');p=p.replace(/[^\\]*$/,'')}catch(e){}return`powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${p}Thabat-Helper.ps1"`}
@@ -105,11 +105,11 @@ function k14MvOpen(tab){tab=tab||'old';const ck=k14MvCk(),roots=(LIBS().roots||[
     +st('o2',`<small>${SY.token?t('k14.mv.o2on'):t('k14.mv.o2off')}</small><div class="row k14r">${SY.token?`<button class="btn sm" data-k14a="sync">☁ ${t('k14.mv.sync')}</button>`:''}${!MAC?`<button class="btn sm ghost" data-k14a="lan">📶 ${t('k14.mv.lan')}</button>`:''}</div>`)
     +st('o3',roots.length?`<small>${t('k14.mv.o3s')}</small><pre class="k14cmd" dir="ltr">${esc(roots.join('\n'))}</pre><div class="row k14r"><button class="btn sm" data-k14a="roots">${t('k14.copy')}</button></div>`:`<small>${t('k14.mv.o3n')}</small>`)
     +st('o4',`<small>${t('k14.mv.o4s',books)}</small>`);
-  const neu=st('n1',`<small>${t(MAC?'k14.mv.n1m':'k14.mv.n1s')}</small><pre class="k14cmd" dir="ltr">${esc(MAC?MAC_CMD:setup)}</pre><div class="row k14r"><button class="btn sm" data-k14a="cplink">${t('k14.copy')}</button></div>`)
+  const neu=st('n1',`<small>${t(MAC?'k14.mv.n1m':'k14.mv.n1s')}</small><pre class="k14cmd" dir="ltr">${esc(MAC?deskCmd():setup)}</pre><div class="row k14r"><button class="btn sm" data-k14a="cplink">${t('k14.copy')}</button></div>`)
     +st('n2',`<small>${t('k14.mv.n2s')}</small><div class="row k14r"><button class="btn sm pri" data-k14a="imp">⤒ ${t('k14.mv.imp')}</button></div>`)
     +st('n3',`<small>${t('k14.mv.n3s')}</small><div class="row k14r"><button class="btn sm" data-k14a="lib">🎬 ${t('k14.mv.lib')}</button></div>`)
     +st('n4',`<small>${t('k14.mv.n4s')}</small><div class="row k14r"><button class="btn sm" data-k14a="dir">📁 ${t('k14.mv.dir')}</button></div>`)
-    +st('n5',`<small>${t(MAC?'k14.mv.n5m':'k14.mv.n5s')}</small>`);
+    +st('n5',`<small>${t(MAC?(LINUX?'lnx.n5':'k14.mv.n5m'):'k14.mv.n5s')}</small>`);
   const done=K14MV.filter(k=>ck[k]).length;
   openInfo('🚚 '+t('k14.mvT'),`<div class="k14mv"><p class="muted">${t('k14.mvSub')}</p><div class="k14tabs" role="tablist"><button role="tab" class="${tab==='old'?'on':''}" data-k14t="old">${t('k14.mvOld')}</button><button role="tab" class="${tab==='new'?'on':''}" data-k14t="new">${t('k14.mvNew')}</button></div>
     <div class="k14bar"><i style="width:${Math.round(done/K14MV.length*100)}%"></i></div>${tab==='old'?old:neu}<div class="row k14r"><button class="btn sm ghost" data-k14a="reset">↺ ${t('k14.mvReset')}</button></div></div>`);
@@ -122,7 +122,7 @@ function k14MvOpen(tab){tab=tab||'old';const ck=k14MvCk(),roots=(LIBS().roots||[
     else if(a==='sync'){await syncNow({force:true});mark('o2');toast(t('k14.mv.synced'));k14MvOpen(tab)}
     else if(a==='lan'){closeInfo2();openLan()}
     else if(a==='roots'){try{await navigator.clipboard.writeText(roots.join('\n'));toast(t('k14.copied'))}catch(e){}mark('o3')}
-    else if(a==='cplink'){try{await navigator.clipboard.writeText(MAC?MAC_CMD:setup);toast(t('k14.copied'))}catch(e){}}
+    else if(a==='cplink'){try{await navigator.clipboard.writeText(MAC?deskCmd():setup);toast(t('k14.copied'))}catch(e){}}
     else if(a==='imp'){closeInfo2();$('#importIn').click()}
     else if(a==='lib'){closeInfo2();openLibSetup()}
     else if(a==='dir'){closeInfo2();showView('set');setTimeout(()=>{const p=$('#pickFolder');if(p)p.click()},400)}
