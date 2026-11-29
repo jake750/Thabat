@@ -26,4 +26,4 @@ E · Languages
 13. The next language (id, ur, fr, fa, ms, bn, de, es, it, zh, ja): he picks one, one release.
 
 ## His picks
-2026-11-29: 6, 7, 8, 9, 10, 11, 12. Built 6–11 as 3.189.0; 12 = a device checklist page after the release. 1–5 and 13 not picked (1–5 stay open in CLAUDE.md «Waiting on him»; 13 waits until he asks).
+2026-11-29: 6, 7, 8, 9, 10, 11, 12. Built 6–11 as 3.189.0; 12 = device checklist page `dev/lists/2026-11-29-device-checklist.html`, published as artifact https://claude.ai/artifact/PXWBh3tDceKArAZv3MztnW (62 items in 4 groups; his ticks live in its db doc `checks/main`: read it with ArtifactData when he says he finished). 1–5 and 13 not picked (1–5 stay open in CLAUDE.md «Waiting on him»; 13 waits until he asks).

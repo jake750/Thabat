@@ -1,0 +1,296 @@
+<title>فحص ثبات على أجهزتك</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; sticky tally bar; each device a section of rows, each row = text + three-way verdict */
+:root{
+  --bg:#eef2ef; --card:#fbfcfb; --fg:#17231e; --muted:#5b6b64; --line:#d5ddd8;
+  --accent:#0f6b55; --accent-soft:#d9ece5; --gold:#a87a1c;
+  --ok:#1f7a4d; --ok-soft:#dcefe3; --bad:#b2402f; --bad-soft:#f6e0db; --skip:#6d7a74; --skip-soft:#e6eae8;
+  --f-display:"Reem Kufi","Cairo",system-ui,sans-serif;
+  --f-body:"Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1714; --card:#15211d; --fg:#e4ece8; --muted:#97a8a0; --line:#26352f;
+  --accent:#4cc3a0; --accent-soft:#173a30; --gold:#d9ad55;
+  --ok:#5fcf93; --ok-soft:#173527; --bad:#f08a76; --bad-soft:#3d1f1a; --skip:#9aa8a2; --skip-soft:#222d29; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1714; --card:#15211d; --fg:#e4ece8; --muted:#97a8a0; --line:#26352f;
+  --accent:#4cc3a0; --accent-soft:#173a30; --gold:#d9ad55;
+  --ok:#5fcf93; --ok-soft:#173527; --bad:#f08a76; --bad-soft:#3d1f1a; --skip:#9aa8a2; --skip-soft:#222d29; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15.5px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:860px;margin:0 auto}
+header{padding-block:36px 18px;display:grid;gap:6px}
+.eyebrow{font-size:13px;color:var(--muted);letter-spacing:.02em;display:flex;gap:10px;flex-wrap:wrap}
+.eyebrow b{color:var(--accent);font-weight:700}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,6vw,40px);line-height:1.25;margin:0;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:62ch}
+.lead strong{color:var(--fg)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.tally{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-variant-numeric:tabular-nums}
+.t{display:flex;align-items:baseline;gap:6px;font-size:14px;color:var(--muted)}
+.t b{font-size:20px;font-weight:700;color:var(--fg)}
+.t.ok b{color:var(--ok)} .t.bad b{color:var(--bad)}
+.meter{flex:1 1 160px;height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:flex;min-width:120px}
+.meter i{display:block;height:100%}
+.meter .mo{background:var(--ok)} .meter .mb{background:var(--bad)} .meter .ms{background:var(--skip)}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:3px 12px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.saved{font-size:12.5px;color:var(--muted)}
+.saved.err{color:var(--bad)}
+section{margin-top:30px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:2px solid var(--accent)}
+h2{font-family:var(--f-display);font-weight:600;font-size:22px;margin:0}
+.sh small{color:var(--muted);font-variant-numeric:tabular-nums;font-size:13.5px}
+.sub{margin:8px 0 0;color:var(--muted);font-size:14px}
+ol.items{list-style:none;margin:0;padding:0}
+li.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+li.it[hidden]{display:none!important}
+.txt{min-width:0}
+.ver{font-family:var(--f-mono);font-size:11.5px;color:var(--gold);direction:ltr;unicode-bidi:isolate;margin-inline-end:6px}
+.what{font-weight:600}
+.how{display:block;color:var(--muted);font-size:13.5px;line-height:1.65}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card);align-self:center}
+.seg button{font:inherit;font-size:13px;border:0;background:transparent;color:var(--muted);padding:5px 11px;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.seg button+button{border-inline-start:1px solid var(--line)}
+.seg button svg{width:13px;height:13px;flex:none}
+.seg button[aria-pressed="true"].o{background:var(--ok-soft);color:var(--ok);font-weight:700}
+.seg button[aria-pressed="true"].b{background:var(--bad-soft);color:var(--bad);font-weight:700}
+.seg button[aria-pressed="true"].s{background:var(--skip-soft);color:var(--skip);font-weight:700}
+.note{grid-column:1/-1;display:grid;gap:4px}
+.note label{font-size:12.5px;color:var(--bad)}
+.note textarea{font:inherit;font-size:14px;width:100%;min-height:62px;resize:vertical;border:1px solid var(--bad);border-radius:8px;background:var(--card);color:var(--fg);padding:8px 10px}
+li.it.st-ok .what{color:var(--muted)}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.report{margin-top:40px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px}
+.report h2{font-size:20px}
+.report p{margin:0;color:var(--muted);font-size:14px}
+.report pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:var(--f-body);font-size:13.5px;background:var(--bg);border-radius:10px;padding:12px;max-height:320px;overflow:auto;min-width:0}
+.btn{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:9px;background:var(--accent);color:var(--card);padding:7px 16px;cursor:pointer;justify-self:start}
+.empty{color:var(--muted);font-size:14px;padding:16px 0}
+@media (max-width:560px){
+  li.it{grid-template-columns:minmax(0,1fr)}
+  .seg{justify-self:start}
+}
+@media (prefers-reduced-motion:no-preference){.meter i{transition:width .3s ease}}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+<header>
+  <div class="eyebrow"><span>بعد الإصدار <b>3.189.0</b></span><span id="today"></span></div>
+  <h1>فحص ثبات على أجهزتك</h1>
+  <p class="lead">كل ما صدر منذ <strong>3.125</strong> ولم يُجرَّب على هاتفك وحاسوبك، مرتّبًا حسب الجهاز. جرّب البند ثم اختر «يعمل» أو «لا يعمل» أو «تخطٍّ»، واكتب ما رأيت إن لم يعمل. الاختيارات تُحفظ هنا وتظهر على الجهاز الآخر، وأقرؤها أنا مباشرة: يكفي أن تقول «خلصت الفحص».</p>
+</header>
+
+<div class="bar" id="bar">
+  <div class="tally">
+    <span class="t ok"><b id="nOk">0</b> يعمل</span>
+    <span class="t bad"><b id="nBad">0</b> لا يعمل</span>
+    <span class="t"><b id="nSkip">0</b> تخطٍّ</span>
+    <span class="t"><b id="nLeft">0</b> باقٍ</span>
+    <span class="meter" aria-hidden="true"><i class="mo" id="mOk"></i><i class="mb" id="mBad"></i><i class="ms" id="mSkip"></i></span>
+  </div>
+  <div class="row2">
+    <div class="filters" role="group" aria-label="عرض">
+      <button class="chip" id="fAll" data-f="all" aria-pressed="true">الكل</button>
+      <button class="chip" id="fLeft" data-f="left" aria-pressed="false">الباقي</button>
+      <button class="chip" id="fBad" data-f="bad" aria-pressed="false">ما لم يعمل</button>
+    </div>
+    <span class="saved" id="saved">يُحمَّل…</span>
+  </div>
+</div>
+
+<main id="groups"></main>
+
+<div class="report">
+  <h2>ما لم يعمل</h2>
+  <p>هذا النص يتكوّن وحده من اختياراتك. أقرؤه من هنا، وإن أردت إرساله في المحادثة فانسخه.</p>
+  <pre id="rep"></pre>
+  <button class="btn" id="copy">انسخ النص</button>
+</div>
+</div>
+
+<script>
+const GROUPS=[
+ {id:'p',name:'الهاتف (أندرويد)',sub:'بعد تثبيت Thabat.apk الأخير (3.189). الودجتات تُضاف بالضغط المطوّل على الشاشة الرئيسية ← الأدوات.',items:[
+  ['p1','3.125 · 3.135','ودجت «تابع»','يعرض الدرس أو الكتاب الحالي مع الغلاف والصفحة، والنقر عليه يفتحه في مكانه.'],
+  ['p2','3.128','ودجت «العدّ التنازلي»','أقرب مناسبة بعدد أيامها، والتاليتان تحتها.'],
+  ['p3','3.167','ودجت «مهام الفترة»','مهام الفترة الحالية بين الصلوات، وزرّ الإنجاز يعمل من الشاشة الرئيسية.'],
+  ['p4','3.129','معاينة الودجتات','قائمة الأدوات تعرض شكل كل ودجت ببيانات مثال قبل وضعه.'],
+  ['p5','3.167','ودجت بلا خلفية وحجم الخط','غيّرهما من إعدادات الودجت، ويتغيّر الودجت على الشاشة.'],
+  ['p6','3.129','تذكيرات مجمّعة','عدة تذكيرات متتابعة تظهر تحت إشعار واحد.'],
+  ['p7','3.167','«أجّل الكل ساعة»','من أي تذكير: تختفي التذكيرات وتعود بعد ساعة.'],
+  ['p8','3.167','إشعار المؤقّت','يعرض اسم المهمة والفئة أثناء الجلسة.'],
+  ['p9','3.167','إشعار «الدرس التالي»','يأتي في وقت الدرس اليومي الذي حدّدته.'],
+  ['p10','3.167','مشاركة PDF إلى ثبات','من مدير الملفات: «مشاركة» أو «فتح بـ» ثبات، فيصير كتابًا باسم مختصر تختاره.'],
+  ['p11','3.167','المكتبة والهاتف أفقي','قائمة الدروس بجانب المشغّل.'],
+  ['p12','3.167','خفض السطوع ليلًا في الكتب','في القراءة الليلية يخفّ سطوع الشاشة، ويعود عند الخروج.'],
+  ['p13','3.125','الشاشة مضاءة في المصحف','لا تنطفئ الشاشة وأنت تقرأ.'],
+  ['p14','3.125','روابط thabat://','رابط صفحة مصحف أو ملاحظة أو درس يفتح المكان الصحيح.'],
+  ['p15','3.144 · 3.147','الأزرار فوق لوحة المفاتيح','عند كتابة مهمة تظهر أزرار سريعة، وعند كتابة ملاحظة يظهر شريط التنسيق فوق اللوحة، ولا يغطّيان النص.'],
+  ['p16','3.169','تكبير النص الصغير','الضغط المطوّل على نص صغير يكبّره.'],
+  ['p17','3.185','شريط الآية','ضغط مطوّل على آية في المصحف النصي وفي قالون المصوّر: يظهر الشريط فوقها، والتمييز يحفظها في العلامات بلونها.'],
+  ['p18','3.145','نقر الصلاة','نقرة تسجّل الصلاة في وقتها، والضغط المطوّل يفتح القائمة.'],
+  ['p19','3.150','العنوان عند التمرير','عنوان الصفحة يصغر إلى شريط أعلى الشاشة حين تمرّر.'],
+  ['p20','3.178 · 3.189','السلاسة والحرارة','الحركة بلا تقطيع، واترك «اليوم» مفتوحًا خمس دقائق: لا يسخن الهاتف ولا تنزل البطارية بسرعة.'],
+  ['p21','3.176','الأزرار ترتدّ','كل زرّ ينضغط ويرتدّ حتى مع لمسة سريعة.'],
+  ['p22','3.148','صفوف الدروس للإبهام','صفوف الدورة كبيرة كفاية للضغط بالإبهام دون خطأ.']
+ ]},
+ {id:'w',name:'الحاسوب (ويندوز)',sub:'بعد تشغيل Thabat-Setup.exe الأخير. قِس على شاشتك 1920×1040 بتكبير 125٪.',items:[
+  ['w1','3.137','أيقونة الدرج','تعرض ما عملته اليوم من هدفك، مع شريط صغير يمتلئ.'],
+  ['w2','3.168','قائمة أيقونة الدرج','«ملاحظة سريعة إلى صندوق الوارد» و«زامن الآن» يعملان.'],
+  ['w3','3.168','حجم النافذة وموضعها','أغلق ثبات وافتحه: تعود النافذة بالحجم والمكان نفسيهما.'],
+  ['w4','3.168','سحب صورة أو لصقها','اسحب صورة من المتصفح إلى «اليوم» أو الصقها: تصير ملاحظة بها.'],
+  ['w5','3.168','فتح مجلد الدورة','يفتح المستكشف في مجلد الدورة الصحيح.'],
+  ['w6','3.168','تنبيهات ويندوز المجمّعة','التنبيهات المتتابعة تأتي تنبيهًا واحدًا.'],
+  ['w7','3.168','«أعد تشغيل المساعد»','يعيد المساعد ويعود الاتصال خلال ثوانٍ.'],
+  ['w8','3.168','معاينة النسخة الاحتياطية','قبل الاستعادة: معاينة النسخة وحجمها وتاريخها، ونسخ مجلد النسخ. لا تستعد شيئًا، المعاينة تكفي.'],
+  ['w9','3.125','«افتح بثبات» لملفات PDF','الزرّ الأيمن على ملف PDF في المستكشف يفتحه كتابًا في ثبات.'],
+  ['w10','3.139','بطاقات الروابط في الملاحظات','الرابط وحده في سطره يصير بطاقة بعنوان الصفحة وصورتها، ورابط يوتيوب بصورته، ورابط خريطة بخريطة صغيرة.'],
+  ['w11','3.142','النشر على الويب وحفظ المقال','انشر ملاحظة وافتح رابطها ثم أوقف النشر، واحفظ مقالًا من رابط ملاحظةً.'],
+  ['w12','3.133 · 3.137','Word والطباعة','تنزيل الملاحظة ملف Word يفتح سليمًا في Word، والطباعة من «⋯» تخرج صفحة نظيفة.'],
+  ['w13','3.133 · 3.147 · 3.138','اختصارات الملاحظة','Ctrl+F يبحث داخلها، Ctrl+E يبدّل بين التحرير والقراءة، Alt+↑/↓ ينقل الفقرة.'],
+  ['w14','3.160','ملاحظتان جنبًا إلى جنب','والمعاينة الجانبية عند المرور على ملاحظة.'],
+  ['w15','3.134 · 3.163','أدوات اللوح','Ctrl+Alt+C/V لنسخ النمط، المسطرة وخطوط الإرشاد، العرض التقديمي بين الإطارات، القطّارة.'],
+  ['w16','3.147 · 3.189','اللوح يتحرّك عند الحافة','اسحب عنصرًا إلى حافة اللوح فيتحرّك وحده، ويتوقف حين تفلت.'],
+  ['w17','3.158','السحب في التقويم','السحب مع Alt يعدّ الأيام، ومع Ctrl ينسخ الحدث.'],
+  ['w18','3.152','تفاصيل جزء الحفظ','مرّر المؤشّر على جزء في خريطة الحفظ فتظهر لوحة تفاصيله بجانبها.'],
+  ['w19','3.150 · 3.181 · 3.182','الصفحات العريضة','«اليوم» والملخّص والإعدادات لا تتجاوز عرضها، ورؤوس البطاقات الطويلة صفّان بلا تكسّر.'],
+  ['w20','3.188','أوقات جامعك من Mawaqit','زرّ البحث يفتح المتصفح على mawaqit.net، ولصق رابط جامعك يأخذ تقويمه السنوي.'],
+  ['w21','3.179','التحديث فوق النسخة الحالية','تثبيت Setup.exe الجديد يُبقي كل بياناتك، وتختفي نقطة التحديث من الإعدادات.']
+ ]},
+ {id:'b',name:'على الجهازين',sub:'جرّب كل بند على الهاتف والحاسوب. إن عمل على واحد فقط فاختر «لا يعمل» واكتب أيّهما.',items:[
+  ['b1','3.189','البيانات بعد التحديث','بعد التحديث: المهام والملاحظات والأيام السابقة كلها موجودة، وتبقى بعد إغلاق ثبات وفتحه.'],
+  ['b2','3.189','التراجع والإعادة','عدّل مهمة ثم تراجع (Ctrl+Z أو الزرّ): يعود التعديل، والإعادة ترجعه.'],
+  ['b3','3.189','تحدّي الأيام بعد منتصف الليل','أنشئ تحدّيًا بين منتصف الليل والفجر: يبدأ من يومك الحالي لا من الغد.'],
+  ['b4','3.189','عنوان «آية اليوم»','بدّل اللغة: العنوان يتبعها فورًا دون إعادة فتح.'],
+  ['b5','3.189','ضوء حواف الزجاج','يتحرك بهدوء على البطاقات، ويتوقف في وضع الأداء «خفيف» ومع «تقليل الحركة».'],
+  ['b6','3.165','«تابع من الهاتف / الحاسوب»','اقرأ صفحات من كتاب على جهاز، وبعد المزامنة يعرض الآخر المتابعة من تلك الصفحة.'],
+  ['b7','3.174','شاشة البداية','عند الفتح شاشة هادئة بألوانك ثم الصفحة كاملة، لا صفحة نصف محمّلة.'],
+  ['b8','3.180','لوحة الألوان','لون الفئة ولون التطبيق من اللوحة الداخلية، ويظهر اللون فور اختياره.'],
+  ['b9','3.184 · 3.185','المصحف النصي وشريط الآية','الخط أكبر بلا تداخل ولا خروج عن الصفحة، والنسخ والمشاركة والتفسير و«المزيد» تعمل.'],
+  ['b10','3.153','تذكير مهام الفترة','يأتي بعد أذان الصلاة بالدقائق التي اخترتها.'],
+  ['b11','3.144','تذكير السلسلة الذهبية','بعد العشاء، إن كانت السلسلة ستنقطع، يأتي تذكير بما بقي.'],
+  ['b12','3.170','«فحص شامل»','في صحة البيانات: يشغّل الفحوص كلها وينتهي بنتيجة.'],
+  ['b13','3.176 · 3.177','الحركة المرحة','النوافذ تخرج من زرّها وتستقرّ، والأقسام المطويّة تنفتح عنصرًا بعد عنصر، ولا وميض في البطاقات الزجاجية.']
+ ]},
+ {id:'l',name:'لينكس وماك',sub:'اختياري، إن توفّر لك جهاز. لم يُشغَّل شيء منها على جهاز حقيقي بعد.',items:[
+  ['l1','3.186','التثبيت على لينكس','سطر Terminal يثبّت ثبات في ~/Thabat، ويظهر في قائمة التطبيقات ويفتح في نافذته.'],
+  ['l2','3.186','«فتح باستخدام» لملفات PDF','على لينكس يفتح الملف كتابًا في ثبات.'],
+  ['l3','3.187','حزمة Thabat.rpm','على Fedora تُفتح بنقرتين وتثبّت ثبات.'],
+  ['l4','3.187','المساعد على لينكس','يعمل بـ Python 3: Mawaqit و«حدّث الآن» ونقل البيانات إلى الهاتف.'],
+  ['l5','3.187','الشريط العلوي','الصلاة القادمة في شريط GNOME أو KDE.'],
+  ['l6','3.168 · 3.187','ماك','فتح PDF من Finder، والمساعد و«حدّث الآن».']
+ ]}
+];
+const ALL=GROUPS.flatMap(g=>g.items.map(it=>({g,id:it[0],ver:it[1],what:it[2],how:it[3]})));
+const LBL={ok:'يعمل',bad:'لا يعمل',skip:'تخطٍّ'};
+const ICON={
+ ok:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
+ bad:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+ skip:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 8h9"/></svg>'};
+let ST={items:{}};let filt='all';
+
+/* dates: Hijri first, Gregorian under it with Maghrebi month names */
+const MG=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+function hij(d){try{return new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(d).replace(/\s*هـ$/,'')+' هـ'}catch(e){return ''}}
+function greg(d){return d.getDate()+' '+MG[d.getMonth()]+' '+d.getFullYear()}
+function when(ms){const d=new Date(ms);return hij(d)+' · '+greg(d)+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+document.getElementById('today').textContent=hij(new Date())+' · '+greg(new Date());
+
+function build(){
+  const box=document.getElementById('groups');
+  for(const g of GROUPS){
+    const s=document.createElement('section');s.id='g-'+g.id;
+    s.innerHTML='<div class="sh"><h2></h2><small id="c-'+g.id+'"></small></div><p class="sub"></p><ol class="items"></ol>';
+    s.querySelector('h2').textContent=g.name;s.querySelector('.sub').textContent=g.sub;
+    const ol=s.querySelector('ol');
+    for(const it of ALL.filter(x=>x.g===g)){
+      const li=document.createElement('li');li.className='it';li.id='i-'+it.id;
+      li.innerHTML='<div class="txt"><span class="ver"></span><span class="what"></span><span class="how"></span></div>'+
+        '<div class="seg" role="group">'+['ok','bad','skip'].map(k=>'<button type="button" id="b-'+it.id+'-'+k+'" class="'+k[0]+'" data-k="'+k+'" aria-pressed="false">'+ICON[k]+LBL[k]+'</button>').join('')+'</div>'+
+        '<div class="note" hidden><label for="n-'+it.id+'">ماذا رأيت؟</label><textarea id="n-'+it.id+'" placeholder="مثلًا: الودجت فارغ بعد إعادة تشغيل الهاتف"></textarea></div>';
+      li.querySelector('.ver').textContent=it.ver;li.querySelector('.what').textContent=it.what;li.querySelector('.how').textContent=it.how;
+      li.querySelector('.seg').setAttribute('aria-label',it.what);
+      li.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+        const cur=ST.items[it.id]||{};const k=b.dataset.k;const next=cur.s===k?'':k;
+        ST.items[it.id]={s:next,n:cur.n||''};render();queueSave();
+        if(next==='bad')setTimeout(()=>li.querySelector('textarea').focus(),0)});
+      li.querySelector('textarea').addEventListener('input',e=>{const cur=ST.items[it.id]||{s:'bad'};ST.items[it.id]={s:cur.s,n:e.target.value.slice(0,1000)};renderTally();queueSave(1200)});
+      ol.appendChild(li);
+    }
+    box.appendChild(s);
+  }
+}
+function stOf(id){return (ST.items[id]&&ST.items[id].s)||''}
+function render(){
+  for(const it of ALL){
+    const li=document.getElementById('i-'+it.id),s=stOf(it.id);
+    li.className='it'+(s?' st-'+s:'');
+    for(const k of ['ok','bad','skip'])document.getElementById('b-'+it.id+'-'+k).setAttribute('aria-pressed',String(s===k));
+    const nb=li.querySelector('.note'),ta=nb.querySelector('textarea');nb.hidden=s!=='bad';
+    if(document.activeElement!==ta)ta.value=(ST.items[it.id]&&ST.items[it.id].n)||'';
+    li.hidden=(filt==='left'&&s!=='')||(filt==='bad'&&s!=='bad');
+  }
+  renderTally();
+}
+function renderTally(){
+  const c={ok:0,bad:0,skip:0};for(const it of ALL){const s=stOf(it.id);if(c[s]!=null)c[s]++}
+  const n=ALL.length,left=n-c.ok-c.bad-c.skip;
+  nOk.textContent=c.ok;nBad.textContent=c.bad;nSkip.textContent=c.skip;nLeft.textContent=left;
+  mOk.style.width=(c.ok/n*100)+'%';mBad.style.width=(c.bad/n*100)+'%';mSkip.style.width=(c.skip/n*100)+'%';
+  for(const g of GROUPS){const its=ALL.filter(x=>x.g===g),done=its.filter(x=>stOf(x.id)).length,bad=its.filter(x=>stOf(x.id)==='bad').length;
+    document.getElementById('c-'+g.id).textContent=done+' من '+its.length+(bad?' · '+bad+' لا يعمل':'')}
+  for(const g of GROUPS){const sec=document.getElementById('g-'+g.id);sec.hidden=![...sec.querySelectorAll('li.it')].some(li=>!li.hidden)}
+  rep.textContent=reportText(c,left);
+}
+function reportText(c,left){
+  const bad=ALL.filter(it=>stOf(it.id)==='bad');
+  let t='فحص ثبات بعد 3.189.0: '+c.ok+' يعمل، '+c.bad+' لا يعمل، '+c.skip+' تخطٍّ، '+left+' باقٍ.\n';
+  if(!bad.length)return t+'\nلا شيء لم يعمل حتى الآن.';
+  for(const g of GROUPS){const b=bad.filter(x=>x.g===g);if(!b.length)continue;t+='\n'+g.name+':\n';
+    for(const it of b){const n=(ST.items[it.id].n||'').trim();t+='- ['+it.id+'] '+it.what+' ('+it.ver+')'+(n?': '+n:'')+'\n'}}
+  return t.trimEnd();
+}
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;
+  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()}));
+copy.addEventListener('click',()=>{const txt=rep.textContent;const done=()=>{copy.textContent='نُسخ';setTimeout(()=>copy.textContent='انسخ النص',1800)};
+  const sel=()=>{const r=document.createRange();r.selectNodeContents(rep);const s=getSelection();s.removeAllRanges();s.addRange(r);copy.textContent='حدّده الآن وانسخه'};
+  try{navigator.clipboard.writeText(txt).then(done,sel)}catch(e){sel()}});
+
+/* storage: shared doc in db (both devices + Claude read it); this browser's storage when db is absent */
+const LS='thabat-check-3189';let db=null,ref=null,timer=null,writing=false,again=false,dirty=false;
+function setSaved(t,err){saved.textContent=t;saved.classList.toggle('err',!!err)}
+function lsLoad(){try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v&&v.items)ST=v}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(ST))}catch(e){}}
+function queueSave(ms){dirty=true;clearTimeout(timer);timer=setTimeout(flush,ms||500)}
+async function flush(){
+  ST.at=Date.now();lsSave();
+  if(!ref){setSaved('محفوظ في هذا المتصفح فقط');dirty=false;return}
+  if(writing){again=true;return}
+  writing=true;dirty=false;setSaved('يُحفظ…');
+  try{await ref.set({items:ST.items,at:ST.at});setSaved('محفوظ · '+when(ST.at))}
+  catch(e){setSaved('لم يُحفظ: '+((e&&e.code)||'خطأ')+'. انسخ النص أسفل الصفحة.',true)}
+  writing=false;if(again){again=false;flush()}
+}
+build();lsLoad();render();setSaved('يتصل…');
+(async()=>{
+  const giveUp=setTimeout(()=>{if(!ref)setSaved('محفوظ في هذا المتصفح فقط')},10000);
+  try{db=window.claude&&await window.claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(giveUp);setSaved('محفوظ في هذا المتصفح فقط');return}
+  ref=db.doc('checks/main');
+  ref.onSnapshot(snap=>{clearTimeout(giveUp);
+    const d=snap.exists?snap.data():null;
+    if(d&&d.items&&!dirty&&!writing){ST={items:JSON.parse(JSON.stringify(d.items)),at:d.at};lsSave();render();setSaved(d.at?'محفوظ · '+when(d.at):'جاهز')}
+    else if(!d){const local=Object.keys(ST.items).length;setSaved(local?'يُرفع ما في هذا المتصفح…':'جاهز، لم تختر شيئًا بعد');if(local)queueSave(50)}
+  },err=>{clearTimeout(giveUp);ref=null;setSaved('لا اتصال بالحفظ المشترك؛ محفوظ في هذا المتصفح فقط',true)});
+})();
+</script>
