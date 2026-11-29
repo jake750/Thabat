@@ -17,10 +17,10 @@ suIpLocate=async function(){const tries=[async()=>{const j=await osmFetch(`https
     async()=>{const j=await osmFetch('https://ipwho.is/?lang='+(LANG==='ar'?'en':LANG),null,9000);return j&&j.success&&isFinite(j.latitude)?{la:j.latitude,lo:j.longitude,cc:j.country_code,pl:[j.city,j.country]}:null}];
   for(const f of tries){try{const r=await f();if(r){SU.coords=[r.la,r.lo];SU.cc=String(r.cc||'').toUpperCase();SU.place=r.pl.filter(Boolean).join('، ')+' '+t('su.approx');suMosques();return}}catch(e){}}SU.step='geoerr';renderSetup()};
 suMosques=async function(retry){SU.step='mosques';SU.method=CC_METHOD[SU.cc]||'mwl';SU.loading=true;SU.noHelper=false;SU.mqErr='';SU.mosques=[];SU.osm=null;renderSetup();const at=SU.coords;
-  const mw=(async()=>{if(MAC&&!PYH)return[];if(!ANDROID&&!await helperWait(retry?3000:5000))return[];try{const j=await mqGet(`https://mawaqit.net/api/2.0/mosque/search?lat=${at[0]}&lon=${at[1]}`);return(Array.isArray(j)?j:[]).sort((a,b)=>(a.proximity??9e9)-(b.proximity??9e9)).slice(0,12)}catch(e){return[]}})();
+  const mw=[];/* 3.188: Mawaqit's search needs an account (401), so it is not asked; the Mawaqit link card does its job */
   const [a,o]=await Promise.all([mw,osmMosques(at[0],at[1]).catch(()=>null)]);if(SU.step!=='mosques'||SU.coords!==at)return;SU.mosques=a;SU.osm=o||[];SU.loading=false;if(!a.length&&!o)SU.mqErr=t('osm.netErr');renderSetup()};
 suMqSearch=async function(q){SU.mq=q;if(!q)return;SU.mqErr='';SU.mqRes=[];SU.osmRes=null;SU.osmBusy=true;renderSetup();
-  const mw=(async()=>{if(MAC&&!PYH)return[];if(!ANDROID&&!await helperWait(3000))return[];try{const j=await mqGet('https://mawaqit.net/api/2.0/mosque/search?word='+encodeURIComponent(q));return(Array.isArray(j)?j:[]).slice(0,15)}catch(e){return[]}})();
+  const mw=[];
   const [a,o]=await Promise.all([mw,osmSearch(q).catch(()=>null)]);if(SU.mq!==q)return;SU.mqRes=a;SU.osmRes=o||[];SU.osmBusy=false;if(!a.length&&!(o&&o.length))SU.mqErr=o?t('osm.noneName'):t('su.netErr');renderSetup()};
 function suPickOsm(m){if(!m)return;const P=S.settings.prayer;if(m.cc){SU.cc=m.cc;SU.method=CC_METHOD[m.cc]||SU.method}
   P.source='calc';P.city='custom';P.lat=+(+m.lat).toFixed(5);P.lng=+(+m.lng).toFixed(5);P.place=m.name||SU.place||'';P.osmMq={n:m.name||'',lat:P.lat,lng:P.lng,id:m.osm};delete P.mq;
@@ -34,16 +34,19 @@ async function suMwLink(v){const slug=mwSlug(v);if(!slug){SU.mwErr=t('mw.bad');r
     const c=isFinite(la)&&isFinite(lo)?[la,lo]:SU.coords;if(!raw||!c)throw new Error('page');SU.mwBusy=false;
     await suPickMosque({slug,uuid:'',name:name||slug,label:name||slug,localisation:'',latitude:c[0],longitude:c[1]})}
   catch(e){SU.mwBusy=false;SU.mwErr=t('mw.fail');renderSetup()}}
-function osmListHTML(L,attr){if(!L||!L.length)return'';return`<div class="sush">🗺 ${t(attr==='osm'?'osm.h':'osm.hs')}</div>`+L.map((m,i)=>`<button class="suitem" data-${attr}="${i}"><b dir="auto">${m.mq===false?'📍 ':''}${esc(m.name||t('osm.noName'))}</b>${m.loc?`<small dir="auto">${esc(m.loc)}</small>`:''}${m.d!=null?`<span class="sumeta">${osmDist(m.d)}</span>`:''}</button>`).join('')}
-function mwLinkHTML(){if(MAC&&!PYH)return'';return`<details class="sumw"${SU.mwErr||SU.mwBusy?' open':''}><summary>🔗 ${t('mw.h')}</summary><p class="sunote">${t('mw.sub')}</p><div class="surow"><input class="in" id="suMw" dir="ltr" placeholder="https://mawaqit.net/ar/…" value="${esc(SU.mwV||'')}"><button class="btn" id="suMwGo" ${SU.mwBusy?'disabled':''}>${SU.mwBusy?'…':t('mw.use')}</button></div>${SU.mwErr?`<div class="suerr">${esc(SU.mwErr)}</div>`:''}</details>`}
+function osmListHTML(L,attr){if(!L||!L.length)return'';return`<div class="sush">🗺 ${t(attr==='osm'?'osm.or':'osm.hs')}</div>`+L.map((m,i)=>`<button class="suitem" data-${attr}="${i}"><b dir="auto">${m.mq===false?'📍 ':''}${esc(m.name||t('osm.noName'))}</b>${m.loc?`<small dir="auto">${esc(m.loc)}</small>`:''}${m.d!=null?`<span class="sumeta">${osmDist(m.d)}</span>`:''}</button>`).join('')}
+function mwLinkHTML(){if(MAC&&!PYH)return'';return`<div class="sumw sumwc"><b class="sumwt">🔗 ${t('mw.cardT')}</b><p class="sunote">${t('mw.cardSub')}</p><div class="surow"><input class="in" id="suMw" dir="ltr" placeholder="https://mawaqit.net/ar/…" value="${esc(SU.mwV||'')}"><button class="btn pri" id="suMwGo" ${SU.mwBusy?'disabled':''}>${SU.mwBusy?'…':t('mw.use')}</button></div><button class="btn sm sumwf" id="suMwFind">↗ ${t('mw.find')}</button>${SU.mwErr?`<div class="suerr">${esc(SU.mwErr)}</div>`:''}</div>`}
+/* the words to look for: the mosque name or town typed in the manual step, else the place found */
+function mwFindQ(){const v=SU.step==='manual'?(($('#suMq')||{}).value||($('#suCity')||{}).value||SU.mq||SU.q||''):'';return String(v||SU.place||'').replace(t('su.approx'),'').trim()}
+function mwFind(){openExt('https://duckduckgo.com/?q='+encodeURIComponent(('site:mawaqit.net '+mwFindQ()).trim()))}
 {const _rs=renderSetup;renderSetup=function(...a){const r=_rs(...a);try{const b=$('#setupBox');if(!b)return r;
-  if(SU.step==='mosques'){const calc=b.querySelector('.suitem.calc');if(calc){if(SU.osm&&SU.osm.length)b.querySelectorAll('.suwarn').forEach(w=>w.remove());
+  if(SU.step==='mosques'){const calc=b.querySelector('.suitem.calc');if(calc){b.querySelectorAll('.suwarn').forEach(w=>w.remove());
       if(!SU.loading&&SU.osm&&!SU.osm.length&&!(SU.mosques||[]).length&&!b.querySelector('.suwarn'))calc.insertAdjacentHTML('beforebegin',`<div class="suwarn">${t('osm.none')}</div>`);
-      calc.insertAdjacentHTML('beforebegin',osmListHTML(SU.osm,'osm'));calc.insertAdjacentHTML('afterend',mwLinkHTML())}}
-  else if(SU.step==='manual'){const lists=b.querySelectorAll('.sulist'),last=lists[lists.length-1];if(last){if(SU.osmBusy)last.insertAdjacentHTML('beforeend',`<div class="suspin sm"></div>`);last.insertAdjacentHTML('beforeend',osmListHTML(SU.osmRes,'osmr'));last.insertAdjacentHTML('afterend',mwLinkHTML())}}
+      calc.insertAdjacentHTML('beforebegin',osmListHTML(SU.osm,'osm'));const L=b.querySelector('.sulist');if(L)L.insertAdjacentHTML('beforebegin',mwLinkHTML())}}
+  else if(SU.step==='manual'){const lists=b.querySelectorAll('.sulist'),last=lists[lists.length-1];if(last){if(SU.osmBusy)last.insertAdjacentHTML('beforeend',`<div class="suspin sm"></div>`);last.insertAdjacentHTML('beforeend',osmListHTML(SU.osmRes,'osmr'));const h=b.querySelector('h2');if(h)h.insertAdjacentHTML('afterend',mwLinkHTML())}}
   b.querySelectorAll('[data-osm]').forEach(x=>x.onclick=()=>suPickOsm(SU.osm[+x.dataset.osm]));
   b.querySelectorAll('[data-osmr]').forEach(x=>x.onclick=()=>suPickOsm(SU.osmRes[+x.dataset.osmr]));
-  const mg=$('#suMwGo');if(mg){const go=()=>suMwLink($('#suMw').value);mg.onclick=go;$('#suMw').onkeydown=e=>{if(e.key==='Enter')go()}}}catch(e){console.error(e)}return r}}
+  const mg=$('#suMwGo');if(mg){const go=()=>suMwLink($('#suMw').value);mg.onclick=go;$('#suMw').onkeydown=e=>{if(e.key==='Enter')go()}}const mf=$('#suMwFind');if(mf)mf.onclick=mwFind}catch(e){console.error(e)}return r}}
 /* ---------- Google Calendar and other iCal calendars ---------- */
 /* S.settings.icsList = [{u, n, c}] (the old single S.settings.icsUrl moves into it); events of every calendar in S.icsEv as before */
 function icsList(){const st=S.settings;if(!Array.isArray(st.icsList)){st.icsList=[];if(st.icsUrl&&st.icsUrl.trim())st.icsList.push({u:st.icsUrl.trim(),n:'Google',c:'#64748b'})}return st.icsList}

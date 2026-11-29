@@ -1,7 +1,7 @@
 # Thabat (ثبات): guide for Claude
 
 Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HTML file (no framework, works from `file://`) + Android WebView shell + Windows helper.
-- Version: **3.187.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 46, bridge 14.
+- Version: **3.188.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 46, bridge 14.
 - History, design notes per release, finished lists and **rejected suggestions** are in `CLAUDE_ARCHIVE.md` — grep it, never load it whole.
 
 ## Active
@@ -66,4 +66,5 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 - Motion (3.173 g210 + 3.176 bubbly, his pick «ج · قوية»): use `var(--apm-smooth|snappy|out|sheet)` and `var(--bub)`/`var(--bub-out)` for things that appear/leave (the springs bounce since 3.176), transform/opacity only; never animate opacity/filter on `.view` or any ancestor of glass cards (breaks their blur, flicker); `apmRetime` retimes older rules at idle; tab rows animate generically (`apmTabGo`).
 - PowerShell: variable names ignore case; commas inside method calls split arguments.
 - Never fabricate Quran text or religious data; use only verified sources he approves.
+- `lib.P().save()` re-splits `dev/src/` and renames ~30 parts whose headers differ from their file names (3.188): check `git status dev/src` after it, or edit part files directly.
 - Mihrab card style puts «…» outside the card header on purpose: header measurements (overflow, two-row switch) must exclude it.

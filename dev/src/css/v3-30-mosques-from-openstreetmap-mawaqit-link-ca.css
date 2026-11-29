@@ -11,3 +11,5 @@ html.mac .icsbox{display:none}
 .icshow{margin:6px 0;padding-inline-start:20px;line-height:1.9;font-size:14px}
 @media(max-width:700px){.icsadd{grid-template-columns:minmax(0,1fr)}}
 
+.sumwc{margin:4px 0 10px;border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);display:flex;flex-direction:column;gap:6px;padding:10px 12px}
+.sumwc .sunote{margin:0}.sumwc .surow{margin-top:0}.sumwt{font-size:13.5px;font-weight:600}.sumwf{align-self:flex-start}

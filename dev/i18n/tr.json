@@ -1115,8 +1115,8 @@
   "clg.q": "Kur'an virdi",
   "clg.today": "Bugün",
   "cly.t": "Takvim katmanları",
- "cht.ly": "Katmanlar",
- "cht.more": "Daha fazla",
+  "cht.ly": "Katmanlar",
+  "cht.more": "Daha fazla",
   "cm.add": "Ekle",
   "cm.deleted": "Mushaf kaldırıldı",
   "cm.done": "Mushaf eklendi ({0} sayfa)",
@@ -5365,7 +5365,7 @@
   "su.approx": "(yaklaşık)",
   "su.auto": "Konumumu bul",
   "su.back": "Geri",
-  "su.byName": "Veya caminizi Mawaqit'te adıyla ara",
+  "su.byName": "Veya haritada camiyi adıyla ara",
   "su.calcSub": "Yöntem: {0} (Ayarlar'da değiştirilebilir)",
   "su.city": "Şehrini ara",
   "su.cityPh": "ör. Londra, Riyad, Gabès…",
@@ -6988,7 +6988,12 @@
   "zk.sub": "Tam bir kamerî yıl elde tutulan malı ve bugünün fiyatlarını gir.",
   "zk.t": "Zekât hesaplayıcı",
   "zk.total": "Zekâta tabi mal",
-  "zk.trade": "Ticaret malları"
+  "zk.trade": "Ticaret malları",
+  "mw.cardT": "Caminin Mawaqit'ten kesin vakitleri",
+  "mw.cardSub": "Mawaqit araması artık hesap istiyor, bu yüzden Thabat orada arama yapamıyor. «Camini Mawaqit'te bul» düğmesine dokun, sonuçlardan caminin sayfasını aç, adres çubuğundan bağlantısını kopyala ve buraya yapıştır.",
+  "mw.find": "Camini Mawaqit'te bul",
+  "osm.or": "Veya yakındaki bir cami — vakitler konumuna göre hesaplanır (OpenStreetMap'ten)",
+  "chg.3188": "Cami seçimi: Mawaqit araması artık hesap istiyor, bu yüzden ekranın üstünde «Caminin Mawaqit'ten kesin vakitleri» kutusu var: bir düğme caminin mawaqit.net sayfasını tarayıcıda arar, bağlantısını kopyalayıp yapıştırırsın, Thabat yıllık takvimini alır. Haritadaki yakın camiler altında, konumlarına göre hesaplanan vakitlerle yer alır ve daha hızlı görünür, çünkü Thabat artık hiç gelmeyen bir cevabı beklemiyor."
  },
  "extra": {
   "Muslim World League": "Müslüman Dünya Birliği",
