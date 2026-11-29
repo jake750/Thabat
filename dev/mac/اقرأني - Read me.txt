@@ -35,10 +35,13 @@
 - المواقيت والأذان (ما دامت النافذة مفتوحة)، المصحف والتفسير، الورد والحفظ والمراجعة،
   المهام والمؤقّت والتقويم والملخّص والملاحظات، والمكتبة (مشاهدة دروس الحاسوب)، والمزامنة مع الهاتف عبر GitHub.
 
+المساعد (منذ 3.187)
+- إن كان Python 3 موجودًا (أدوات سطر الأوامر من Apple أو Homebrew) يشغّل Thabat.command مساعدًا صغيرًا
+  (thabat-helper.py) يعمل على هذا الماك وحده: البحث في Mawaqit، وزر «حدّث الآن»، وتحميل التلاوات من روابط
+  يوتيوب وساوندكلاود، والنقل إلى الهاتف عبر الشبكة المحلية، وفتح ثبات عند الدخول. ويتوقف وحده بعد إغلاق ثبات بنصف ساعة.
+
 ما لا يوجد في نسخة الماك
-- تحميل التلاوات من روابط يوتيوب، والنقل عبر الشبكة المحلية، والتقويم الخارجي بالرابط،
-  ورصد البرنامج النشط، وإشعارات الحاسوب والتطبيق مغلق.
-  هذه تحتاج «المساعد» الخاص بويندوز، لذلك أُخفيت من النسخة.
+- التقويم الخارجي بالرابط، ورصد البرنامج النشط، وإشعارات الحاسوب والتطبيق مغلق.
 
 بياناتك تبقى على جهازك فقط.
 ثبات — من صنع jake750_ (فرات بوشاعة). انظر LICENSE.txt.
@@ -68,8 +71,10 @@ If you open the files from this zip (macOS 15 and later)
    Or clear the mark on the whole folder in Terminal: xattr -dr com.apple.quarantine <Thabat folder>
 
 - Keep Thabat.html and the mushaf and tafsir folders next to Thabat.command.
-- Not available on the Mac (they need the Windows helper): link downloads, LAN transfer,
-  external calendar by URL, active-app detection, notifications while closed.
+- The helper (3.187): when Python 3 is there (Apple's command line tools or Homebrew), Thabat.command starts
+  thabat-helper.py, which listens on this Mac only: Mawaqit search, «Update now», recitations from YouTube and
+  SoundCloud links, LAN transfer to the phone, and opening Thabat at sign-in. It stops by itself half an hour after Thabat closes.
+- Not available on the Mac: external calendar by URL, active-app detection, notifications while closed.
 - Sync with your phone through GitHub works.
 - Video library from this Mac: double-click Thabat-Library.command (it needs Python 3; macOS offers
   to install Apple's command line tools the first time). It asks for your course folders and whether to

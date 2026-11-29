@@ -51,10 +51,16 @@ def the_key():
     except Exception:
         k = ''
     if not k:
-        k = secrets.token_hex(16)
-        with open(KEYF, 'w') as f:
-            f.write(k)
-        os.chmod(KEYF, 0o600)
+        try:   # 3.187: O_EXCL, so this and thabat-helper.py starting together never make two keys
+            fd = os.open(KEYF, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            os.write(fd, secrets.token_hex(16).encode())
+            os.close(fd)
+        except FileExistsError:
+            time.sleep(0.3)
+        try:
+            k = open(KEYF).read().strip()
+        except Exception:
+            k = ''
     try:
         with open(os.path.join(HERE, 'thabat-key.js'), 'w') as f:
             f.write('window.THABAT_KEY=%s;' % json.dumps(k))

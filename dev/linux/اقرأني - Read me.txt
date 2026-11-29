@@ -10,11 +10,16 @@
 - ينزّل آخر إصدار من صفحة ثبات على GitHub إلى المجلد ~/Thabat، ويضيف «ثبات» و«مكتبة ثبات» إلى قائمة
   التطبيقات، ويضيف ثبات إلى «فتح باستخدام» لملفات PDF، ثم يفتحه. لا يحتاج كلمة سر، والتثبيت لحسابك وحدك.
 - أو من هذا الملف المضغوط: فكّه، وافتح Terminal داخل المجلد Thabat، واكتب:  bash install.sh
+- وفي Fedora يكفي ملف Thabat.rpm من صفحة الإصدار: انقر عليه نقرتين ثم «تثبيت». يُنسخ ثبات لحسابك في ~/Thabat
+  أول مرة تفتحه، ويحدّث نفسه من هناك.
+- يضيف المثبّت أيضًا خط الواجهة العربي (IBM Plex Sans Arabic، رخصة SIL المفتوحة) إلى ~/.local/share/fonts/thabat
+  حتى لا تتغير الحروف دون إنترنت، والصلاة القادمة في الشريط العلوي (GNOME 45 فأحدث، تظهر بعد الخروج والدخول؛
+  وفي KDE: انقر اللوحة بالزر الأيمن ← إضافة عناصر واجهة ← «ثبات · الصلاة القادمة»).
 
 المتصفح
 - يفتح ثبات في نافذته الخاصة مع Google Chrome أو Chromium أو Edge أو Brave أو Vivaldi
-  (مثبّتًا عاديًا أو Flatpak أو Snap). Fedora يأتي بـ Firefox فقط، فيعرض عليك المثبّت تثبيت Chromium:
-  sudo dnf install chromium
+  (مثبّتًا عاديًا أو Flatpak أو Snap). Fedora و Ubuntu يأتيان بـ Firefox فقط، فيعرض عليك المثبّت تثبيت Chromium
+  أو Google Chrome (في Fedora: sudo dnf install chromium، وفي Ubuntu: sudo snap install chromium).
 - بياناتك تُحفظ في المتصفح الذي يفتح ثبات أول مرة، ويبقى ثبات يستعمله ما دام مثبّتًا.
   لنقل بياناتك إلى جهاز أو متصفح آخر: الإعدادات ← تصدير، ثم استيراد.
 - مع متصفح Flatpak يسمح المشغّل له بقراءة مجلد ثبات وحده (flatpak override).
@@ -34,10 +39,16 @@
 - المواقيت والأذان (ما دامت النافذة مفتوحة)، المصحف والتفسير، الورد والحفظ والمراجعة،
   المهام والمؤقّت والتقويم والملخّص والملاحظات، والكتب، والمكتبة، والمزامنة مع الهاتف عبر GitHub.
 
-ما لا يوجد في نسخة لينكس (كما في الماك)
-- تحميل التلاوات من روابط يوتيوب، والنقل عبر الشبكة المحلية، والتقويم الخارجي بالرابط،
-  ورصد البرنامج النشط، وإشعارات الحاسوب والتطبيق مغلق، والبحث في Mawaqit (تُحسب المواقيت بدلًا منه).
-  هذه تحتاج «المساعد» الخاص بويندوز، لذلك أُخفيت من النسخة.
+المساعد
+- يشغّل المشغّل مساعدًا صغيرًا (thabat-helper.py، يحتاج Python 3 وهو موجود في Fedora و Ubuntu) يعمل على هذا
+  الحاسوب وحده: البحث في Mawaqit، وزر «حدّث الآن»، وتحميل التلاوات من روابط يوتيوب وساوندكلاود (يُنزّل أداة yt-dlp
+  مرة واحدة؛ ولصيغة MP3 ثبّت ffmpeg)، والنقل إلى الهاتف عبر الشبكة المحلية، وفتح ثبات عند الدخول (الإعدادات).
+  ويتوقف وحده بعد إغلاق ثبات بنصف ساعة.
+- إن لم يصل الهاتف في النقل عبر الشبكة فافتح المنفذ 47814:
+  sudo firewall-cmd --add-port=47814/tcp   (يبقى مفتوحًا حتى إعادة التشغيل)
+
+ما لا يوجد في نسخة لينكس
+- التقويم الخارجي بالرابط، ورصد البرنامج النشط، وإشعارات الحاسوب والتطبيق مغلق.
 
 الإزالة
 - في Terminal:  bash ~/Thabat/uninstall.sh   (يحذف ملفات البرنامج وعناصر القائمة فقط، وبياناتك تبقى)
@@ -57,10 +68,16 @@ Install (recommended)
 - It downloads the latest release from Thabat's GitHub page into ~/Thabat, adds «Thabat» and «Thabat library»
   to your applications menu, adds Thabat to «Open with» for PDF files and opens it. For your user only, no password.
 - Or from this zip: unpack it, open Terminal in the Thabat folder and type:  bash install.sh
+- On Fedora, Thabat.rpm from the release page is enough: double-click it and press «Install». Thabat is copied
+  for your user into ~/Thabat the first time you open it, and updates itself from there.
+- The installer also adds the Arabic interface font (IBM Plex Sans Arabic, SIL Open Font License) to
+  ~/.local/share/fonts/thabat so the letters stay the same offline, and the next prayer in the top bar (GNOME 45 and
+  later, shown after you sign out and in; on KDE: right-click the panel → Add Widgets → «Thabat · next prayer»).
 
 Browser
 - Thabat opens in its own window with Google Chrome, Chromium, Edge, Brave or Vivaldi (package, Flatpak or Snap).
-  Fedora ships only Firefox, so the installer offers Chromium:  sudo dnf install chromium
+  Fedora and Ubuntu ship only Firefox, so the installer offers Chromium or Google Chrome
+  (Fedora: sudo dnf install chromium; Ubuntu: sudo snap install chromium).
 - Your data is kept by the browser that opens Thabat the first time, and Thabat keeps using it while it is installed.
   To move your data: Settings → Export, then Import on the other side.
 - With a Flatpak browser the launcher lets it read the Thabat folder only (flatpak override).
@@ -77,8 +94,15 @@ Library (watch this computer's courses from your phone)
   sudo firewall-cmd --permanent --add-port=47815/tcp && sudo firewall-cmd --reload
 - Converting videos needs ffmpeg (Fedora: sudo dnf install ffmpeg-free).
 
-Not available on Linux (as on the Mac; they need the Windows helper): link downloads, LAN transfer,
-external calendar by URL, active-app detection, notifications while closed, Mawaqit search (times are calculated).
+The helper
+- The launcher starts a small helper (thabat-helper.py; it needs Python 3, which Fedora and Ubuntu have) that listens
+  on this computer only: Mawaqit search, «Update now», recitations from YouTube and SoundCloud links (it fetches yt-dlp
+  once; for MP3 install ffmpeg), LAN transfer to the phone, and opening Thabat at sign-in (Settings). It stops by itself
+  half an hour after Thabat closes.
+- If the phone cannot reach this computer for the LAN transfer, open port 47814:
+  sudo firewall-cmd --add-port=47814/tcp   (open until the next restart)
+
+Not available on Linux: external calendar by URL, active-app detection, notifications while closed.
 
 Uninstall:  bash ~/Thabat/uninstall.sh   (program files and menu entries only; your data stays)
 

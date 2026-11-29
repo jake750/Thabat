@@ -1,0 +1,51 @@
+# Thabat.rpm for Fedora: built from each release's Thabat-Linux.zip, installed once in a clean Fedora to check it,
+# then added to the release (releases/latest/download/Thabat.rpm). Created by jake750_.
+name: Thabat.rpm
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z)
+        required: true
+      upload:
+        description: Add Thabat.rpm to that release (off = build and test only)
+        type: boolean
+        default: true
+permissions:
+  contents: write
+jobs:
+  rpm:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Tools
+        run: dnf install -y rpm-build unzip git gh desktop-file-utils which
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Build
+        run: |
+          V="${TAG#v}"
+          mkdir -p ~/rpmbuild/SOURCES
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p Thabat-Linux.zip -D ~/rpmbuild/SOURCES
+          cp dev/linux/rpm/thabat ~/rpmbuild/SOURCES/thabat
+          rpmbuild -bb --define "ver $V" dev/linux/rpm/thabat.spec
+          cp ~/rpmbuild/RPMS/noarch/thabat-"$V"-1.noarch.rpm Thabat.rpm
+          rpm -qpi Thabat.rpm
+      - name: Install and first start in a clean Fedora
+        run: |
+          dnf install -y --setopt=install_weak_deps=False ./Thabat.rpm
+          desktop-file-validate /usr/share/applications/thabat.desktop
+          test -x /usr/bin/thabat && test -f /usr/share/thabat/Thabat.html
+          useradd -m tester
+          su tester -c 'cd ~ && THABAT_NO_OPEN=1 bash /usr/share/thabat/install.sh </dev/null'
+          su tester -c 'test -f ~/Thabat/Thabat.sh && test -f ~/.local/share/applications/thabat.desktop && grep -q "Thabat.sh" ~/.local/share/applications/thabat.desktop'
+          dnf remove -y thabat
+      - name: Add to the release
+        if: github.event_name == 'release' || inputs.upload
+        run: gh release upload "$TAG" Thabat.rpm --clobber -R "$GITHUB_REPOSITORY"

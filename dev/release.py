@@ -98,16 +98,18 @@ def put_tree(path, folder, prefix):
 
 def linux_zip():
     """Thabat-Linux.zip from the Mac zip just built: the same page, mushaf/, tafsir/, pdf.js and data files,
-    without the Mac launchers (every file of dev/mac/ except the library server, which runs on Linux too), plus dev/linux/."""
-    mac_only = {'Thabat/' + n for n in os.listdir(os.path.join(ROOT, 'dev', 'mac')) if n != 'thabat-library.py'}
+    without the Mac launchers (every file of dev/mac/ except the library server and the helper, which run on Linux too), plus dev/linux/."""
+    mac_only = {'Thabat/' + n for n in os.listdir(os.path.join(ROOT, 'dev', 'mac')) if n not in ('thabat-library.py', 'thabat-helper.py')}
     with zipfile.ZipFile('Thabat-Mac.zip') as zi, zipfile.ZipFile('Thabat-Linux.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zo:
         for it in zi.infolist():
             if it.filename not in mac_only:
                 zo.writestr(it, zi.read(it), compress_type=it.compress_type)
     put_files('Thabat-Linux.zip', os.path.join(ROOT, 'dev', 'linux'), 'Thabat/')
+    put_tree('Thabat-Linux.zip', os.path.join(ROOT, 'dev', 'linux', 'topbar'), 'Thabat/topbar/')   # 3.187: the next prayer in the top bar
     with zipfile.ZipFile('Thabat-Linux.zip') as z:
         names = set(z.namelist())
-    for n in ('Thabat.html', 'Thabat.sh', 'install.sh', 'thabat-library.py', 'thabat.png', 'LICENSE.txt'):
+    for n in ('Thabat.html', 'Thabat.sh', 'install.sh', 'thabat-library.py', 'thabat-helper.py', 'thabat.png', 'LICENSE.txt',
+              'topbar/gnome/extension.js', 'topbar/gnome/metadata.json', 'topbar/kde/contents/ui/main.qml'):
         assert 'Thabat/' + n in names, n + ' missing from Thabat-Linux.zip'
     assert not any(n.endswith('.command') for n in names), 'a Mac launcher in Thabat-Linux.zip'
 

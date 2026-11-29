@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "tn.thabat.nextprayer",
+    "Name": "Thabat · next prayer",
+    "Name[ar]": "ثبات · الصلاة القادمة",
+    "Description": "The next prayer from Thabat (it reads the times Thabat saves on this computer). Created by jake750_.",
+    "Description[ar]": "الصلاة القادمة من ثبات (يقرأ المواقيت التي يحفظها ثبات على هذا الحاسوب). من صنع jake750_.",
+    "Icon": "clock",
+    "Authors": [{ "Name": "jake750_" }],
+    "Category": "Date and Time",
+    "Version": "1",
+    "Website": "https://github.com/jake750/Thabat"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

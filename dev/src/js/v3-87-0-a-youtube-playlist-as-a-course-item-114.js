@@ -4,7 +4,7 @@
 const YTC={run:null};
 function ytcList(){const L_=LIBS();return L_.ytc||(L_.ytc=[])}
 function ytcGet(id){return ytcList().find(c=>c.id===id)}
-function ytcPc(){return!ANDROID&&!MAC}
+function ytcPc(){return!ANDROID&&(!MAC||PYH)}
 function ytcDirName(n){return String(n||'').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim().replace(/^\.+/,'').replace(/[. ]+$/,'').slice(0,120).trim()}
 function ytcNode(c){if(!LIB.tree||c.mode!=='dl')return null;const r=LIB.tree[c.ri];if(!r||!r.c)return null;const n=ytcDirName(c.n);return r.c.find(x=>x.k==='d'&&x.n===n)||null}
 function ytcStat(c){const n=c.items.length,done=c.items.filter(x=>x.done).length,dl=c.items.filter(x=>x.dl).length,dur=c.items.reduce((s,x)=>s+(+x.d||0),0);let pd=done;
@@ -23,9 +23,9 @@ function ytcNew(){if(!ytcPc()){toast(t('ytc.pcOnly'));return}const roots=(LIB.tr
 async function ytcCreate(){const u=($('#ytcU').value||'').trim(),st=$('#ytcSt'),say=h=>{if(st)st.innerHTML=h};
   if(!/^https:\/\/((www|m|music)\.)?(youtube\.com|youtu\.be)\//i.test(u)){say('⚠ '+esc(t('ytc.badUrl')));return}
   const mode=$('#infoBox [name=ytcM]:checked').value,ri=mode==='dl'?+($('#ytcR')||{}).value||0:undefined;
-  say('⏳ '+esc(t('au.reading')));if(!await helperOk()){say('⚠ '+esc(t('rc.noHelper')));return}
+  say('⏳ '+esc(t('au.reading')));if(!await helperOk()){say('⚠ '+esc(tD('rc.noHelper')));return}
   let j;try{const r=await fetch(HELPER+'/ytlist?u='+encodeURIComponent(u),{cache:'no-store'});
-    if(r.status===428){say(`${esc(t('rc.setupQ'))} <button class="btn sm pri" id="ytcSetup">${esc(t('rc.setupGo'))}</button>`);$('#ytcSetup').onclick=()=>auSetup(()=>ytcCreate());return}
+    if(r.status===428){say(`${esc(tD('rc.setupQ'))} <button class="btn sm pri" id="ytcSetup">${esc(t('rc.setupGo'))}</button>`);$('#ytcSetup').onclick=()=>auSetup(()=>ytcCreate());return}
     if(!r.ok)throw 0;j=await r.json()}catch(e){say('⚠ '+esc(t('ytc.listFail')));return}
   const items=(j.items||[]).filter(x=>x&&x.u).map(x=>({u:x.u,t:x.t||'',d:Math.round(+x.d||0)}));if(!items.length){say('⚠ '+esc(t('ytc.listFail')));return}
   const name=(($('#ytcN').value||'').trim()||j.title||t('ytc.untitled')).slice(0,120),c={id:uid(),n:name,src:u,mode,items,at:Date.now()};if(mode==='dl')c.ri=ri;
@@ -71,7 +71,7 @@ async function ytcOneDl(c,i,x){let r;try{r=await fetch(HELPER+'/ytjob?u='+encode
     if(st.s==='run'){YTC.run.p=st.p||0;ytcPaint();continue}
     fetch(HELPER+'/ytjob/cancel?id='+jid,{cache:'no-store'}).catch(()=>{});
     if(st.s==='ok')return{ok:1};if(st.s==='none')return{why:'helper'};return{why:st.why||'other'}}}
-async function ytcRun(id){const c=ytcGet(id);if(!c||c.mode!=='dl'||!ytcPc())return;if(YTC.run){toast(t('auj.busy'));return}if(!await helperOk()){toast(t('rc.noHelper'));return}
+async function ytcRun(id){const c=ytcGet(id);if(!c||c.mode!=='dl'||!ytcPc())return;if(YTC.run){toast(t('auj.busy'));return}if(!await helperOk()){toast(tD('rc.noHelper'));return}
   YTC.run={id,i:0,p:0,stop:false};let got=0,halt='';ytcPaint();
   try{for(let i=0;i<c.items.length;i++){const x=c.items[i];if(x.dl)continue;if(YTC.run.stop)break;YTC.run.i=i;YTC.run.p=0;ytcPaint();let res={why:'other'};
       for(let tr=0;tr<3;tr++){res=await ytcOneDl(c,i,x).catch(()=>({why:'helper'}));if(res.ok||['stop','setup','bot','old','helper'].includes(res.why)||AUJ_NOFIX.includes(res.why))break;await sleepMs(tr?15000:4000)}

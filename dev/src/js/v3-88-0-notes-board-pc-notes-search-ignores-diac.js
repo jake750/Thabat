@@ -19,7 +19,7 @@ function ntbHTML(rows,al){const td=(c,i,h)=>`<${h?'th':'td'}${al[i]?` style="tex
 
 /* fifth-list 19: yt-dlp updated once a week in the background, only on a PC where it already worked (the update route installs it otherwise) */
 {const _f=window.fetch;window.fetch=function(u,...a){const p=_f.call(this,u,...a);try{const s=String(u);if(s.startsWith(HELPER)&&/\/yt(list|job)\?/.test(s))p.then(r=>{if(r&&r.ok){try{localStorage.setItem('thabat.ytdlpOk','1')}catch(e){}}}).catch(()=>{})}catch(e){}return p}}
-function ytuDue(){try{if(ANDROID||MAC||localStorage.getItem('thabat.ytdlpOk')!=='1')return false;return Date.now()-(+localStorage.getItem('thabat.ytdlpAt')||0)>7*864e5}catch(e){return false}}
+function ytuDue(){try{if(ANDROID||MAC&&!PYH||localStorage.getItem('thabat.ytdlpOk')!=='1')return false;return Date.now()-(+localStorage.getItem('thabat.ytdlpAt')||0)>7*864e5}catch(e){return false}}
 async function ytuRun(){if(!ytuDue())return;if((AUJ.job&&AUJ.job.running)||(typeof YTC!=='undefined'&&YTC.run))return;if(!await helperOk())return;
   try{localStorage.setItem('thabat.ytdlpAt',String(Date.now()))}catch(e){}try{await fetch(HELPER+'/ytsetup?update=1',{cache:'no-store'})}catch(e){}}
 setTimeout(()=>ytuRun().catch(()=>{}),90000);setInterval(()=>ytuRun().catch(()=>{}),6*36e5);

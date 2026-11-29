@@ -6,18 +6,18 @@ async function updLatest(){const c=new AbortController(),tm=setTimeout(()=>c.abo
 /* Windows: the helper downloads the release zip and replaces the program files; an older helper without /selfupdate gets the zip link instead */
 async function updApply(L){
   if(ANDROID){if(L.apk)openExt(L.apk);else openExt(L.page);return}
-  if(MAC){openExt(L.mac||L.page);return}
-  if(!(await helperOk())){openExt(L.win||L.page);return}
+  const fb=()=>MAC?macUpdHelp(L):openExt(L.win||L.page);if(MAC&&!PYH){macUpdHelp(L);return}
+  if(!(await helperOk())){fb();return}
   toast(t('upd.ing'));
   try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),300000);const r=await fetch(HELPER+'/selfupdate',{cache:'no-store',signal:c.signal});clearTimeout(tm);
-    if(r.status===404){openExt(L.win||L.page);return}
+    if(r.status===404){fb();return}
     const j=await r.json();if(!j.ok)throw new Error('update');
     try{flushSave()}catch(e){}toast(t('upd.done',j.ver||L.ver));setTimeout(()=>location.reload(),1800)}
-  catch(e){toastAct(t('upd.failWin'),t('upd.get'),()=>openExt(L.win||L.page),20000)}}
+  catch(e){toastAct(tD('upd.failWin'),t('upd.get'),fb,20000)}}
 {const _uc=updCheck;updCheck=async function(force){
   if((S.settings.updUrl||'').trim())return _uc(force);           // a custom address keeps the old behaviour
   if(ANDROID&&THABAT_PLAY)return;                                   // the Play build is updated by the store
   if(!force&&S.updAt&&Date.now()-S.updAt<864e5)return;S.updAt=Date.now();save();
-  try{const L=await updLatest();if(L.ver&&verGt(L.ver,APP_VER))toastAct(t('upd.new',L.ver),ANDROID||MAC?t('upd.get'):t('upd.now'),()=>updApply(L),30000);else if(force)toast(t('upd.latest',APP_VER))}
+  try{const L=await updLatest();if(L.ver&&verGt(L.ver,APP_VER))toastAct(t('upd.new',L.ver),ANDROID||MAC&&!PYH?t('upd.get'):t('upd.now'),()=>updApply(L),30000);else if(force)toast(t('upd.latest',APP_VER))}
   catch(e){if(force)toast(t('upd.fail'))}}}
 

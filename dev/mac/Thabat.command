@@ -3,6 +3,8 @@
 # Opens Thabat.html in its own app window (Chrome, Edge, Brave or Chromium), or in Safari.
 # 3.96: before opening, at most twice a day, it asks GitHub for the latest release; when a newer version exists it offers to
 # update this folder in one click (Thabat-Mac.zip from the fixed repository, unpacked with ditto, quarantine mark removed).
+# 3.187: it also starts thabat-helper.py (Mawaqit, «Update now», link downloads, LAN transfer, start at sign-in) when Python 3
+# is there (Homebrew, or Apple's command line tools); it listens on this Mac only and exits about half an hour after Thabat closes.
 # Everything runs inside main, so replacing this file during an update cannot disturb the script that is running.
 main() {
   DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -12,6 +14,7 @@ main() {
     exit 1
   fi
   update_check
+  helper_start
   URL="file://$(printf '%s' "$FILE" | sed -e 's/%/%25/g' -e 's/ /%20/g' -e 's/#/%23/g' -e 's/?/%3F/g')"
   for APP in "Google Chrome" "Microsoft Edge" "Brave Browser" "Chromium"; do
     if open -Ra "$APP" >/dev/null 2>&1; then
@@ -20,6 +23,15 @@ main() {
     fi
   done
   open -a Safari "$FILE"
+}
+helper_start() {
+  [ -f "$DIR/thabat-helper.py" ] || return 0
+  local PY="" P
+  for P in /opt/homebrew/bin/python3 /usr/local/bin/python3; do [ -x "$P" ] && { PY="$P"; break; }; done
+  # /usr/bin/python3 without the command line tools only offers to install them: use it only when they are there
+  [ -z "$PY" ] && xcode-select -p >/dev/null 2>&1 && PY=/usr/bin/python3
+  [ -n "$PY" ] || return 0
+  nohup "$PY" "$DIR/thabat-helper.py" >/dev/null 2>&1 &
 }
 vnum() { echo "$1" | awk -F. '{printf "%d%04d%04d\n", $1, $2, $3}'; }
 update_check() {

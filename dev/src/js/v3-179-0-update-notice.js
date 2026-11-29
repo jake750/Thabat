@@ -9,7 +9,7 @@ function updPaint(){const n=updHave();if(!n&&S.updNew){S.updNew=null;save()}
   const f=$('#updNow')&&$('#updNow').closest('.field');if(!f)return;let r=$('#upd9Row');
   if(!n){if(r)r.remove();return}
   if(!r){r=document.createElement('div');r.className='field upd9row';r.id='upd9Row';f.after(r)}
-  const lbl=t(ANDROID||MAC?'upd.get':'upd.now');
+  const lbl=t(ANDROID||MAC&&!PYH?'upd.get':'upd.now');
   r.innerHTML=`<div><label>${esc(t('upd.avail',n.ver))}</label><small>${esc(t('upd.availSub'))}</small></div><div class="inline"><button class="btn sm pri" id="upd9Btn">${uicSvg('download','')}<span>${esc(lbl)}</span></button></div>`;
   $('#upd9Btn').onclick=()=>{const L=updHave();if(L)updApply(L)}}
 {const _uc=updCheck;updCheck=async function(force){
@@ -17,7 +17,7 @@ function updPaint(){const n=updHave();if(!n&&S.updNew){S.updNew=null;save()}
   if(!force&&S.updAt&&Date.now()-S.updAt<36e5){updPaint();return}
   S.updAt=Date.now();save();
   try{const L=await updLatest();
-    if(L.ver&&verGt(L.ver,APP_VER)){S.updNew=L;save();updPaint();toastAct(t('upd.new',L.ver),ANDROID||MAC?t('upd.get'):t('upd.now'),()=>updApply(L),30000)}
+    if(L.ver&&verGt(L.ver,APP_VER)){S.updNew=L;save();updPaint();toastAct(t('upd.new',L.ver),ANDROID||MAC&&!PYH?t('upd.get'):t('upd.now'),()=>updApply(L),30000)}
     else{if(S.updNew){S.updNew=null;save()}updPaint();if(force)toast(t('upd.latest',APP_VER))}}
   catch(e){updPaint();if(force)toast(t('upd.fail'))}}}
 {hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){try{updPaint()}catch(e){}})}

@@ -6,6 +6,8 @@
 # PDF files given to it («Open with → Thabat», the menu entry passes them) reach the open window through inbox/,
 # as on the Mac: the page cannot read files by itself, so each book is copied beside it as a small script.
 # At most twice a day it asks GitHub for the latest release and offers to update this folder (Thabat-Linux.zip).
+# 3.187: it also starts thabat-helper.py (Mawaqit, «Update now», link downloads, LAN transfer, start at sign-in), which
+# listens on this computer only and exits by itself about half an hour after Thabat is closed.
 # Everything runs inside main, so replacing this file during an update cannot disturb the script that is running.
 main() {
   DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
@@ -24,6 +26,7 @@ main() {
   # a book for a window that is already open: it picks it up by itself within a few seconds
   if [ "$got" = 1 ] && pgrep -f "app=file://.*Thabat.html" >/dev/null 2>&1; then exit 0; fi
   [ "$got" = 0 ] && update_check
+  helper_start
   library_start
   open_window
 }
@@ -122,6 +125,11 @@ update_check() {
   rm -rf "$TMP"
 }
 
+# the helper (it exits by itself if it is already running)
+helper_start() {
+  [ -f "$DIR/thabat-helper.py" ] && command -v python3 >/dev/null 2>&1 || return 0
+  run_bg python3 "$DIR/thabat-helper.py"
+}
 # the video library server, when it has been set up (Thabat-Library.sh); it exits by itself if it is already running
 library_start() {
   [ -f "$DIR/thabat-library.py" ] && command -v python3 >/dev/null 2>&1 || return 0

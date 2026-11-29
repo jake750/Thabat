@@ -1,7 +1,7 @@
 # Thabat (ثبات): guide for Claude
 
 Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HTML file (no framework, works from `file://`) + Android WebView shell + Windows helper.
-- Version: **3.186.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 46, bridge 14.
+- Version: **3.187.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 46, bridge 14.
 - History, design notes per release, finished lists and **rejected suggestions** are in `CLAUDE_ARCHIVE.md` — grep it, never load it whole.
 
 ## Active
@@ -9,11 +9,11 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 - Languages: Turkish shipped (3.171). The rest wait until he asks, then one release each: id, ur, fr, fa, ms, bn, de, es, it, zh, ja (ur, fa are RTL).
 - Waiting on him: font choice (Plex / Noto Kufi / Readex Pro / Tajawal / Almarai); logo idea (then items 181 icon, 183 About page); takbir wording; Quran content sources (asbab an-nuzul, mutashabihat, qira'at); Google Cloud OAuth client for two-way Google Calendar; support e-mail (`SUPPORT_EMAIL`, `store/privacy.html`).
 - Note templates stay off until he reviews alternatives one by one.
-- Untested on his devices: most of 3.125+; all Mac parts (never run on a real Mac); all Linux parts (3.186, tested only in Git Bash with fake browsers).
+- Untested on his devices: most of 3.125+; all Mac parts (never run on a real Mac); all Linux parts (3.186–3.187, tested only in Git Bash with fakes; GNOME/KDE top bar never run).
 
 ## Working with the owner
 - Reply in فصحى or English, never Franco-Arabic. Dates: Hijri first, Gregorian under it, Maghrebi month names.
-- Ship Android, Windows, macOS, Linux (3.186: `LINUX` takes the `MAC` path, no helper). Never iOS.
+- Ship Android, Windows, macOS, Linux (`LINUX` takes the `MAC` path; 3.187: `PYH` = Python helper answers, turns helper features back on). Never iOS.
 - Never suggest audio features. No emoji in the app: icons only (`UIC_E`/`UIC_P`).
 - Bugs come as screenshots: phone ≈411×860, PC 1920×1040 @125 %. Reproduce at that size first.
 - «اقتراحات» → 2–3 options as a visual mockup with a recommendation; build his pick. Ask before big redesigns.
@@ -33,7 +33,7 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 ## Code layout
 - Source of truth: `dev/src/` (parts joined by `order.txt`). `dev/src.html` is generated; never edit it or `Thabat/Thabat.html`.
 - `dev/build.py` builds; `dev/release.py` builds, checks, packages zips + APK + setup exe, updates his copies.
-- `dev/modules/` = merged modules (latest g211). `dev/win/` helper/library scripts; `dev/mac/`; `dev/linux/` (its zip = Mac zip minus Mac launchers; shares `thabat-library.py`); `dev/android/` (shell sources, `build_win.py`); `dev/i18n/` language packs; `dev/data/` side files.
+- `dev/modules/` = merged modules (latest g211). `dev/win/` helper/library scripts; `dev/mac/`; `dev/linux/` (its zip = Mac zip minus Mac launchers + `topbar/`; shares `thabat-library.py`, `thabat-helper.py`; `rpm/` built by `.github/workflows/rpm.yml` on release); `dev/android/` (shell sources, `build_win.py`); `dev/i18n/` language packs; `dev/data/` side files.
 - State: global `S` in IndexedDB `thabat`/`kv` (+ quick-start copy in localStorage). Days via `day(key)`.
 - Strings: `t(key)`; every visible string goes through it.
 - PC servers: helper 47813, library 47815. Every route needs the key check and refuses web origins.

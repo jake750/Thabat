@@ -1,0 +1,8 @@
+{
+  "uuid": "thabat@jake750.github.io",
+  "name": "Thabat · ثبات",
+  "description": "The next prayer from Thabat in the top bar (it reads the times Thabat saves on this computer). Created by jake750_.",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51", "52"],
+  "url": "https://github.com/jake750/Thabat",
+  "version": 1
+}

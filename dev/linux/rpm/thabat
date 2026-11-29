@@ -1,0 +1,12 @@
+#!/bin/bash
+# Thabat (ثبات) from the Fedora package (Thabat.rpm) - created by jake750_
+# The package keeps the program in /usr/share/thabat. Each user runs their own copy in ~/Thabat, where Thabat updates
+# itself («Update now»); this copies it there the first time, and again when the package is newer, then opens it.
+S=/usr/share/thabat
+D="${THABAT_DIR:-$HOME/Thabat}"
+v() { local x; x="$(grep -o "APP_VER='[0-9.]*'" "$1" 2>/dev/null | head -1 | tr -cd '0-9.')"; [ -n "$x" ] && echo "$x" | awk -F. '{printf "%d%04d%04d\n", $1, $2, $3}' || echo 0; }
+if [ ! -f "$D/Thabat.sh" ] || [ "$(v "$S/Thabat.html")" -gt "$(v "$D/Thabat.html")" ]; then
+  THABAT_DIR="$D" THABAT_NO_OPEN=1 bash "$S/install.sh" </dev/null >/dev/null 2>&1
+fi
+[ -f "$D/Thabat.sh" ] || { echo "Thabat could not be copied to $D." >&2; exit 1; }
+exec bash "$D/Thabat.sh" "$@"

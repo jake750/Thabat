@@ -102,7 +102,7 @@ function k14MvOpen(tab){tab=tab||'old';const ck=k14MvCk(),roots=(LIBS().roots||[
   const st=(k,body)=>`<div class="k14st ${ck[k]?'done':''}"><label class="k14stl"><input type="checkbox" data-k14ck="${k}" ${ck[k]?'checked':''}><b>${t('k14.mv.'+k)}</b></label><div class="k14stb">${body||''}</div></div>`;
   const setup='https://github.com/jake750/Thabat/releases/latest/download/'+(MAC?'Thabat-Mac.zip':'Thabat-Setup.exe');
   const old=st('o1',`<small>${t('k14.mv.o1s')}</small><div class="row k14r"><button class="btn sm pri" data-k14a="exp">⤓ ${t('k14.mv.exp')}</button></div>`)
-    +st('o2',`<small>${SY.token?t('k14.mv.o2on'):t('k14.mv.o2off')}</small><div class="row k14r">${SY.token?`<button class="btn sm" data-k14a="sync">☁ ${t('k14.mv.sync')}</button>`:''}${!MAC?`<button class="btn sm ghost" data-k14a="lan">📶 ${t('k14.mv.lan')}</button>`:''}</div>`)
+    +st('o2',`<small>${SY.token?t('k14.mv.o2on'):t('k14.mv.o2off')}</small><div class="row k14r">${SY.token?`<button class="btn sm" data-k14a="sync">☁ ${t('k14.mv.sync')}</button>`:''}${!MAC||PYH?`<button class="btn sm ghost" data-k14a="lan">📶 ${t('k14.mv.lan')}</button>`:''}</div>`)
     +st('o3',roots.length?`<small>${t('k14.mv.o3s')}</small><pre class="k14cmd" dir="ltr">${esc(roots.join('\n'))}</pre><div class="row k14r"><button class="btn sm" data-k14a="roots">${t('k14.copy')}</button></div>`:`<small>${t('k14.mv.o3n')}</small>`)
     +st('o4',`<small>${t('k14.mv.o4s',books)}</small>`);
   const neu=st('n1',`<small>${t(MAC?'k14.mv.n1m':'k14.mv.n1s')}</small><pre class="k14cmd" dir="ltr">${esc(MAC?deskCmd():setup)}</pre><div class="row k14r"><button class="btn sm" data-k14a="cplink">${t('k14.copy')}</button></div>`)

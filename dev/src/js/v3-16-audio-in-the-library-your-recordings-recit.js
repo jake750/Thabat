@@ -78,12 +78,12 @@ async function auSetup(retry){auSt('⏳ '+t('rc.setupIng'));const s=await fetch(
 async function auOne(u,meta){const r=await fetch(HELPER+'/yt?u='+encodeURIComponent(u),{cache:'no-store'});if(r.status===428)return{setup:1};if(!r.ok)return{fail:1};let m={};try{const x=r.headers.get('X-Meta');if(x)m=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x),c=>c.charCodeAt(0))))}catch(e){}
   const blob=await r.blob();const id=await rcSave(blob,{title:m.title||(meta&&meta.t)||u,reciter:m.uploader||'',dur:Math.round(+m.duration||(meta&&meta.d)||0)||undefined,url:u,src:/soundcloud/i.test(u)?'SoundCloud':'YouTube',ext:m.ext});return{id}}
 async function auFromUrl(u){if(!/^https:\/\/((www|m|music|on)\.)?(youtube\.com|youtu\.be|soundcloud\.com)\//i.test(u)){toast(t('rc.badUrl'));return}
-  if(ANDROID){auSt(`⚠ ${t('rc.andNo')}`);return}if(MAC){auSt(`⚠ ${t('rc.noHelper')}`);return}
-  auSt('⏳ '+t('rc.helper'));if(!await helperOk()){auSt(`⚠ ${t('rc.noHelper')}`);return}
-  if(!auIsList(u)){auSt('⏳ '+t('rc.dl'));try{const r=await auOne(u);if(r.setup){auSt(`${t('rc.setupQ')} <button class="btn sm pri" id="auSetupB">${t('rc.setupGo')}</button>`);$('#auSetupB').onclick=()=>auSetup(()=>auFromUrl(u));return}if(r.fail){auSt('⚠ '+t('rc.fail'));return}auSt('✓ '+t('rc.done'));$('#auUrl').value='';renderLib()}catch(e){auSt('⚠ '+t('rc.fail'))}return}
+  if(ANDROID){auSt(`⚠ ${t('rc.andNo')}`);return}if(MAC&&!PYH){auSt(`⚠ ${tD('rc.noHelper')}`);return}
+  auSt('⏳ '+t('rc.helper'));if(!await helperOk()){auSt(`⚠ ${tD('rc.noHelper')}`);return}
+  if(!auIsList(u)){auSt('⏳ '+t('rc.dl'));try{const r=await auOne(u);if(r.setup){auSt(`${tD('rc.setupQ')} <button class="btn sm pri" id="auSetupB">${t('rc.setupGo')}</button>`);$('#auSetupB').onclick=()=>auSetup(()=>auFromUrl(u));return}if(r.fail){auSt('⚠ '+t('rc.fail'));return}auSt('✓ '+t('rc.done'));$('#auUrl').value='';renderLib()}catch(e){auSt('⚠ '+t('rc.fail'))}return}
   /* stage 1: read the playlist without downloading */
   auSt('⏳ '+t('au.reading'));let j;try{const r=await fetch(HELPER+'/ytlist?u='+encodeURIComponent(u),{cache:'no-store'});
-    if(r.status===428){auSt(`${t('rc.setupQ')} <button class="btn sm pri" id="auSetupB">${t('rc.setupGo')}</button>`);$('#auSetupB').onclick=()=>auSetup(()=>auFromUrl(u));return}
+    if(r.status===428){auSt(`${tD('rc.setupQ')} <button class="btn sm pri" id="auSetupB">${t('rc.setupGo')}</button>`);$('#auSetupB').onclick=()=>auSetup(()=>auFromUrl(u));return}
     if(r.status===404){auSt('⚠ '+t('au.oldHelper'));return}if(!r.ok){auSt('⚠ '+t('au.listFail'));return}j=await r.json()}catch(e){auSt('⚠ '+t('au.listFail'));return}
   auSt('');auListDialog(u,j)}
 function auListDialog(u,j){const items=j.items||[],title=j.title||t('au.newP'),had=new Set(RCL().map(r=>r.url).filter(Boolean));
