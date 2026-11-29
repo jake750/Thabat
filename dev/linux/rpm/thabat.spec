@@ -17,7 +17,7 @@ Source1:        thabat
 BuildRequires:  unzip
 Requires:       bash
 Requires:       python3
-Recommends:     (chromium unless (google-chrome-stable or microsoft-edge-stable or brave-browser))
+Recommends:     (google-chrome-stable or microsoft-edge-stable or brave-browser or chromium)
 
 %description
 Thabat (ثبات) plans your day around the five prayers: prayer times, the mushaf with tafsir, your daily portion and
