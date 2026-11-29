@@ -22,7 +22,7 @@ const AYD=['26:62','94:5','13:28','65:3','2:152','39:53','3:139','2:186','20:114
 function aydRef(){const n=Math.floor(keyToDate(todayKey()).getTime()/864e5);return AYD[(n*7)%AYD.length]}
 async function renderAyd(){const el=$('#aydBox');if(!el)return;if(S.settings.aydOff){el.hidden=true;return}try{await qLoadPack('hafs')}catch(e){el.hidden=true;return}const [s,a]=aydRef().split(':').map(Number),tx=qAyahText(s,a,'hafs');if(!tx){el.hidden=true;return}
   el.hidden=false;el.classList.toggle('long',tx.length>110);el.classList.toggle('xlong',tx.length>220);el.innerHTML=`<em class="aydl">${t('ayd.s')}</em><span class="aydt" dir="rtl">${esc(tx)}</span><small>﴿ ${esc(qSurahName(s))} ${a} ﴾</small>`;el.onclick=()=>qGoAyah(s,a)}
-{hookFn('renderToday',()=>renderToday,f=>{renderToday=f},'post',function(){if(!renderToday._ayd||renderToday._ayd!==todayKey()){renderToday._ayd=todayKey();setTimeout(renderAyd,400)}})}
+{hookFn('renderToday',()=>renderToday,f=>{renderToday=f},'post',function(){const k=todayKey()+'|'+LANG;if(renderToday._ayd!==k){renderToday._ayd=k;setTimeout(renderAyd,400)}/* 3.189: + the language, so the label and surah name follow a language switch */})}
 /* 94. end-of-month celebration */
 setTimeout(()=>{try{const k=todayKey(),mk=k.slice(0,7);if(!S.setupDone||S.moCel===mk)return;const pm=new Date(keyToDate(k).getFullYear(),keyToDate(k).getMonth()-1,1),keys=periodKeys('month',pm);if(!keys.some(x=>S.days[x]&&(S.days[x].sessions||[]).length)){S.moCel=mk;save();return}
   S.moCel=mk;save();const st=periodStats(keys);celebrate('🎉 '+t('mc.t',L().months[pm.getMonth()]),t('mc.b',fmtHM(st.tot),st.gold,st.tasksDone,st.q.read),t('mc.c'))}catch(e){}},9000);

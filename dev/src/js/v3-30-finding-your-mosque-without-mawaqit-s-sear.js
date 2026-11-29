@@ -5,9 +5,7 @@ function geoKm(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,x=Math.sin(r(c-a)/2)**2+
 function osmDist(km){return km==null||!isFinite(km)?'':km<1?Math.round(km*1000)+' '+t('su.m'):km.toFixed(km<10?1:0)+' '+t('su.km')}
 const OSM_HOSTS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 async function osmQ(q){for(const h of OSM_HOSTS){try{return await osmFetch(h,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}},22000)}catch(e){}}return null}
-async function osmMosques(lat,lng){let last=null;for(const R of [3000,12000]){const j=await osmQ(`[out:json][timeout:20];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${R},${lat},${lng});out center 60;`);if(!j)return last;
-    const L=(j.elements||[]).map(e=>{const c=e.center||{},la=e.lat!=null?e.lat:c.lat,lo=e.lon!=null?e.lon:c.lon,g=e.tags||{};return{osm:e.type[0]+e.id,name:g['name:'+LANG]||g.name||g['name:ar']||g['name:en']||'',loc:[g['addr:street'],g['addr:city']||g['addr:place']].filter(Boolean).join('، '),lat:la,lng:lo,d:geoKm(lat,lng,la,lo),mq:true}}).filter(m=>isFinite(m.lat)&&isFinite(m.lng));
-    if(L.length)return L.sort((a,b)=>(!a.name-!b.name)||a.d-b.d).slice(0,25);last=[]}return last}
+function osmMosques(){}
 async function osmSearch(q){const c=SU.coords,vb=c?`&viewbox=${(+c[1]-1.5).toFixed(3)},${(+c[0]+1.5).toFixed(3)},${(+c[1]+1.5).toFixed(3)},${(+c[0]-1.5).toFixed(3)}`:'';
   const j=await osmFetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=12&accept-language=${LANG}&q=${encodeURIComponent(q)}${vb}`,null,15000);
   return(Array.isArray(j)?j:[]).map(x=>{const parts=String(x.display_name||'').replace(/[‎‏‪-‮]/g,'').split(',').map(s=>s.trim());const mq=x.type==='place_of_worship'||/مسجد|جامع|mosque|mosquée|masjid|moschee/i.test(x.display_name||'');

@@ -126,8 +126,8 @@ setTimeout(navApply,300);
 
 /* ---- undo history: the last changes with their time; pick a point to go back to ---- */
 UNDO.tm=UNDO.tm||[];{const st=UNDO.st;st.push=function(...a){a.forEach(()=>UNDO.tm.push(Date.now()));return Array.prototype.push.apply(this,a)};st.shift=function(){UNDO.tm.shift();return Array.prototype.shift.call(this)};st.pop=function(){UNDO.tm.pop();return Array.prototype.pop.call(this)}}
-function undoDiff(j){try{const o=JSON.parse(j),cnt=s=>{let tk=0,ss=0;Object.values(s.days||{}).forEach(d=>{tk+=(d.tasks||[]).length;ss+=(d.sessions||[]).length});return{tk,ss,nt:(s.notes||[]).length,ev:(s.events||[]).length}},a=cnt(o),b=cnt(S),L_=[];
-  [['tk','uh.tasks'],['ss','uh.sess'],['nt','uh.notes'],['ev','uh.events']].forEach(([k,lab])=>{const d=b[k]-a[k];if(d)L_.push(t(lab,(d>0?'+':'')+d))});return L_.join(' · ')||t('uh.small')}catch(e){return''}}
+function undoDiff(e){try{const a=(e&&e.c)||{},b=undoCnt(),L_=[];
+  [['tk','uh.tasks'],['ss','uh.sess'],['nt','uh.notes'],['ev','uh.events']].forEach(([k,lab])=>{const d=b[k]-(a[k]||0);if(d)L_.push(t(lab,(d>0?'+':'')+d))});return L_.join(' · ')||t('uh.small')}catch(e){return''}}
 function openUndoHist(){const L_=UNDO.st.map((j,i)=>({i,j,at:UNDO.tm[i]})).reverse();
   openInfo('↶ '+t('uh.t'),L_.length?`<p class="muted" style="margin:0 0 8px">${t('uh.sub')}</p><div class="uxtr">${L_.map((x,n)=>`<div class="uxtrr"><span class="uxtrt">${x.at?fmtT(x.at):'—'}<small>${esc(t('uh.since'))} ${esc(undoDiff(x.j))}</small></span><button class="btn sm" data-n="${n+1}">${t('uh.go')}</button></div>`).join('')}</div>`:`<div class="empty">${t('un.none')}</div>`);
   $$('#infoBox [data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;for(let k=0;k<n;k++)undoGo(false);$('#infoModal').classList.remove('on')})}

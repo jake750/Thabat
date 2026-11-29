@@ -7,5 +7,5 @@
 @property --mx{syntax:'<percentage>';inherits:false;initial-value:80%}
 @property --my{syntax:'<percentage>';inherits:false;initial-value:90%}
 html.st-glass{animation:none}
-html.st-glass :is(.card,.tile,nav.side,.pr,.cell,.mtile,.adhkar-btn,.sheet-box,.qnav,.swt,.th)::after{animation:orbitA 26s steps(520) infinite,orbitB 26s steps(520) infinite -13s}   /* 20 steps a second: the glow drifts 12 px a step, and the browser's work per second drops to a tenth */
+html.st-glass :is(.card,.tile,nav.side,.pr,.cell,.mtile,.adhkar-btn,.sheet-box,.qnav,.swt,.th)::after{animation:none}   /* 3.189: the light is moved by orbTick (script animations, 10 steps a second) */
 html.st-glass:is(.lite,.pmid,.rmotion) :is(.card,.tile,nav.side,.pr,.cell,.mtile,.adhkar-btn,.sheet-box,.qnav,.swt,.th)::after{animation:none!important}

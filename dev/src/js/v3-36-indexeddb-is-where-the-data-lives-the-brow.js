@@ -17,11 +17,22 @@ async function v2ReadAll(){const db=await idb();return new Promise((res,rej)=>{c
 function v2Assemble(all){try{const meta=JSON.parse(all['v2:meta']||'null');if(!meta||!all['v2:core'])return null;const o=JSON.parse(all['v2:core']);o._savedAt=meta.at||0;o.notes=JSON.parse(all['v2:notes']||'[]');o.days={};
   for(const ym of meta.months){const raw=all['v2:m:'+ym];if(raw==null)return null;Object.assign(o.days,JSON.parse(raw))}return{o,meta}}catch(e){return null}}
 async function v2Write(){if(V2.busy){V2.again=true;return}if(S._slim){V2.err='slim';return}V2.busy=true;
-  try{const {R,months}=v2Records(S),meta={at:S._savedAt||Date.now(),months,cnt:stCount(S),ver:APP_VER},ch=Object.keys(R).filter(k=>V2.last[k]!==R[k]),gone=Object.keys(V2.last).filter(k=>k.startsWith('v2:m:')&&!(k in R));
+  try{const {R,months}=snapParts(),meta={at:S._savedAt||Date.now(),months,cnt:stCount(S),ver:APP_VER},ch=Object.keys(R).filter(k=>V2.last[k]!==R[k]),gone=Object.keys(V2.last).filter(k=>k.startsWith('v2:m:')&&!(k in R));
     if(ch.length||gone.length||!V2.lastAt){await v2Tx(st=>{ch.forEach(k=>st.put(R[k],k));gone.forEach(k=>st.delete(k));st.put(JSON.stringify(meta),'v2:meta')});ch.forEach(k=>V2.last[k]=R[k]);gone.forEach(k=>delete V2.last[k]);V2.writes++}
     V2.lastAt=Date.now();V2.ok=true;V2.err=null}catch(e){V2.ok=false;V2.err=String(e&&e.message||e)}
   finally{V2.busy=false;if(V2.again){V2.again=false;v2Soon(300)}}}
 function v2Soon(ms){clearTimeout(V2.t);V2.t=setTimeout(v2Write,ms==null?800:ms)}
+/* 3.189: one serialisation per save. The parts (core, notes, one per month) are made once and shared by the start copy in localStorage,
+   the IndexedDB records and undo. A part that did not change keeps the same string as before, so undo steps share their memory.
+   save() moves SNAP.gen on; parts older than the last save (or than 3 s) are made again. */
+const SNAP={gen:0,g:-1,at:0,R:null,months:null};
+function snapParts(fresh){const now=Date.now();if(!fresh&&SNAP.R&&SNAP.g===SNAP.gen&&now-SNAP.at<3000)return SNAP;
+  const {R,months}=v2Records(S),old=SNAP.R;if(old)for(const k in R)if(old[k]===R[k])R[k]=old[k];
+  SNAP.R=R;SNAP.months=months;SNAP.g=SNAP.gen;SNAP.at=now;return SNAP}
+/* the whole data as JSON, put together from the parts (no second JSON.stringify) */
+function snapJSON(R,months,at){const core=R['v2:core'],ci=core.length>2?core.slice(1,-1)+',':'',d=months.map(m=>R['v2:m:'+m].slice(1,-1)).filter(Boolean).join(',');
+  return '{'+ci+'"notes":'+R['v2:notes']+',"days":{'+d+'}'+(at!=null?',"_savedAt":'+at:'')+'}'}
+hookFn('save',()=>save,f=>{save=f},'pre',function(){SNAP.gen++});
 /* the start copy in localStorage: full when it fits, else short (settings, everything but notes, the last 60 days and the future) */
 function v2Slim(){const o={},cut=dKey(addDays(new Date(),-60));for(const k in S)if(k!=='days'&&k!=='notes')o[k]=S[k];o.days={};for(const k in S.days)if(k>=cut)o.days[k]=S.days[k];o.notes=[];o._slim=1;return o}
 function v2Meta(slim){try{localStorage.setItem('thabat.v1.meta',JSON.stringify({at:S._savedAt||0,slim:slim?1:0}))}catch(e){}}
@@ -32,7 +43,7 @@ function v2Meta(slim){try{localStorage.setItem('thabat.v1.meta',JSON.stringify({
   S._savedAt=Date.now();clearTimeout(lsT);lsT=null;
   if(S._slim){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}v2Meta(true);return}
   /* past ~3 million characters the full copy makes every save slow (and Chrome stops at about 5): keep the short one */
-  let full=true;try{const js=JSON.stringify(S);if(js.length>V2_SLIM_AT)throw new Error('big');localStorage.setItem(KEY,js)}catch(e){full=false;try{localStorage.setItem(KEY,JSON.stringify(v2Slim()))}catch(x){}if(e.message!=='big'&&!window._fullWarned){window._fullWarned=1;toast(t('st.full'))}}
+  let full=true;try{const P=snapParts(true),js=snapJSON(P.R,P.months,S._savedAt);if(js.length>V2_SLIM_AT)throw new Error('big');localStorage.setItem(KEY,js)}catch(e){full=false;try{localStorage.setItem(KEY,JSON.stringify(v2Slim()))}catch(x){}if(e.message!=='big'&&!window._fullWarned){window._fullWarned=1;toast(t('st.full'))}}
   v2Meta(!full);v2Soon(0)};window.thabatFlush=()=>{try{lockAway()}catch(e){}flushSave()}}
 
 /* the move, once: a safety copy, all records, read back and compared, then the flag */

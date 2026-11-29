@@ -151,14 +151,7 @@ function uxRecap(){const old=$('#uxRecap');const k=todayKey(),pt=prayerTimes(key
 setInterval(()=>{if(curView()==='today'&&!document.hidden)try{uxRecap()}catch(e){}},5*6e4);
 
 /* ---- a «⋯» menu on every Today card: fold, move, hide ---- */
-function uxCardMenu(c,btn){const L_=S.settings.home3||(S.settings.home3={}),k=cardKey(c),o=L_[k]||(L_[k]={}),r=btn.getBoundingClientRect();
-  const p=qPopAt(`<button data-a="fold">${o.c?'▾ '+t('ux.unfold'):'▴ '+t('ux.fold')}</button><button data-a="up">↑ ${t('ux.up')}</button><button data-a="dn">↓ ${t('ux.down')}</button><button data-a="hide">🙈 ${t('hl3.hide')}</button><button data-a="all">🧩 ${t('hl3.t')}</button>`,r.left+r.width/2,r.bottom-10,'aymenu');
-  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;closePP();
-    if(a==='fold'){o.c=!o.c;save();homeApply();uxRebalance()}
-    else if(a==='hide'){o.h=true;save();homeApply();uxRebalance();toastAct(t('ux.hidden'),t('undo'),()=>{o.h=false;save();homeApply();uxRebalance()})}
-    else if(a==='all')openHomeLayout();
-    else{const sib=[...c.parentElement.children].filter(x=>x.classList.contains('card')&&!x.classList.contains('hhide')).sort((a,b)=>(+a.style.order||0)-(+b.style.order||0)||[...a.parentElement.children].indexOf(a)-[...b.parentElement.children].indexOf(b));
-      const i=sib.indexOf(c),j=a==='up'?i-1:i+1;if(j<0||j>=sib.length)return;[sib[i],sib[j]]=[sib[j],sib[i]];sib.forEach((x,n)=>{const kk=cardKey(x);(L_[kk]=L_[kk]||{}).o=n});save();homeApply();c.scrollIntoView({block:'nearest',behavior:'smooth'})}})}
+function uxCardMenu(){}
 function uxCardBtns(){homeCards().forEach(c=>{const h=c.querySelector(':scope>h3');if(!h)return;let b=h.querySelector(':scope>.uxcm');if(!b){b=document.createElement('button');b.className='uxcm';b.type='button';b.innerHTML=UX_DOTS;b.setAttribute('aria-label',t('ux.cardMenu'));h.append(b);
     b.onclick=e=>{e.stopPropagation();uxCardMenu(c,b)}}b.title=t('ux.cardMenu')})}
 {hookFn('homeApply',()=>homeApply,f=>{homeApply=f},'post',function(){try{const L_=S.settings.home3||{};homeCards().forEach(c=>{const o=L_[cardKey(c)]||{};c.classList.toggle('uxfold',!!o.c)});uxCardBtns()}catch(e){console.error(e)}})}

@@ -23,7 +23,7 @@ $('#inbBtn').onclick=openInbox;
 const MXQ=[['q1',true,true],['q2',true,false],['q3',false,true],['q4',false,false]];
 function mxOf(x){if(x.imp==null&&x.urg==null)return null;return MXQ.find(q=>q[1]===!!x.imp&&q[2]===!!x.urg)[0]}
 function mxSet(x,q){if(!q){delete x.imp;delete x.urg}else{const Q=MXQ.find(z=>z[0]===q);x.imp=Q[1];x.urg=Q[2]}save()}
-function ctxOf(text){return[...String(text).matchAll(/(?:^|\s)@([\p{L}\p{N}_-]+)/gu)].map(m=>'@'+m[1])}
+function ctxOf(){}
 let CTX=null;
 function mxMenu(anchor,x){const r=anchor.getBoundingClientRect(),cur=mxOf(x);const p=qPopAt(`<div class="aymh">⊞ ${t('mx.t')}</div>${MXQ.map(([q])=>`<button data-q="${q}" class="${cur===q?'on':''}"><i class="mxd ${q}"></i>${t('mx.'+q)} <small style="color:var(--muted)">${t('mx.'+q+'s')}</small></button>`).join('')}${cur?`<button data-q="">✕ ${t('mx.none')}</button>`:''}`,r.left+r.width/2,r.bottom-10,'aymenu');
   p.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{closePP();mxSet(x,b.dataset.q||null);renderTasks()})}

@@ -329,8 +329,7 @@ function wbColorPop(btn,k,cur){const fcs=wbSelFor('fc'),stickyOnly=k==='fc'&&(fc
   const p=wbPop(btn,`<div class="wbcgrid">${list.map((c,i)=>`<button class="cdot ${c===cur?'on':''}" data-i="${i}" title="${c||t('wb.none')}">${wbSwatch(c)}</button>`).join('')}</div><label class="wbcust">🎨 ${t('wb.custom')}<input type="color" value="${/^#[0-9a-f]{6}$/i.test(cur||'')?cur:'#3b82f6'}"></label>`,'wbcpop');
   p.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{closePP();wbSetProp(k,list[+b.dataset.i]);wbToolbar()});
   const ci=p.querySelector('input');ci.oninput=()=>wbSetProp(k,ci.value,true);ci.onchange=()=>{wbSetProp(k,ci.value);closePP();wbToolbar()}}
-function wbShapePop(btn){const p=wbPop(btn,`<div class="wbshp">${WB_SHAPES.map(s=>`<button class="tool ${WB.shape===s?'on':''}" data-s="${s}" title="${esc(t('wb.sh.'+s))}">${wbIco(s)}</button>`).join('')}</div>`,'wbcpop');
-  p.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{closePP();WB.shape=b.dataset.s;WB.tool=WB.shape;wbSetSel([]);wbToolbar()})}
+function wbShapePop(){}
 function wbFontPop(btn,cur){const p=wbPop(btn,`<div class="wbfonts">${Object.keys(WB_FONTS).map(f=>`<button class="${f===cur?'on':''}" data-f="${f}" style="font-family:${WB_FONTS[f]}">${t('wb.f.'+f)}</button>`).join('')}</div>`,'wbmenu');
   p.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{closePP();wbSetProp('ff',b.dataset.f);wbToolbar()})}
 function wbSelMenu(btn){const sel=[...WB.sel].map(wbFind).filter(Boolean),n=sel.length,allL=sel.every(e=>e.lock),grp=sel.some(e=>e.gid),oneGrp=n>1&&sel[0].gid&&sel.every(e=>e.gid===sel[0].gid);

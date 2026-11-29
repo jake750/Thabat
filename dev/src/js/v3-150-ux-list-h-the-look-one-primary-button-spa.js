@@ -62,9 +62,11 @@ try{ux8Icons()}catch(e){console.error(e)}
 /* 97. phones: the page title becomes a small bar at the top once the page scrolls */
 function ux8Title(){const m=$('main');if(!m)return;const on=MOB.matches&&m.scrollTop>56;document.documentElement.classList.toggle('ux8sh',on)}
 {const m=$('main');if(m)m.addEventListener('scroll',ux8Title,{passive:true})}
-{hookFn('showView',()=>showView,f=>{showView=f},'post',function(){try{ux8Title();
+/* 3.189: after opening a page the title check waits for the next frame (reading scrollTop right after the redraw forced the whole
+   page's layout: 10–80 ms per page on a phone), and the cards' entrance restarts with a forced reflow only when it is still running */
+{hookFn('showView',()=>showView,f=>{showView=f},'post',function(){try{requestAnimationFrame(ux8Title);
   /* (e) the page's cards come in softly when you open it */
-  const v=document.querySelector('.view.on');if(v&&!document.documentElement.classList.contains('rmotion')){v.classList.remove('ux8enter');void v.offsetWidth;v.classList.add('ux8enter');clearTimeout(UX8.vt);UX8.vt=setTimeout(()=>v.classList.remove('ux8enter'),520)}}catch(e){}})}
+  const v=document.querySelector('.view.on');if(v&&!document.documentElement.classList.contains('rmotion')){if(v.classList.contains('ux8enter')){v.classList.remove('ux8enter');void v.offsetWidth}v.classList.add('ux8enter');clearTimeout(UX8.vt);UX8.vt=setTimeout(()=>v.classList.remove('ux8enter'),520)}}catch(e){}})}
 
 /* 99. Mawaqit / OpenStreetMap search: the list's shape first */
 {hookFn('renderSetup',()=>renderSetup,f=>{renderSetup=f},'post',function(){try{if(typeof SU==='undefined'||SU.step!=='mosques'||!SU.loading||(SU.mosques&&SU.mosques.length))return;

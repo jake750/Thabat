@@ -19,10 +19,16 @@ function moveTask(from,id,to){if(from===to)return;const a=S.days[from],x=a&&a.ta
 {hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'post',function(){$$('#cal .cell[data-k]').forEach(c=>{c.ondragover=e=>{e.preventDefault();c.classList.add('dropon')};c.ondragleave=()=>c.classList.remove('dropon');c.ondrop=e=>{e.preventDefault();c.classList.remove('dropon');try{const o=JSON.parse(e.dataTransfer.getData('text/plain'));moveTask(o.k,o.id,c.dataset.k)}catch(x){}}})})}
 /* 30. global undo / redo */
 const UNDO={st:[],rd:[],last:null,busy:false,t:null};
-function undoSnap(){if(UNDO.busy)return;clearTimeout(UNDO.t);UNDO.t=setTimeout(()=>{const j=JSON.stringify(S);if(j===UNDO.last)return;if(UNDO.last)UNDO.st.push(UNDO.last);if(UNDO.st.length>15)UNDO.st.shift();UNDO.last=j;UNDO.rd=[]},900)}
+/* 3.189: a step keeps the data as parts (core, notes, one per month, from snapParts); parts that did not change are the same strings
+   as in the step before, so 15 steps cost little more than one copy. c = counts for the undo history. */
+function undoCnt(){let tk=0,ss=0;const D=S.days||{};for(const k in D){const d=D[k];tk+=(d.tasks||[]).length;ss+=(d.sessions||[]).length}return{tk,ss,nt:(S.notes||[]).length,ev:(S.events||[]).length}}
+function undoTake(){const P=snapParts();return{R:P.R,months:P.months,c:undoCnt()}}
+function undoSame(a,b){if(!a||!b)return false;const ka=Object.keys(a.R);if(ka.length!==Object.keys(b.R).length)return false;for(const k of ka)if(a.R[k]!==b.R[k])return false;return true}
+function undoObj(e){return JSON.parse(snapJSON(e.R,e.months))}
+function undoSnap(){if(UNDO.busy)return;clearTimeout(UNDO.t);UNDO.t=setTimeout(()=>{const e=undoTake();if(undoSame(e,UNDO.last))return;if(UNDO.last)UNDO.st.push(UNDO.last);if(UNDO.st.length>15)UNDO.st.shift();UNDO.last=e;UNDO.rd=[]},900)}
 {hookFn('save',()=>save,f=>{save=f},'post',function(){undoSnap()})}
-setTimeout(()=>{UNDO.last=JSON.stringify(S)},3000);
-function undoGo(redo){const from=redo?UNDO.rd:UNDO.st,to=redo?UNDO.st:UNDO.rd;if(!from.length){toast(t(redo?'un.noRedo':'un.none'));return}to.push(UNDO.last);const j=from.pop();UNDO.busy=true;S=JSON.parse(j);UNDO.last=j;save();renderAll();UNDO.busy=false;toast(t(redo?'un.redone':'un.done'))}
+setTimeout(()=>{if(!UNDO.last)UNDO.last=undoTake()},3000);
+function undoGo(redo){const from=redo?UNDO.rd:UNDO.st,to=redo?UNDO.st:UNDO.rd;if(!from.length){toast(t(redo?'un.noRedo':'un.none'));return}if(!UNDO.last)UNDO.last=undoTake();to.push(UNDO.last);const e=from.pop();UNDO.busy=true;const at=S._savedAt;S=undoObj(e);S._savedAt=at;UNDO.last=e;save();renderAll();UNDO.busy=false;toast(t(redo?'un.redone':'un.done'))}
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.key.toLowerCase()!=='z')return;const tg=e.target;if(tg&&(/INPUT|TEXTAREA/.test(tg.tagName)||tg.isContentEditable))return;if(curView()==='boards'&&nbMode==='boards')return;e.preventDefault();undoGo(e.shiftKey)});
 /* 31/32/34. contrast, font size, colour-blind safe */
 function applyLook2(){const h=document.documentElement,st=S.settings;h.classList.toggle('hicontrast',!!st.hc);h.classList.toggle('cbsafe',!!st.cb);document.body.style.zoom=st.zoom&&st.zoom!==1?st.zoom:''}

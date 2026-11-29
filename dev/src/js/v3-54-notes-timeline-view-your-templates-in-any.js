@@ -1,6 +1,6 @@
 /* ============ v3.54 notes: timeline view, your templates in any note, several tags at once, an autosaved draft, a folder to Markdown, a note's own colour, quoting a book page ============ */
 /* 78: the notes as a timeline (by month) — a switch in the notes bar */
-function ntlOn(){try{return localStorage.getItem('thabat.ntl')==='1'}catch(e){return false}}
+function ntlOn(){}
 {const _rn=renderNotes;renderNotes=function(...a){const r=_rn(...a);try{const bar=$('#nfBar');if(bar&&!$('#ntlBtn')){const sp=bar.querySelector('.nfsp');(sp||bar).insertAdjacentHTML('afterend',`<button class="btn sm ghost" id="ntlBtn" title="${esc(t('ntl.t'))}" aria-label="${esc(t('ntl.t'))}">${ntlOn()?'▦':'⏳'}</button>`);$('#ntlBtn').onclick=()=>{try{localStorage.setItem('thabat.ntl',ntlOn()?'0':'1')}catch(e){}renderNotes()}}
   const g=$('#notesGrid');if(!g||!ntlOn())return r;const ids=[...g.querySelectorAll('.ncard[data-note]')].map(c=>c.dataset.note),L_=ids.map(id=>NOTES().find(n=>n.id===id)).filter(Boolean).sort((x,y)=>(y.day||'').localeCompare(x.day||'')||(y.created||0)-(x.created||0));if(!L_.length)return r;
   const by={};L_.forEach(n=>{const m=(n.day||'').slice(0,7);(by[m]=by[m]||[]).push(n)});

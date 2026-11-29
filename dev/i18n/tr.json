@@ -6993,6 +6993,7 @@
   "mw.cardSub": "Mawaqit araması artık hesap istiyor, bu yüzden Thabat orada arama yapamıyor. «Camini Mawaqit'te bul» düğmesine dokun, sonuçlardan caminin sayfasını aç, adres çubuğundan bağlantısını kopyala ve buraya yapıştır.",
   "mw.find": "Camini Mawaqit'te bul",
   "osm.or": "Veya yakındaki bir cami — vakitler konumuna göre hesaplanır (OpenStreetMap'ten)",
+  "chg.3189": "Daha hafif ve hızlı: kaydetme verilerinizi üç yerine bir kez metne çeviriyor, geri alma yalnızca değişeni saklıyor ve çok daha az bellek kullanıyor. Cam kenarlarındaki ışık saniyede on kez ve yalnızca görünen kartlarda hareket ediyor; telefonda uygulama boştayken tarayıcının işi yaklaşık üçte iki azaldı. Sayfalar gereksiz ölçüm yapmadan açılıyor, panonun sürükleme denetimi yalnızca sürüklerken çalışıyor. İki düzeltme: gece yarısından sonra oluşturulan günlük meydan okuma yarından değil bugününüzden başlıyor; «Günün ayeti» etiketi dil değişince hemen değişiyor.",
   "chg.3188": "Cami seçimi: Mawaqit araması artık hesap istiyor, bu yüzden ekranın üstünde «Caminin Mawaqit'ten kesin vakitleri» kutusu var: bir düğme caminin mawaqit.net sayfasını tarayıcıda arar, bağlantısını kopyalayıp yapıştırırsın, Thabat yıllık takvimini alır. Haritadaki yakın camiler altında, konumlarına göre hesaplanan vakitlerle yer alır ve daha hızlı görünür, çünkü Thabat artık hiç gelmeyen bir cevabı beklemiyor."
  },
  "extra": {

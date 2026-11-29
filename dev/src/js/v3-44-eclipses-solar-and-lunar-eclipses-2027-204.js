@@ -21,7 +21,7 @@ function eclList(){const P=S.settings.prayer,lat=+P.lat,lng=+P.lng,now=Date.now(
   const L_=[];ECL_SE.forEach(r=>{try{const e=eclSolar(r,lat,lng);if(e&&e.vis&&e.c4>now)L_.push(e)}catch(x){}});ECL_LE.forEach(r=>{try{const e=eclLunar(r);if(e.vis&&e.c4>now)L_.push(e)}catch(x){}});L_.sort((a,b)=>a.c1-b.c1);eclList.k=k;eclList.at=now;eclList.v=L_;return L_}
 function eclCfg(){return Object.assign({on:true},S.settings.ecl||{})}
 function eclName(e){return t('ecl.'+e.kind+'.'+e.type)}
-function eclWhen(ts){const d=new Date(ts);return gShort(d)+' '+d.getFullYear()+' · '+fmtT(ts)}
+
 function eclRow(e){const dl=Math.ceil((e.c1-Date.now())/864e5),pc0=Math.round((e.kind==='s'?e.obs:Math.min(1,e.mag))*100),pc=e.type==='P'?Math.min(99,pc0):pc0;
   return`<div class="eclr"><div class="eclh"><span class="eclic">${e.kind==='s'?'🌑':'🌕'}</span><b>${esc(eclName(e))}</b><em>${dl>0?esc(t('ecl.in',crxDays(dl))):esc(t('ecl.now'))}</em></div><small>${esc(hStr(new Date(e.mid)))}</small>
    <div class="ecltl"><span>${t('ecl.start')} <b>${fmtT(e.c1)}</b></span>${e.c2?`<span>${t(e.kind==='s'?'ecl.full':'ecl.tot')} <b>${fmtT(e.c2)}–${fmtT(e.c3)}</b></span>`:''}<span>${t('ecl.max')} <b>${fmtT(e.mid)}</b></span><span>${t('ecl.end')} <b>${fmtT(e.c4)}</b></span></div>

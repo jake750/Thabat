@@ -48,7 +48,7 @@ function jumRow(){const a=$('[data-i18n="set.jumua"]'),f=a&&a.closest('.field');
 const NFL=[['duha','🌤','nfl.duha',2,'nfl.rk'],['tah','🕌','nfl.tah',1,'nfl.tm'],['wudu','💧','nfl.wudu',1,'nfl.tm'],['qiyam','✨','nfl.qiyam',2,'nfl.rk'],['witr','🌙','nfl.witr',1,'nfl.tm']];
 function nflDay(k){const d=day(k||todayKey());return d.nfl||(d.nfl={})}
 function nflRw(k){return Object.keys(RAWATIB).reduce((s,p)=>s+snCount(k,p),0)}
-function nflSum(k){const n=S.days[k]&&S.days[k].nfl;return n?NFL.reduce((s,[x])=>s+(n[x]?1:0),0):0}
+
 function nflWeek(off){const td=keyToDate(todayKey()),o={rw:0};NFL.forEach(([x])=>o[x]=0);let days=0;for(let i=0;i<7;i++){const k=dKey(addDays(td,-(i+off*7))),n=S.days[k]&&S.days[k].nfl,rw=nflRw(k);o.rw+=rw;if(rw||n&&Object.values(n).some(v=>v))days++;NFL.forEach(([x])=>{o[x]+=n&&+n[x]||0})}return{o,days}}
 function nflOpen(){const n=nflDay(),W=nflWeek(0),P=nflWeek(1);
   openInfo('🤲 '+esc(t('nfl.t')),`<div class="nflw"><p class="muted">${esc(t('nfl.sub'))}</p>${NFL.filter(r=>nflShow(r[0])).map(([k,ic,l,st,u])=>`<div class="nflr"><span>${ic} ${esc(t(l))}</span><button class="btn sm ghost" data-nfl="${k}" data-d="-${st}" aria-label="−">−</button><b>${+n[k]||0}</b><button class="btn sm" data-nfl="${k}" data-d="${st}" aria-label="+">+${st}</button><small>${esc(t(u))}</small></div>`).join('')}

@@ -8,7 +8,7 @@ function perfHint(){const c=navigator.hardwareConcurrency||8,m=navigator.deviceM
 function perfDown(){try{const o=JSON.parse(localStorage.getItem('thabat.perfDown')||'null');return o&&Date.now()-o.at<14*864e5?Math.min(2,o.n|0):0}catch(e){return 0}}
 function perfTier(){const v=perfGet();if(window.LOWP_===true||v==='lite')return'lite';if(v==='full'||v==='mid')return v;
   let t=perfHint();for(let i=perfDown();i>0;i--)t=t==='full'?'mid':'lite';return t}
-function weakDevice(){return perfHint()!=='full'}
+
 function perfGet(){try{return localStorage.getItem('thabat.perf')||'auto'}catch(e){return'auto'}}
 function perfSet(v){try{localStorage.setItem('thabat.perf',v)}catch(e){}}
 function isLite(){return perfTier()==='lite'}

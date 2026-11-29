@@ -94,7 +94,7 @@ function m16SnapSave(){try{if(!m16SnapOk()){localStorage.removeItem('thabat.tdSn
   const c=v.cloneNode(true);c.querySelectorAll('script,canvas,video,audio,iframe,input,textarea,select').forEach(e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)){const s=document.createElement('span');s.className='m16fld';s.textContent=e.value||e.placeholder||'';e.replaceWith(s)}else e.remove()});
   c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.querySelectorAll('img').forEach(e=>{if(/^blob:/.test(e.getAttribute('src')||''))e.remove()});let h=c.innerHTML.replace(/\son\w+="[^"]*"/g,'');if(h.length>600000)return;
   const de=document.documentElement;const cls=[...de.classList].filter(k=>!M16_TR.includes(k)).join(' ');localStorage.setItem('thabat.tdSnap',JSON.stringify({at:Date.now(),d:new Date().toDateString(),h,cls,st:de.getAttribute('style')||'',bst:document.body.getAttribute('style')||'',dir:de.dir,lang:de.lang}))}catch(e){try{localStorage.removeItem('thabat.tdSnap')}catch(x){}}}
-function m16SnapSoon(){clearTimeout(M16S.t);M16S.t=setTimeout(()=>{(window.requestIdleCallback||setTimeout)(m16SnapSave)},1800)}
+
 function m16SnapDrop(){const s=document.getElementById('tdSnap');if(s){s.remove();const v=$('#v-today');if(v)v.classList.remove('m16snap')}}
 {hookFn('renderToday',()=>renderToday,f=>{renderToday=f},'post',function(){m16SnapDrop()})}
 setTimeout(m16SnapDrop,0);

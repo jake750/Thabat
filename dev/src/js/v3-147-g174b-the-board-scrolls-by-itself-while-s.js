@@ -10,7 +10,12 @@ function wbAutoPan(){const o=typeof WB!=='undefined'&&WB.op,wrap=$('#bwrap');
   if(!WBAP.t){WBAP.t=Date.now();return}if(Date.now()-WBAP.t<120)return;
   const v=wbView();v.x+=dx;v.y+=dy;wbApplyView();
   try{wrap.dispatchEvent(new PointerEvent('pointermove',{pointerId:WBAP.id,pointerType:WBAP.pt||'mouse',clientX:WBAP.x,clientY:WBAP.y,bubbles:true,isPrimary:true}))}catch(x){}}
-setInterval(wbAutoPan,16);
+/* 3.189: the check runs only while a pointer is down on the board or a board action is going on (it ran 60 times a second
+   all the time, on every page); it stops by itself half a second after both end */
+{let iv=0,idle=0,down=0;const end=()=>{down=0};
+  window.addEventListener('pointerdown',e=>{const tg=e.target;if(!tg||!tg.closest||!tg.closest('#bwrap'))return;down=1;idle=0;
+    if(!iv)iv=setInterval(()=>{wbAutoPan();if(down||(typeof WB!=='undefined'&&WB.op))idle=0;else if(++idle>30){clearInterval(iv);iv=0}},16)},true);
+  window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true)}
 /* the board's tool bar stays on screen: the board fits the window at any interface size, and the bar follows the visible bottom when the page is scrolled */
 function wbBarKeep(){const w=$('#bwrap'),b=$('#btbar');if(!w||!b||document.hidden||w.closest('.view:not(.on)')||!w.offsetParent)return;   /* 3.178: no layout read while the board is not shown */
   const z=uiZoom()||1,r=w.getBoundingClientRect(),vb=(window.visualViewport?visualViewport.offsetTop+visualViewport.height:innerHeight);

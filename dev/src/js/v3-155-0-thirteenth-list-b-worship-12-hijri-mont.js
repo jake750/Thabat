@@ -49,7 +49,7 @@ function w13WeekPaint(){const ps=$('#prayers');let b=$('#w13wk');if(!S.settings.
 function w13S6(){const tk=todayKey(),h=hNum(keyToDate(tk));if(h.m!==10||h.d<2)return null;let n=0;hmKeysOf(keyToDate(tk)).forEach(k=>{if(k<=tk&&hNum(keyToDate(k)).d>=2&&S.days[k]&&S.days[k].fast)n++});return n}
 function w13S6Chip(){const n=w13S6();if(n==null)return'';const f=!!(S.days[todayKey()]&&S.days[todayKey()].fast);
   return`<span class="evchip w13c" data-w13s6 style="--c:#14b8a6"><i></i>🌙 ${esc(t('w13.s6'))}<em class="w13dots">${Array.from({length:6},(_,i)=>`<b class="${i<n?'on':''}"></b>`).join('')}</em>${Math.min(6,n)}/6${n>=6?' ✓':f?'':`<button class="btn sm" data-w13s6b>${esc(t('w13.s6b'))}</button>`}</span>`}
-function w13Arf(){const d=S.days[todayKey()]||{};return d.arf||{}}
+
 function w13ArfChip(){const h=hNum(keyToDate(todayKey()));if(h.m!==12||h.d!==9)return'';const d=S.days[todayKey()]||{},a=d.arf||{},it=[['fast',!!d.fast],['dua',!!a.dua],['dk',!!a.dk]];
   return`<span class="evchip big w13c w13arf" style="--c:#d97706">🤲 ${esc(t('w13.arf'))}<em class="w13ck">${it.map(([k,v])=>`<button class="btn sm ${v?'on':'ghost'}" data-w13arf="${k}">${v?'✓ ':''}${esc(t('w13.arf.'+k))}</button>`).join('')}</em></span>`}
 function w13SlpAdh(){const it=ADHX.map((a,i)=>({key:'x'+i,g:a.g,n:a.n})).filter(a=>a.g==='sleep'),st=((S.adhkar[todayKey()]||{}).x)||{};return{done:it.filter(a=>(st[a.key]||0)>=a.n).length,total:it.length}}

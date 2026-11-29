@@ -27,7 +27,7 @@ function c30List(){const L_=CH30(),tk=todayKey();const cats=(S.settings.categori
     <label>${esc(t('c30.min'))}<input class="in" id="c30M" type="number" min="5" max="600" value="30"></label></div>
     <button class="btn pri" id="c30Go">${esc(t('c30.go'))}</button></div></div>`);
   $$('[data-c30o]').forEach(b=>b.onclick=()=>c30Open(b.dataset.c30o));
-  $('#c30Go').onclick=()=>{const n=$('#c30N').value.trim();if(!n){toast(t('c30.errN'));return}const d=new Date();d.setDate(d.getDate()+(+$('#c30S').value));
+  $('#c30Go').onclick=()=>{const n=$('#c30N').value.trim();if(!n){toast(t('c30.errN'));return}const d=keyToDate(todayKey());d.setDate(d.getDate()+(+$('#c30S').value));/* 3.189: from the app's day (it changes after midnight, at your day start), not the clock */
     const c={id:uid(),n,start:dKey(d),len:+$('#c30L').value||30,done:{},at:Date.now()};const cat=$('#c30C').value;if(cat){c.cat=cat;c.min=Math.max(5,+$('#c30M').value||30)}
     CH30().push(c);save();c30Open(c.id);try{renderToday()}catch(e){}}}
 /* Today: a chip for each challenge running now (until 3 days after its end) */

@@ -15,8 +15,7 @@ setInterval(()=>{try{if(curView()==='quran'&&!document.hidden)qjBar()}catch(e){}
 /* ---- Calendar ---- */
 /* 151. PC: the day panel stays in view, scrolls by itself and slides in when you pick a day; 154. a legend of what the colours mean */
 {hookFn('renderDetail',()=>renderDetail,f=>{renderDetail=f},'post',function(k){try{const d=$('#detail');if(!d)return;if(!MOB.matches&&d.dataset.k!==k){d.classList.remove('dslide');void d.offsetWidth;d.classList.add('dslide')}d.dataset.k=k}catch(e){}})}
-function cal4Legend(){const c=$('#cal');if(!c)return;let l=$('#calLeg');if(!l){l=document.createElement('div');l.id='calLeg';l.className='calleg';(c.parentElement===$('.calwrap')?c:c).after(l)}
-  l.innerHTML=`<span><i class="lf"></i>${t('clg.fill')}</span><span><i class="lg"></i>${t('clg.gold')}</span><span><i class="lm"></i>${t('clg.msb')}</span><span><i class="lq"></i>${t('clg.q')}</span><span><i class="le"></i>${t('clg.ev')}</span><span><i class="lt"></i>${t('clg.today')}</span>`}
+function cal4Legend(){}
 {hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'post',function(){try{cal4Legend()}catch(e){}})}
 
 /* ---- Notes ---- */
