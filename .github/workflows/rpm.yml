@@ -25,9 +25,7 @@ jobs:
     steps:
       - name: Tools
         run: dnf install -y rpm-build unzip git gh desktop-file-utils which
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.TAG }}
+      - uses: actions/checkout@v4   # the spec from this run's commit (the release's own tag, or main); the zip from the release
       - name: Build
         run: |
           V="${TAG#v}"
