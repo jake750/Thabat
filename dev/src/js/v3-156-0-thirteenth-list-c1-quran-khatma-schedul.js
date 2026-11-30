@@ -65,7 +65,7 @@ const QC1MO=new MutationObserver(()=>{clearTimeout(QC1.mt);QC1.mt=setTimeout(()=
 {hookFn('qBarUpdate',()=>qBarUpdate,f=>{qBarUpdate=f},'post',function(){try{setTimeout(qc1Foot,30)}catch(e){}})}
 
 /* ---- 58 the review schedule for the next week ---- */
-function qc1Iv(p){const h=qhsGet(p),l=typeof mlvOf==='function'?mlvOf(p):'';if(h===1||l==='weak'||l==='lost')return 2;if(h===2||l==='fair')return 5;if(h===3)return 14;return 8}
+function qc1Iv(p){const h=qhsGet(p),l=typeof mlvOf==='function'?mlvOf(p):'';if(h===1||l==='weak'||l==='lost')return 2;if(h===2||l==='mid')return 5;if(h===3)return 14;return 8}
 function qc1RvPlan(){const Q=S.quran,M=(Q.memorized||[]).slice(),L_=Q.rvLast||{},t0=keyToDate(todayKey()),cap=Math.max(1,+Q.review||5),out=[];
   const st=M.map(p=>{const iv=qc1Iv(p),l=L_[p];return{p,iv,due:+(l?addDays(keyToDate(l),iv):t0)}});
   for(let i=0;i<7;i++){const d=addDays(t0,i),dd=+d,cand=st.filter(x=>x.due<=dd).sort((a,b)=>a.due-b.due||a.iv-b.iv||a.p-b.p),pick=cand.slice(0,cap);
