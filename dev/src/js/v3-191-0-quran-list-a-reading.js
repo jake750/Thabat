@@ -30,7 +30,7 @@ Object.assign(UIC_P,{
   focus:'<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 12h8"/>',
   pinBar:'<rect x="3.5" y="15" width="17" height="5" rx="1.5"/><path d="M12 3v8M8.5 7.5L12 11l3.5-3.5"/>',
   info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>'});
-Object.assign(UIC_E,{'🛤':'route','📇':'calCheck','🔲':'grid9','📉':'barsCmp','🎚':'gauge','📰':'docIntro'});
+/* the emoji for these icons are listed in UIC_E2 (3.33), before the emoji pattern is built */
 
 const QRA={rm:()=>document.documentElement.classList.contains('rmotion')||matchMedia('(prefers-reduced-motion: reduce)').matches};
 

@@ -167,7 +167,8 @@ function qpdFltPaint(){const hm=$('#hmap');if(!hm)return;const f=QPD.flt,M=new S
   hm.classList.toggle('qpdf',!!f);hm.querySelectorAll('.hc[data-p]').forEach(el=>{const p=+el.dataset.p;const hit=!!f&&M.has(p)&&(f==='ts'?!ts[p]:qpdFltMatch(p,f));el.classList.toggle('qpdhit',hit);if(hit)n++});
   const c=$('#qpdFltN');if(c)c.textContent=f?t('qpd.fN',n):''}
 function qpdFltBar(){const hm=$('#hmap');if(!hm||!(S.quran.memorized||[]).length){$('#qpdFlt')?.remove();return}let bar=$('#qpdFlt');
-  if(!bar){hm.insertAdjacentHTML('beforebegin','<div class="qpdflt" id="qpdFlt" role="group"></div>');bar=$('#qpdFlt')}const f=QPD.flt,N=+S.quran.fltN||14;
+  const anc=hm.parentElement.classList.contains('qmdw')?hm.parentElement:hm;   /* 3.198: above the map and its side panel, never beside them */
+  if(!bar){anc.insertAdjacentHTML('beforebegin','<div class="qpdflt" id="qpdFlt" role="group"></div>');bar=$('#qpdFlt')}else if(bar.nextElementSibling!==anc)anc.before(bar);const f=QPD.flt,N=+S.quran.fltN||14;
   bar.setAttribute('aria-label',t('qpd.fT'));
   bar.innerHTML=`<small>${uicSvg('search','')}</small><button class="fdvch${f==='old'?' on':''}" data-qf="old">${esc(t('qpd.fOld',N))}</button>${f==='old'?`<select class="in" id="qpdFltNs" aria-label="${esc(t('qpd.fDays'))}">${[7,14,30,60].map(x=>`<option value="${x}" ${x===N?'selected':''}>${x}</option>`).join('')}</select>`:''}<button class="fdvch${f==='ts'?' on':''}" data-qf="ts">${esc(t('qpd.fTs'))}</button><button class="fdvch${f==='weak'?' on':''}" data-qf="weak">${esc(t('qpd.fWeak'))}</button><b id="qpdFltN"></b>`;
   bar.querySelectorAll('[data-qf]').forEach(b=>b.onclick=()=>{QPD.flt=QPD.flt===b.dataset.qf?null:b.dataset.qf;qpdFltBar();qpdFltPaint()});
