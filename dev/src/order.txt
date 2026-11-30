@@ -220,6 +220,7 @@ css/v3-193-0-quran-list-c-tafsir.css
 css/v3-194-0-quran-list-d-hifz.css
 css/v3-195-0-quran-list-e-khatma.css
 css/v3-196-0-quran-list-f-devices.css
+css/v3-197-0-quran-list-g-speed-data.css
 body.html
 js/core.js
 js/helpers.js
@@ -522,5 +523,6 @@ js/v3-193-0-quran-list-c-tafsir.js
 js/v3-194-0-quran-list-d-hifz.js
 js/v3-195-0-quran-list-e-khatma.js
 js/v3-196-0-quran-list-f-devices.js
+js/v3-197-0-quran-list-g-speed-data.js
 js/loop.js
 tail.html

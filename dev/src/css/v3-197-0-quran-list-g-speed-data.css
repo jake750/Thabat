@@ -1,0 +1,31 @@
+/* 3.197.0 Quran list G: speed, data and quality */
+/* 89 rows of the hifz map that are off screen are not laid out or painted */
+#hmap .hrow{content-visibility:auto;contain-intrinsic-size:auto 16px}
+/* 92 */
+.qpdchk{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.qpdchk .uic{width:14px;height:14px}
+/* 94 */
+.qpdlog{display:flex;flex-direction:column;gap:6px}
+.qpdlr{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--panel2)}
+.qpdlr>.uic{width:18px;height:18px;color:var(--accent)}.qpdlr b{font-weight:500;display:block;overflow-wrap:anywhere}.qpdlr small{color:var(--muted);font-size:11.5px}
+.qpdlr.u{opacity:.55}.qpdlr.u b{text-decoration:line-through}
+/* 95 */
+.qpdset{display:flex;flex-direction:column;gap:14px}.qpdset section{display:flex;flex-direction:column;gap:8px}
+.qpdset h4{margin:0;display:flex;align-items:center;gap:6px;font-size:14px}.qpdset h4 .uic{width:17px;height:17px;color:var(--accent)}
+.qpdrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,48%);align-items:center;gap:10px;font-size:13px}.qpdrow>span:first-child{min-width:0}
+.qpdrow select,.qpdrow input.num{width:100%;min-width:0}
+.qpdrng{display:flex;align-items:center;gap:8px;min-width:0}.qpdrng input{flex:1;min-width:0}.qpdrng em{font-style:normal;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:end;color:var(--muted)}
+.qpdbtns{flex-wrap:wrap;gap:6px}.qpdbtns .uic,.qpdkhe .uic{width:15px;height:15px}
+.qpdkhe{margin-top:12px;justify-content:flex-start}
+.field.qpdflash{animation:qpdFlash 1.6s var(--apm-out,ease-out)}
+@keyframes qpdFlash{0%,40%{box-shadow:0 0 0 2px var(--accent)}100%{box-shadow:0 0 0 2px transparent}}
+/* 99 */
+.qpdoff{display:flex;flex-direction:column;gap:8px}#qpdOffL{display:flex;flex-direction:column;gap:6px}
+.qpdor{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel2)}
+.qpdor>.uic{width:18px;height:18px;color:var(--muted)}.qpdor.ok>.uic{color:var(--ok)}.qpdor b{font-weight:500;display:block}.qpdor small{color:var(--muted);font-size:12px}
+.qpdok{color:var(--ok);margin:8px 0 0}
+/* 100 */
+.qpdflt{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0 8px}.qpdflt>small .uic{width:14px;height:14px;color:var(--muted);vertical-align:-2px}
+.qpdflt select{width:auto;padding:3px 6px;font-size:12px;height:auto}.qpdflt b{font-size:12px;font-weight:600;color:var(--accent);margin-inline-start:4px}
+#hmap.qpdf .hc[data-p]:not(.qpdhit){opacity:.18}
+#hmap.qpdf .hc.qpdhit{box-shadow:0 0 0 1.5px var(--text)}
+@media (prefers-reduced-motion:reduce){.field.qpdflash{animation:none;box-shadow:0 0 0 2px var(--accent)}}

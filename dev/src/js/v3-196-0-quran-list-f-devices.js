@@ -45,7 +45,7 @@ try{hookFn('renderQMap',()=>renderQMap,f=>{renderQMap=f},'post',function(){try{f
 function fdvHifzToday(){const H=S.quran.hplan;if(!H||H.from==null)return null;if((H.log||{})[todayKey()])return null;let parts=[];try{parts=hplToday()}catch(e){}if(!parts.length)return null;
   return{p:parts[0].p,parts,txt:parts.map(x=>t('fdv.hPart',x.p,x.a,x.b)).join(' · ')}}
 function fdvLines(){const Q=S.quran,q=qDay(todayKey()),w=Math.max(1,+Q.wird||5),r=Math.max(+q.read||0,(q.pgs||[]).length),hz=fdvHifzToday();
-  return{d:todayKey(),w:r>=w?t('fdv.trWDone',r,w):t('fdv.trW',r,w),h:hz?t('fdv.trH',hz.txt):'',p:qCovered(Q.page)<604?t('fdv.trPlus'):'',ok:t('fdv.trOk'),later:t('fdv.trLater')}}
+  return{d:todayKey(),w:qWirdDone(q)?t('fdv.trWDone',r,w):t('fdv.trW',r,w),h:hz?t('fdv.trH',hz.txt):'',p:qCovered(Q.page)<604?t('fdv.trPlus'):'',ok:t('fdv.trOk'),later:t('fdv.trLater')}}
 const fdvB64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 /* 80 Windows: the helper shows the lines in the tray menu; «+1» comes back through the auto queue */
 async function fdvTrayPush(force){if(ANDROID||MAC||S._demo||S._slim)return;if(FDV.tqOff&&Date.now()-FDV.tqOff<30*6e4)return;const js=JSON.stringify(fdvLines());
