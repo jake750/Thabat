@@ -1,0 +1,35 @@
+/* 3.198.0 Quran page layout «ب»: «اليوم» first, then a tab row, then the chosen tab's cards */
+#v-quran .stack.qlyon>#qToday{order:-2}
+#v-quran .stack.qlyon>#qlyBar{order:-1}
+#v-quran .stack.qlyon>[data-qly]:not(.qlycur){display:none!important}
+.qlybar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.qlybar[hidden]{display:none}
+.qlybar button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:7px 4px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;
+  transition:background .2s,color .2s}
+.qlybar button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qlybar button .uic{width:15px;height:15px;flex:none}
+.qlybar button:hover{color:var(--text)}
+.qlybar button.on{background:var(--panel);color:var(--text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px var(--line)}
+.qlybar button.on .uic{color:var(--accent)}
+.qlybar button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* stats */
+.qlyst h3 .uic{width:17px;height:17px;color:var(--accent);vertical-align:-3px}
+.qlym{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.qlymt{padding:9px 11px;border-radius:10px;background:var(--panel2);min-width:0}
+.qlymt small{display:block;color:var(--muted);font-size:11.5px;line-height:1.35}
+.qlymt b{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px;overflow-wrap:anywhere}
+.qlymt em{font-style:normal;font-size:12px;font-weight:500;color:var(--muted);unicode-bidi:isolate}
+.qlysec{margin-bottom:12px}
+.qlysh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;margin-bottom:6px}.qlysh span{color:var(--muted)}.qlysh b{font-weight:600;font-variant-numeric:tabular-nums}
+.qlybars{display:flex;align-items:flex-end;gap:2px;height:46px;padding:0 1px;border-bottom:1px solid var(--line)}
+.qlybars i{flex:1;min-width:0;height:var(--h);min-height:2px;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--accent) 55%,transparent);transform-origin:bottom;animation:qlyBar .45s var(--bub,ease-out) both}
+.qlybars i[style*="--h:0%"]{background:var(--line)}
+.qlybars i.now{background:var(--accent)}
+@keyframes qlyBar{from{transform:scaleY(0)}to{transform:none}}
+.qlystr{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px;background:var(--panel2)}
+.qlystr i{display:block;min-width:4px}
+.qlyleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-size:12px;color:var(--muted)}
+.qlyleg span{display:inline-flex;align-items:center;gap:5px}.qlyleg i{width:9px;height:9px;border-radius:3px;display:inline-block}.qlyleg b{color:var(--text);font-weight:600}
+.qlybtns{flex-wrap:wrap;gap:6px;justify-content:flex-start}.qlybtns .uic{width:15px;height:15px}
+@media (max-width:700px){.qlybar button{flex-direction:column;gap:2px;padding:6px 2px;font-size:11.5px}}
+@media (prefers-reduced-motion:reduce){.qlybars i{animation:none}}

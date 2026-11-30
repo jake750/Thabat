@@ -7595,7 +7595,22 @@
   "qpd.fTs": "Hocaya hiç okunmadı",
   "qpd.fWeak": "Zayıf",
   "qpd.fN": "{0} s.",
-  "chg.3197": "Daha hızlı ve sağlam Kur'an: Kur'an sayfası daha çabuk açılıyor, hıfz haritası telefonda daha hafif, taranmış sayfalar ekran boyutunda ve sınırlı bellekle, indirilen mushafın denetimi ve yalnız bozuk sayfanın onarımı, Kur'an eşitlemesi hatimleri ve kayıtları satır satır birleştiriyor, satır başına geri almalı Kur'an değişiklik kaydı, tüm Kur'an ayarları tek pencerede, Türkçe sure adları, metin mushafında komşu sayfalar yeniden kurulmuyor, tek düğmeli «çevrimdışı hazır» denetimi ve hıfz haritası süzgeçleri."
+  "chg.3197": "Daha hızlı ve sağlam Kur'an: Kur'an sayfası daha çabuk açılıyor, hıfz haritası telefonda daha hafif, taranmış sayfalar ekran boyutunda ve sınırlı bellekle, indirilen mushafın denetimi ve yalnız bozuk sayfanın onarımı, Kur'an eşitlemesi hatimleri ve kayıtları satır satır birleştiriyor, satır başına geri almalı Kur'an değişiklik kaydı, tüm Kur'an ayarları tek pencerede, Türkçe sure adları, metin mushafında komşu sayfalar yeniden kurulmuyor, tek düğmeli «çevrimdışı hazır» denetimi ve hıfz haritası süzgeçleri.",
+  "qly.study": "Tefekkür",
+  "qly.stats": "İstatistik",
+  "qly.aria": "Kur'an bölümleri",
+  "qly.mem": "Ezber",
+  "qly.kh": "Tamamlanan hatimler",
+  "qly.streak": "Art arda vird günleri",
+  "qly.rv7": "Son haftadaki tekrar günleri",
+  "qly.read30": "Son 30 günde okunan",
+  "qly.dayT": "{0} · {1} s.",
+  "qly.str": "Ezber gücü",
+  "qly.none": "Henüz ezberlenmiş sayfa işaretlenmedi.",
+  "qly.sw": "Mushafın yanında sekmeler",
+  "chg.3198": "Kur'an sayfasında yeni düzen: «Bugün» kartı üstte sabit, altında hatim, hıfz, tefekkür ve istatistik sekmeleri; sayfa telefonda çok kısalıyor ve hıfz haritası yakına geliyor. İstatistik sekmesi yeni: ezber, hatimler, art arda vird günleri, tekrarlar, son 30 günde okunanlar ve ezber gücü. Tüm kartların görünümüne Kur'an ayarlarından dönülebilir.",
+  "qly.hifz": "Hıfz",
+  "qly.khatma": "Hatim"
  },
  "extra": {
   "Muslim World League": "Müslüman Dünya Birliği",
