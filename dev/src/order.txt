@@ -215,6 +215,7 @@ css/v3-183-1-qalun-ayah-select.css
 css/v3-185-0-ayah-bar.css
 css/v3-190-0-fixes.css
 css/v3-191-0-quran-list-a-reading.css
+css/v3-192-0-quran-list-b-search.css
 body.html
 js/core.js
 js/helpers.js
@@ -512,5 +513,6 @@ js/v3-183-1-qalun-ayah-select.js
 js/v3-185-0-ayah-bar.js
 js/v3-190-0-fixes.js
 js/v3-191-0-quran-list-a-reading.js
+js/v3-192-0-quran-list-b-search.js
 js/loop.js
 tail.html
