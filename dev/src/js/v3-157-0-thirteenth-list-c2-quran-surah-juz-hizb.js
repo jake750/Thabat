@@ -75,7 +75,7 @@ function qc2MoOpen(){const D=qc2MoData(6),mx=Math.max(1,...D.map(x=>Math.max(x.r
   const tot=k=>D.reduce((a,x)=>a+x[k],0);
   openInfo('📊 '+esc(t('qc2.moT')),`<div class="qc2lg">${['r','h','v'].map(k=>`<span><i class="k-${k}"></i>${esc(t('qc2.s.'+k))} · ${Math.round(tot(k)*10)/10}</span>`).join('')}</div><div class="qc2mch">${cols}</div><p class="qc1s">${esc(t('qc2.moSub'))}</p>`);
   $('#infoBox').classList.add('qc2box')}
-function qc2MoBtn(){const g=$('#qc1KhB')||$('#qygBtn');if(!g||$('#qc2MoB'))return;g.insertAdjacentHTML('afterend',`<button class="btn sm ghost" id="qc2MoB">📊 ${esc(t('qc2.moB'))}</button>`);$('#qc2MoB').onclick=()=>qc2MoOpen()}
+function qc2MoBtn(){const g=$('#qc1KhB')||$('#qygBtn');if(!g||$('#qc2MoB'))return;g.insertAdjacentHTML('afterend',`<button class="btn sm ghost" id="qc2MoB">📉 ${esc(t('qc2.moB'))}</button>`);$('#qc2MoB').onclick=()=>qc2MoOpen()}
 {hookFn('renderQSide',()=>renderQSide,f=>{renderQSide=f},'post',function(){try{qc2MoBtn()}catch(e){}})}
 
 /* ---- 81/82 time per memorised page ---- */

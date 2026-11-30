@@ -10,7 +10,7 @@ async function tsIntro(id){let doc;try{doc=await tsDoc(id)}catch(e){toast(t(e&&e
   const z=Math.min(TSR.off[id]||0,doc.numPages);if(z<1){toast(t('tsi.empty'));return}
   const P_=tsPdfPages(doc,1,z,n=>n);openInfo(t('tsi.t',riwName('ts_'+id)),`<p class="muted">${esc(t('tsi.sub'))}</p>`+P_.html);const b=$('#infoBox');if(b)b.classList.add('tsabox');P_.run()}
 {hookFn('qbLayout',()=>qbLayout,f=>{qbLayout=f},'post',function(){try{const a=$('#tsaBtn');if(!a||$('#tsiBtn'))return;
-  a.insertAdjacentHTML('beforebegin',`<button class="btn sm ghost qbtool" id="tsiBtn" data-qbl="1">📜<small>${esc(t('tsi.b'))}</small></button>`);
+  a.insertAdjacentHTML('beforebegin',`<button class="btn sm ghost qbtool" id="tsiBtn" data-qbl="1">📰<small>${esc(t('tsi.b'))}</small></button>`);
   $('#tsiBtn').onclick=()=>{const R=RIWAYAT[S.quran.riwaya];if(R&&R.ts)setTimeout(()=>tsIntro(R.ts),20)};tsBtns()}catch(e){console.error(e)}})}
 {hookFn('tsBtns',()=>tsBtns,f=>{tsBtns=f},'post',function(){try{const e=$('#tsiBtn');if(e)e.hidden=!(RIWAYAT[S.quran.riwaya]||{}).ts}catch(x){}})}
 

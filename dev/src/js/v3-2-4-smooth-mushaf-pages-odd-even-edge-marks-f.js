@@ -2,7 +2,7 @@
 /* odd page → two small lines on the right edge, even page → on the left edge (single-page view) */
 {const _qpe=qPageEl;qPageEl=function(p,side){const h=_qpe(p,side);if(!/\bone\b/.test(side||'')||!(p>=1&&p<=604))return h;const i=h.indexOf('>');return h.slice(0,i+1)+`<i class="qedge ${p%2?'r':'l'}" aria-hidden="true"></i>`+h.slice(i+1)}}
 /* two-page view: slide the spread in instead of an instant swap */
-{const _qst=qStep;qStep=function(d){const one=!!$('#spread .strack');_qst(d);if(one)return;const sp=$('#spread');if(!sp||!sp.animate)return;try{sp.animate([{opacity:.35,transform:`translate3d(${d>0?-36:36}px,0,0)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}}}
+{const _qst=qStep;qStep=function(d){const one=!!$('#spread .strack');_qst(d);if(one||S.quran.turn==='paper')return;const sp=$('#spread');if(!sp||!sp.animate)return;try{sp.animate([{opacity:.35,transform:`translate3d(${d>0?-36:36}px,0,0)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}}}
 /* decode neighbouring page images ahead of time so the slide never stutters */
 {const _qli=qLoadImg;qLoadImg=function(im,p,r){im.decoding='async';im.addEventListener('load',()=>{try{im.decode&&im.decode().catch(()=>{})}catch(e){}},{once:true});_qli(im,p,r)}}
 /* reading time in full screen → today's productivity as Quran */

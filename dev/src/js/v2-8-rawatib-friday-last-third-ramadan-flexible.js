@@ -50,7 +50,7 @@ function qWeak(p){const h=hzStat(p);return h.bad>0&&h.bad>=h.ok}
   sc.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);return sc.slice(0,n).map(x=>x[0]).sort((a,b)=>a-b)}}
 {const _qt=qToggle;qToggle=function(kind){_qt(kind);if(kind==='review'){const q=qDay(todayKey()),Q=S.quran;if(q.review&&q.rv){Q.rvLast=Q.rvLast||{};q.rv.forEach(p=>Q.rvLast[p]=todayKey());save()}}}}
 {const _rqm=renderQMap;renderQMap=function(){_rqm();const box=$('#qMap');if(!box)return;$$('#qMap .hc[data-p]').forEach(c=>{if(qWeak(+c.dataset.p))c.classList.add('weak')});
-  const h3=box.querySelector('h3');if(h3&&!box.querySelector('.hzbar'))h3.insertAdjacentHTML('afterend',`<div class="hzbar"><button class="btn sm" id="hzBtn" ${qMem().length?'':'disabled'}>🎯 ${t('hz.btn')}</button>${(()=>{const w=qMem().filter(qWeak).length;return w?`<small style="color:#f87171;align-self:center">${t('hz.weakN',w)}</small>`:''})()}</div>`);const b=$('#hzBtn');if(b)b.onclick=()=>openHz()}}
+  const h3=box.querySelector('h3');if(h3&&!box.querySelector('.hzbar'))h3.insertAdjacentHTML('afterend',`<div class="hzbar"><button class="btn sm" id="hzBtn" ${qMem().length?'':'disabled'}>❓ ${t('hz.btn')}</button>${(()=>{const w=qMem().filter(qWeak).length;return w?`<small style="color:#f87171;align-self:center">${t('hz.weakN',w)}</small>`:''})()}</div>`);const b=$('#hzBtn');if(b)b.onclick=()=>openHz()}}
 /* memorization test */
 const HZ={scope:'all',cur:null,ok:0,bad:0};
 async function openHz(){$('#hzModal').classList.add('on');$('#hzBox').innerHTML=`<div class="qload"><div class="spin"></div></div>`;try{await qLoadPack('hafs')}catch(e){$('#hzBox').innerHTML=`<div class="empty">${t('q.tfsFail')}</div>`;return}HZ.ok=HZ.bad=0;hzNext()}

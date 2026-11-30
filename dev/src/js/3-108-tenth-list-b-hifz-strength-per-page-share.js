@@ -80,7 +80,7 @@ function qWirdSub(q){return S.quran.wirdU==='min'?t('wm.sub',qWirdMinOf(q),+S.qu
 
 /* the Quran «⋯» sheet: strength, share the page, the hifz plan */
 {hookFn('qbLayout',()=>qbLayout,f=>{qbLayout=f},'post',function(){try{const tb=$('#qbTools .qbshb');if(!tb||$('#qhsTool'))return;
-  tb.insertAdjacentHTML('beforeend',`<button class="btn sm ghost qbtool" id="hplTool" data-qbl="1">🧭<small>${esc(t('hpl.t'))}</small></button><button class="btn sm ghost qbtool" id="qhsTool" data-qbl="1">💪<small>${esc(t('qhs.t'))}</small></button><button class="btn sm ghost qbtool" id="qpsTool" data-qbl="1">📤<small>${esc(t('qps.t'))}</small></button>`);
+  tb.insertAdjacentHTML('beforeend',`<button class="btn sm ghost qbtool" id="hplTool" data-qbl="1">🛤<small>${esc(t('hpl.t'))}</small></button><button class="btn sm ghost qbtool" id="qhsTool" data-qbl="1">💪<small>${esc(t('qhs.t'))}</small></button><button class="btn sm ghost qbtool" id="qpsTool" data-qbl="1">📤<small>${esc(t('qps.t'))}</small></button>`);
   $('#hplTool').onclick=()=>setTimeout(hplOpen,20);$('#qhsTool').onclick=()=>setTimeout(qhsOpen,20);$('#qpsTool').onclick=()=>setTimeout(qpgShareMenu,20);qpsBtn()}catch(e){console.error(e)}})}
 function qpsBtn(){const b=$('#qpsTool');if(b)b.hidden=(RIWAYAT[S.quran.riwaya]||{}).kind!=='img'}
 {hookFn('renderQuran',()=>renderQuran,f=>{renderQuran=f},'post',function(){try{qpsBtn()}catch(e){}})}
