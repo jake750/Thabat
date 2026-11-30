@@ -218,6 +218,7 @@ css/v3-191-0-quran-list-a-reading.css
 css/v3-192-0-quran-list-b-search.css
 css/v3-193-0-quran-list-c-tafsir.css
 css/v3-194-0-quran-list-d-hifz.css
+css/v3-195-0-quran-list-e-khatma.css
 body.html
 js/core.js
 js/helpers.js
@@ -518,5 +519,6 @@ js/v3-191-0-quran-list-a-reading.js
 js/v3-192-0-quran-list-b-search.js
 js/v3-193-0-quran-list-c-tafsir.js
 js/v3-194-0-quran-list-d-hifz.js
+js/v3-195-0-quran-list-e-khatma.js
 js/loop.js
 tail.html
