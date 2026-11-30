@@ -7610,7 +7610,14 @@
   "qly.sw": "Mushafın yanında sekmeler",
   "chg.3198": "Kur'an sayfasında yeni düzen: «Bugün» kartı üstte sabit, altında hatim, hıfz, tefekkür ve istatistik sekmeleri; sayfa telefonda çok kısalıyor ve hıfz haritası yakına geliyor. İstatistik sekmesi yeni: ezber, hatimler, art arda vird günleri, tekrarlar, son 30 günde okunanlar ve ezber gücü. Tüm kartların görünümüne Kur'an ayarlarından dönülebilir.",
   "qly.hifz": "Hıfz",
-  "qly.khatma": "Hatim"
+  "qly.khatma": "Hatim",
+  "qv4.sw": "Tecvid renkleri (Hafs)",
+  "qv4.credit": "Tecvid renkli mushaf yazı tipleri: Kral Fahd Mushaf-ı Şerif Basım Kompleksi (dördüncü sürüm), Quran Foundation aracılığıyla.",
+  "qv4.netS": "Her sayfa ilk seferde internet ister; sonra tarayıcı saklar.",
+  "qv4.hafsOnly": "Tecvid renkleri Hafs metin mushafında çalışır.",
+  "qv4.fail": "Bu sayfanın tecvid renkleri şu an yüklenemedi; sayfa renksiz gösteriliyor.",
+  "qv4.net": "Tecvid renkleri her sayfa için ilk seferde internet ister.",
+  "chg.3199": "Hafs metin mushafında tecvid renkleri: Kral Fahd Kompleksi'nin renkli yazı tipleri (dördüncü sürüm), Quran Foundation aracılığıyla, sayfa sayfa Kompleks'in çizdiği gibi, gece paletiyle. Mushaf çubuğundaki «…» ya da Kur'an ayarlarından açılır."
  },
  "extra": {
   "Muslim World League": "Müslüman Dünya Birliği",

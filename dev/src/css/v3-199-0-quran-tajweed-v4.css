@@ -1,0 +1,9 @@
+/* 3.199.0 tajweed colours on the Hafs text mushaf (KFGQPC V4 colour fonts) */
+.mp.qv4 .qv4l{line-height:1}
+.mp.qv4 .qv4l b,.mp.qv4 .qv4l .aen{font-weight:400;font-style:normal}
+/* surah names and the basmala stay in the Hafs text font, a little smaller than the tajweed glyphs */
+.mp.qv4 .ml.sn,.mp.qv4 .qv4b{font-family:'Q_hafs';font-size:var(--qfs)}
+/* hide test: colour glyphs ignore the text fill, so the word itself is hidden and its underline kept */
+.hidetest .mp.qv4 .ml span[data-k]:not(.rev):not(.wrev)>b{visibility:hidden}
+.hidetest .mp.qv4 .ml span[data-k]{-webkit-text-fill-color:currentColor}
+.qv4cr{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5}
