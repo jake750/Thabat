@@ -88,11 +88,14 @@ function qc2TmPaint(){const el=$('#qrpBox .qrpst');if(!el||S.quran.rpU==='r')ret
 {hookFn('qrpPaint',()=>qrpPaint,f=>{qrpPaint=f},'post',function(){try{qc2TmPaint()}catch(e){}})}
 
 /* ---- 84 night brightness of scanned pages ---- */
-function qc2NbApply(){const v=+S.quran.nBr||1;document.documentElement.style.setProperty('--qnb',String(v))}
-function qc2NbRow(){const sh=$('#qbTools');if(!sh||$('#qc2Nb'))return;const box=sh.querySelector('.qbshb')||sh;const v=+S.quran.nBr||1;
-  box.insertAdjacentHTML('beforeend',`<label class="qc2nb" id="qc2Nb"><span>${esc(t('qc2.nb'))}</span><input type="range" min="0.5" max="1.4" step="0.05" value="${v}" aria-label="${esc(t('qc2.nb'))}"><em>${Math.round(v*100)}%</em></label>`);
-  const r=$('#qc2Nb input');r.oninput=()=>{S.quran.nBr=+r.value;qc2NbApply();$('#qc2Nb em').textContent=Math.round(r.value*100)+'%'};r.onchange=()=>save()}
+/* 3.190: the slider works on every mushaf (text, scanned, tajweed, Taysir), by day and by night, one value per light (nBr night, dBr day) */
+function qc2NbKey(){return S.quran.dark?'nBr':'dBr'}
+function qc2NbApply(){const v=+S.quran[qc2NbKey()]||1;document.documentElement.style.setProperty('--qnb',String(v));const r=$('#qc2Nb input');if(r&&document.activeElement!==r){r.value=v;const e=$('#qc2Nb em');if(e)e.textContent=Math.round(v*100)+'%';const sp=$('#qc2Nb span');if(sp)sp.textContent=t(S.quran.dark?'qc2.nb':'qc2.nbD')}}
+function qc2NbRow(){const sh=$('#qbTools');if(!sh||$('#qc2Nb'))return;const box=sh.querySelector('.qbshb')||sh;const v=+S.quran[qc2NbKey()]||1;
+  box.insertAdjacentHTML('beforeend',`<label class="qc2nb" id="qc2Nb"><span>${esc(t(S.quran.dark?'qc2.nb':'qc2.nbD'))}</span><input type="range" min="0.5" max="1.4" step="0.05" value="${v}" aria-label="${esc(t('qc2.nb'))}"><em>${Math.round(v*100)}%</em></label>`);
+  const r=$('#qc2Nb input');r.oninput=()=>{S.quran[qc2NbKey()]=+r.value;document.documentElement.style.setProperty('--qnb',r.value);$('#qc2Nb em').textContent=Math.round(r.value*100)+'%'};r.onchange=()=>save()}
 qc2NbApply();
+{hookFn('renderQuran',()=>renderQuran,f=>{renderQuran=f},'post',function(){try{qc2NbApply()}catch(e){}})}
 {hookFn('qbLayout',()=>qbLayout,f=>{qbLayout=f},'post',function(){try{qc2NbRow()}catch(e){}})}
 
 /* Ctrl+K */

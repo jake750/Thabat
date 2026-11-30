@@ -169,7 +169,7 @@ function qPageEl(p,side){if(p>604)return`<div class="qpage ${side} blank"><div c
   if(R.kind==='text'){inner=QB[Q.riwaya]?qTextPageHTML(p,Q.riwaya):`<div class="qload"><div class="spin"></div>${esc(t('q.loading',riwName(Q.riwaya))).replace('\n','<br>')}</div>`}
   else inner=`<img data-p="${p}" class="${R.transparent?'':'scan'}" alt="">`;
   return`<div class="qpage ${side}">${Q.page===p?'<div class="ribbon"></div>':''}<div class="qh"><span>${esc(qPageSurahs(p).join(' · '))}</span><span>${qDivLabelAr(p)}</span></div><div class="qimg">${inner}</div>
-  <div class="qf"><button class="qbtn ${Q.page===p?'on':''}" dir="auto" data-bm="${p}">🔖 ${t('q.here')}</button><span class="qn">${p}</span><button class="qbtn ${mem?'on':''}" dir="auto" data-mem="${p}">${mem?'✓ ':''}${t('q.memorized')}</button></div></div>`}
+  <div class="qf"><button class="qbtn ${Q.page===p?'on':''}" dir="auto" data-bm="${p}">🏁 ${t('q.here')}</button><span class="qn">${p}</span><button class="qbtn ${mem?'on':''}" dir="auto" data-mem="${p}">${mem?'✓ ':''}${t('q.memorized')}</button></div></div>`}
 function qDivSelect(v){const Q=S.quran;
   if(Q.div==='hizb'){$('#qJuz').innerHTML=Array.from({length:60},(_,h)=>`<option value="${qHizbStart(h)}">${t('q.hizb')} ${h+1}</option>`).join('');$('#qJuz').value=qHizbStart(qHizbAt(v)-1)}
   else{$('#qJuz').innerHTML=QJ.map((st,i)=>`<option value="${st}">${t('q.juz')} ${i+1}</option>`).join('');$('#qJuz').value=QJ[qJuzAt(v)-1]}}

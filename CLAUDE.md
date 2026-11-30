@@ -1,7 +1,7 @@
 # Thabat (ثبات): guide for Claude
 
 Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HTML file (no framework, works from `file://`) + Android WebView shell + Windows helper.
-- Version: **3.189.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 46, bridge 14.
+- Version: **3.190.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 46, bridge 14.
 - History, design notes per release, finished lists and **rejected suggestions** are in `CLAUDE_ARCHIVE.md` — grep it, never load it whole.
 
 ## Active
@@ -9,6 +9,7 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 - Languages: Turkish shipped (3.171). The rest wait until he asks, then one release each: id, ur, fr, fa, ms, bn, de, es, it, zh, ja (ur, fa are RTL).
 - Waiting on him: font choice (Plex / Noto Kufi / Readex Pro / Tajawal / Almarai); logo idea (then items 181 icon, 183 About page); takbir wording; Quran content sources (asbab an-nuzul, mutashabihat, qira'at); Google Cloud OAuth client for two-way Google Calendar; support e-mail (`SUPPORT_EMAIL`, `store/privacy.html`).
 - Note templates stay off until he reviews alternatives one by one.
+- Quran list (2026-11-30, `dev/lists/2026-11-30-quran-list.md`): he picked all but 31; build groups A→G in order (end of that file); 15 mockups and 86 source wait for him.
 - Untested on his devices: most of 3.125+; all Mac parts (never run on a real Mac); all Linux parts (3.186–3.187, tested only in Git Bash with fakes; GNOME/KDE top bar never run).
 
 ## Working with the owner

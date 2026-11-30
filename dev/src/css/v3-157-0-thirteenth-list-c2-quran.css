@@ -1,5 +1,5 @@
 /* v3.157.0 thirteenth list C2: Quran */
-.mushaf.dark .qimg:has(img.scan){filter:brightness(var(--qnb,1))}
+.mushaf .qimg{filter:brightness(var(--qnb,1))}
 .qc2tabs{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}.qc2tabs .btn.on,.qc2bf .btn.on{background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:var(--accent);color:var(--text)}
 .qc2hd,.qc2r{display:grid;grid-template-columns:2.2em minmax(0,1fr) 6.6em 6.6em;gap:8px;align-items:center}.qc2l.j .qc2hd,.qc2l.j .qc2r{grid-template-columns:2.2em minmax(0,1fr) 7.5em}
 .qc2hd{font-size:11.5px;color:var(--muted);padding:0 10px 4px}.qc2l{display:flex;flex-direction:column;gap:3px}
