@@ -223,6 +223,7 @@ css/v3-196-0-quran-list-f-devices.css
 css/v3-197-0-quran-list-g-speed-data.css
 css/v3-198-0-quran-layout-b.css
 css/v3-199-0-quran-tajweed-v4.css
+css/v3-200-0-quran-settings-a.css
 body.html
 js/core.js
 js/helpers.js
@@ -528,5 +529,6 @@ js/v3-196-0-quran-list-f-devices.js
 js/v3-197-0-quran-list-g-speed-data.js
 js/v3-198-0-quran-layout-b.js
 js/v3-199-0-quran-tajweed-v4.js
+js/v3-200-0-quran-settings-a.js
 js/loop.js
 tail.html

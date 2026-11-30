@@ -1,0 +1,77 @@
+/* 3.200.0 Quran settings list A: the Quran settings window */
+#infoBox.qpdbox{text-align:start}
+#infoBox.qpdbox.qsaw{width:min(900px,calc(100vw - 40px));max-width:none}
+.qsaq{position:sticky;top:-2px;z-index:3;display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.qsaq .uic{width:17px;height:17px;color:var(--muted);flex:none}.qsaq input{flex:1;min-width:0;border:0;background:transparent;padding:4px 0;box-shadow:none}
+.qsabody{display:flex;flex-direction:column;gap:14px;min-width:0}
+.qsabody section{min-width:0}
+.qsahid,.qpdset .qsano{display:none!important}
+.qsaem{margin:6px 0;color:var(--muted);text-align:center}
+/* wide: side tabs */
+.qpdset.qsawide{display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px 18px;align-items:start}
+.qpdset.qsawide .qsaq{grid-column:1/-1}
+.qsanav{position:sticky;top:48px;display:flex;flex-direction:column;gap:2px}
+.qsanav button{display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:13.5px;text-align:start;cursor:pointer;position:relative;transition:background .15s}
+.qsanav button .uic{width:17px;height:17px;color:var(--muted);flex:none}
+.qsanav button:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.qsanav button.on{background:color-mix(in srgb,var(--accent) 15%,transparent);font-weight:600}.qsanav button.on .uic{color:var(--accent)}
+.qsanav button[data-qsn="adv"]{margin-top:8px;color:var(--muted)}
+.qsand{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-inline-start:auto}
+.qpdset.qsawide:not(.qsasrch) .qsabody section:not(.qsaon){display:none}
+/* phones: folding sections */
+.qpdset.qsanar .qsabody section{border:1px solid var(--line);border-radius:14px;padding:10px 12px;gap:8px}
+.qpdset.qsanar .qsabody section>h4{cursor:pointer;justify-content:flex-start;min-height:28px;-webkit-tap-highlight-color:transparent}
+.qpdset.qsanar .qsabody section>h4::after{content:'';margin-inline-start:auto;width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s var(--apm-snappy,ease)}
+.qpdset.qsanar .qsabody section.qsaon>h4::after{transform:rotate(-135deg)}
+.qpdset.qsanar:not(.qsasrch) .qsabody section:not(.qsaon)>:not(h4){display:none!important}
+.qpdset.qsanar .qsabody section.qsaon>:not(h4){animation:qsaIn .28s var(--bub,ease-out)}
+@keyframes qsaIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* page rows inside the window */
+.qpdset .field.qsamv{padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.qpdset .field.qsamv:last-child{border-bottom:0}
+.qpdset .field.qsamv small{display:block;color:var(--muted);font-size:12px}
+.qsasub{margin:0;font-size:12.5px}
+/* 9 changed / reset, 10 new */
+.qsamod,.qsanew{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:600;line-height:1.5;vertical-align:middle}
+.qsamod{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.qsanew{background:color-mix(in srgb,#e0a800 22%,transparent);color:color-mix(in srgb,#b07f00 85%,var(--text))}
+.qsarst{display:inline-grid;place-items:center;width:24px;height:24px;margin-inline-start:4px;padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;vertical-align:middle;transition:transform .2s var(--bub,ease)}
+.qsarst .uic{width:13px;height:13px}.qsarst:hover{color:var(--accent);border-color:var(--accent)}.qsarst:active{transform:scale(.88)}
+.qaopts>.qsarst{align-self:center;margin-inline-start:-2px}
+.qaopt.qsamodc{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+/* 13 greyed with the reason */
+.qsaoff{opacity:.5}.qsaoff,.qsaoff *{cursor:not-allowed}
+.qsawhy{display:flex;align-items:center;gap:5px;margin:0;color:var(--muted);font-size:11.5px}
+.qsawhy .uic{width:12px;height:12px;flex:none}
+small.qsawhy{margin-top:2px}
+/* search hits */
+.qpdset .qsamatch{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);border-radius:10px}
+/* 8 the sketch of the page */
+.qsapvw{display:flex;align-items:center;gap:14px;padding:4px 0 2px}
+.qsapvt{display:flex;flex-direction:column;gap:2px;min-width:0}.qsapvt b{font-size:13px}.qsapvt small{color:var(--muted);font-size:12px}
+.qsapv{position:relative;flex:none;width:78px;height:108px;padding:16px 11px 12px;border-radius:6px;background:#fbf7ec;border:1px solid #e3d9c2;display:flex;flex-direction:column;justify-content:space-between;filter:brightness(var(--qsabr,1));transition:filter .15s}
+.qsapv.dk{background:#16150f;border-color:#2c2a22}
+.qsapv i{display:block;height:3px;border-radius:2px;background:#4a3f30;opacity:.55}.qsapv.dk i{background:#e9e0c9;opacity:.6}
+.qsapv i:nth-of-type(3n){margin-inline-end:8px}.qsapv i:last-of-type{width:55%;align-self:center}
+.qsapv .qsash{position:absolute;inset-inline:11px;top:6px;height:7px;border:1px solid #b8975a;border-radius:2px}
+.qsapv em{position:absolute;bottom:3px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;border:1px solid #b8975a}
+.qsapv.fr-orn{padding-inline:15px}.qsapv.fr-orn::after{content:'';position:absolute;inset:4px;border:1.5px solid #b8975a;border-radius:4px;box-shadow:inset 0 0 0 2px #fbf7ec,inset 0 0 0 3px #b8975a;pointer-events:none}
+.qsapv.dk.fr-orn::after{border-color:#6d5a33;box-shadow:inset 0 0 0 2px #16150f,inset 0 0 0 3px #6d5a33}
+.qsapv.fr-orn .qsash{border-radius:99px;inset-inline:17px}
+.qsapv.fr-none{border-color:transparent}.qsapv.fr-none .qsash{border:0;border-bottom:1px solid #b8975a;border-radius:0}
+.qsapv.fr-img{background:#f6efdc}.qsapv.dk.fr-img{background:#1b1a14}
+/* the Settings page card: summary rows + «all Quran settings» */
+.qsacard>.field:not(.qsasum):not(#qpdSetRow){display:none!important}
+.qsasv{display:inline-flex;align-items:center;gap:8px;max-width:60%;min-width:0}
+.qsasv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qsachev{flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);opacity:.6}
+[dir=rtl] .qsachev{transform:rotate(135deg)}
+.qsahits{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qsahits>small{display:flex;align-items:center;gap:6px;color:var(--muted)}.qsahits>small .uic{width:14px;height:14px}
+.qsahits>div{display:flex;flex-wrap:wrap;gap:6px}
+.qsahit{display:inline-flex;align-items:baseline;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.qsahit em{font-style:normal;font-size:11.5px;color:var(--muted)}.qsahit:hover{border-color:var(--accent)}
+/* the gear in the mushaf bar */
+.qsagear .uic{width:17px;height:17px}
+@media (prefers-reduced-motion:reduce){.qpdset.qsanar .qsabody section.qsaon>:not(h4){animation:none}}
+.qsacard>.sgabtn{display:none!important}
