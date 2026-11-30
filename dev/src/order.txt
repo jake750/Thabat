@@ -216,6 +216,7 @@ css/v3-185-0-ayah-bar.css
 css/v3-190-0-fixes.css
 css/v3-191-0-quran-list-a-reading.css
 css/v3-192-0-quran-list-b-search.css
+css/v3-193-0-quran-list-c-tafsir.css
 body.html
 js/core.js
 js/helpers.js
@@ -514,5 +515,6 @@ js/v3-185-0-ayah-bar.js
 js/v3-190-0-fixes.js
 js/v3-191-0-quran-list-a-reading.js
 js/v3-192-0-quran-list-b-search.js
+js/v3-193-0-quran-list-c-tafsir.js
 js/loop.js
 tail.html

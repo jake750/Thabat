@@ -1,0 +1,42 @@
+/* 3.193.0 Quran list C: tafsir and study */
+.tfxb{display:inline-flex;align-items:center;justify-content:center}.tfxb .uic{width:16px;height:16px}.tfxb.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.tfxb[hidden]{display:none!important}
+/* 26 docked beside the mushaf (PC) */
+html.tfsdock #tfsSheet.on{inset:0;inset-inline-start:auto;width:min(560px,36vw);background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0;pointer-events:none;animation:none!important}
+html.tfsdock #tfsSheet.on .tfsbox{pointer-events:auto;width:100%;height:100%;border-inline-start:1px solid var(--line)!important;box-shadow:0 0 40px rgba(0,0,0,.22);animation:tfxDock .38s var(--apm-sheet,cubic-bezier(.16,1,.3,1)) both}
+@keyframes tfxDock{from{transform:translateX(-40px);opacity:0}}
+html[dir=ltr].tfsdock #tfsSheet.on .tfsbox{animation-name:tfxDockL}@keyframes tfxDockL{from{transform:translateX(40px);opacity:0}}
+html.tfsdock #v-quran .qwrap{grid-template-columns:minmax(0,1fr)!important;margin-inline-end:calc(min(560px,36vw) - 36px)}html.tfsdock #v-quran .qwrap>.stack{display:none!important}
+html.tfsdock #v-quran .ahl{transition:background .3s}
+/* 27 two sources */
+.tfx2w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.tfx2c{min-width:0;display:flex;flex-direction:column;gap:6px}
+.tfx2c+.tfx2c{border-inline-start:1px solid var(--line);padding-inline-start:14px}
+.tfx2h{font-size:12.5px;font-weight:600;color:var(--accent);position:sticky;top:-1px;background:var(--bg);padding:4px 0;z-index:1}.tfx2h small{color:var(--muted);font-weight:400}
+@media (max-width:760px){.tfx2w{grid-template-columns:minmax(0,1fr)}.tfx2c+.tfx2c{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--line);padding-top:10px}}
+html.tfsdock .tfx2w{grid-template-columns:minmax(0,1fr)}html.tfsdock .tfx2c+.tfx2c{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--line);padding-top:10px}
+.tfxcmp button.on{color:var(--accent)}
+/* 30 khatma */
+.tfkline{display:flex;align-items:center;gap:8px;margin:0 12px 6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:12.5px;cursor:pointer;text-align:start}
+.tfkline .uic{width:15px;height:15px;color:var(--accent);flex:none}.tfkline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tfkline i{flex:1;min-width:40px;height:5px;border-radius:9px;background:var(--line);overflow:hidden;display:block}.tfkline i b{display:block;height:100%;background:var(--accent);border-radius:9px}
+.tfkline small{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}.tfkline.ok small{color:var(--ok,#3fb27f)}
+.tfkc{display:flex;flex-direction:column;gap:6px}.tfkbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.tfkbar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.tfkst{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}.tfkc p{margin:4px 0}
+.tfkd{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tfko{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:center}
+/* 28 offline */
+.tfxoff{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.tfxoff h4{display:flex;align-items:center;gap:8px;margin:0 0 4px}.tfxoff h4 .uic{width:17px;height:17px}
+.tfxoff>p{font-size:12.5px;margin:0 0 8px}
+/* 29 search */
+.tfxsn{font-size:12.5px;margin:6px 0 8px}
+#tfxSR .suitem{display:flex;flex-direction:column;align-items:stretch;text-align:start}#tfxSR mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px}
+/* 34 the ayah block in notes */
+.nayah{margin:8px 0;padding:12px 14px 10px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 6%,transparent);display:flex;flex-direction:column;gap:8px}
+.nayt{font-family:"Q_hafs","IBM Plex Sans Arabic",serif;font-size:1.25em;line-height:2.1;text-align:center}
+.nayn{font-size:.8em;color:var(--accent);white-space:nowrap}
+.nayr{align-self:center;display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--accent);font:inherit;font-size:12.5px;cursor:pointer;padding:3px 10px;border-radius:999px}
+.nayr .uic{width:15px;height:15px}.nayr:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+/* 35 lessons on a surah */
+.c35bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:6px 10px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--accent) 45%,var(--line));font-size:12.5px;color:var(--muted)}
+.c35bar .uic{width:16px;height:16px;color:var(--accent)}.c35bar .chip{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
