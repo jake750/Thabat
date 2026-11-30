@@ -86,6 +86,13 @@ public class MainActivity extends Activity {
                 i.setAction(null);
                 return;
             }
+            /* 3.196: «افتح في ثبات» from the text-selection menu of any app: the page finds the ayah */
+            if ("android.intent.action.PROCESS_TEXT".equals(act)) {
+                CharSequence pt = i.getCharSequenceExtra("android.intent.extra.PROCESS_TEXT");
+                if (pt != null && pt.length() > 0) { o.put("qtext", pt.toString()); pendingShare = o.toString(); }
+                i.setAction(null);
+                return;
+            }
             if (!Intent.ACTION_SEND.equals(act) && !Intent.ACTION_SEND_MULTIPLE.equals(act)) return;
             CharSequence tx = i.getCharSequenceExtra(Intent.EXTRA_TEXT);
             if (tx != null && tx.length() > 0) o.put("text", tx.toString());

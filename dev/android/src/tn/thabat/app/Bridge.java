@@ -17,7 +17,7 @@ public class Bridge {
     Bridge(MainActivity a) { this.a = a; }
 
     @JavascriptInterface
-    public String version() { return "14"; }
+    public String version() { return "15"; }
 
     /* 3.167: the «tasks of this period» widget, «snooze everything an hour», the reader's own screen brightness, PDFs shared to Thabat */
     @JavascriptInterface
@@ -219,6 +219,17 @@ public class Bridge {
 
     @JavascriptInterface
     public void wirdNotif(String json) { a.getSharedPreferences("thabat", 0).edit().putInt("wadd", 0).apply(); Ongoing.wird(a.getApplicationContext(), json); }
+
+    /** 3.196: today's hifz portion as a notification with buttons; takeHifz returns the taps since the last call. */
+    @JavascriptInterface
+    public void hifzNotif(String json) { Ongoing.hifz(a.getApplicationContext(), json); }
+
+    @JavascriptInterface
+    public String takeHifz() { android.content.SharedPreferences p = a.getSharedPreferences("thabat", 0); int r = p.getInt("hrep", 0), m = p.getInt("hmem", 0); p.edit().putInt("hrep", 0).remove("hmem").apply(); return "{\"rep\":" + r + ",\"mem\":" + m + "}"; }
+
+    /** 3.196: Do Not Disturb while the mushaf is full screen (only when the user allowed it). */
+    @JavascriptInterface
+    public void dndQuran(boolean on) { try { if (on) Ongoing.dndStart(a.getApplicationContext(), 180); else Ongoing.dndEnd(a.getApplicationContext()); } catch (Throwable t) {} }
 
     @JavascriptInterface
     public int takeWird() { android.content.SharedPreferences p = a.getSharedPreferences("thabat", 0); int v = p.getInt("wadd", 0); p.edit().putInt("wadd", 0).apply(); return v; }

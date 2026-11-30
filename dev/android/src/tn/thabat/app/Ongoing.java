@@ -13,7 +13,7 @@ import org.json.JSONObject;
 
 /** Ongoing notifications (timer, daily wird) and prayer-time Do Not Disturb. */
 public class Ongoing {
-    static final int NID_T = 7801, NID_W = 7802, NID_P = 7803;
+    static final int NID_T = 7801, NID_W = 7802, NID_P = 7803, NID_H = 7804;
     static final int FLAGS = 0x08000000 | 0x04000000;
 
     static SharedPreferences p(Context c) { return c.getSharedPreferences("thabat", 0); }
@@ -116,6 +116,41 @@ public class Ongoing {
         sp.edit().putInt("wadd", sp.getInt("wadd", 0) + 1).apply();
         String js = sp.getString("wn", null);
         if (js != null) wird(c, js);
+    }
+
+    /* ---------- 3.196: today's hifz portion, with open / +1 repetition / memorised ---------- */
+    static void hifz(Context c, String json) {
+        try {
+            p(c).edit().putString("hn", json).apply();
+            JSONObject o = new JSONObject(json);
+            if (!o.optBoolean("on", false)) { nm(c).cancel(NID_H); return; }
+            int rep = o.optInt("rep", 0) + p(c).getInt("hrep", 0), pg = Math.max(1, o.optInt("p", 1));
+            channel(c, "hifz", o.optString("chName", "Hifz"));
+            String go = "url:thabat://quran/" + pg;
+            Notification.Builder b = new Notification.Builder(c, "hifz")
+                    .setSmallIcon(c.getApplicationInfo().icon)
+                    .setContentTitle(o.optString("title", "Hifz"))
+                    .setContentText(o.optString("sub", "") + (rep > 0 ? "  ·  " + o.optString("repLbl", "x") + " " + rep : ""))
+                    .setOnlyAlertOnce(true).setShowWhen(false).setColor(0xFF14B8A6)
+                    .setContentIntent(open(c, go, 7814));
+            b.addAction(0, o.optString("openLbl", "Open"), open(c, go, 7833));
+            b.addAction(0, o.optString("repBtn", "+1"), act(c, ActReceiver.HREP, null, 7834));
+            b.addAction(0, o.optString("memBtn", "Done"), act(c, ActReceiver.HMEM, null, 7835));
+            nm(c).notify(NID_H, b.build());
+        } catch (Throwable t) {}
+    }
+
+    static void hifzRep(Context c) {
+        SharedPreferences sp = p(c);
+        sp.edit().putInt("hrep", sp.getInt("hrep", 0) + 1).apply();
+        String js = sp.getString("hn", null);
+        if (js != null) hifz(c, js);
+    }
+
+    static void hifzMem(Context c) {
+        SharedPreferences sp = p(c);
+        try { JSONObject o = new JSONObject(sp.getString("hn", "{}")); sp.edit().putInt("hmem", o.optInt("p", 0)).apply(); } catch (Throwable t) {}
+        try { nm(c).cancel(NID_H); } catch (Throwable t) {}
     }
 
     /* ---------- 3.59: the next prayer, always in the notification shade, counting down ---------- */

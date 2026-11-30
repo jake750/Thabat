@@ -12,6 +12,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const FILE = GLib.build_filenamev([GLib.get_user_data_dir(), 'thabat', 'bar.json']);
+const ACT = GLib.build_filenamev([GLib.get_user_data_dir(), 'thabat', 'bar-act.json']);
 const local = ms => GLib.DateTime.new_from_unix_local(Math.floor(ms / 1000));
 const hm = ms => local(ms).format('%H:%M');
 const day = ms => local(ms).format('%F');
@@ -73,7 +74,7 @@ export default class ThabatBar extends Extension {
         this._btn.visible = true;
         const ms = next[1] - now;
         this._label.text = ` ${next[0]} ${hm(next[1])}${ms < 3 * 3600e3 ? ` · ${left(ms)}` : ''}`;
-        const sig = JSON.stringify([o.p, next[1], o.open]);
+        const sig = JSON.stringify([o.p, next[1], o.open, o.q]);
         if (sig === this._sig)
             return;
         this._sig = sig;
@@ -89,6 +90,31 @@ export default class ThabatBar extends Extension {
             menu.addMenuItem(it);
         }
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        // 3.196: today's wird and hifz portion, and «+1 page» (a line in bar-act.json that Thabat takes through its helper)
+        const q = o.q && o.q.d === day(now) ? o.q : null;
+        if (q) {
+            for (const s of [q.w, q.h].filter(x => typeof x === 'string' && x))
+                menu.addMenuItem(new PopupMenu.PopupMenuItem(s.slice(0, 80), {reactive: false}));
+            if (typeof q.p === 'string' && q.p) {
+                const plus = new PopupMenu.PopupMenuItem(q.p.slice(0, 60));
+                plus.connect('activate', () => {
+                    try {
+                        let prev = '';
+                        try {
+                            const [ok, b] = GLib.file_get_contents(ACT);
+                            if (ok)
+                                prev = new TextDecoder().decode(b).slice(-4000);
+                        } catch (e) {}
+                        GLib.file_set_contents(ACT, `${prev}{"wird":1,"ts":${Date.now()}}
+`);
+                    } catch (e) {
+                        console.error(e);
+                    }
+                });
+                menu.addMenuItem(plus);
+            }
+            menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        }
         const open = new PopupMenu.PopupMenuItem(o.open || 'Thabat');
         open.connect('activate', () => {
             try {

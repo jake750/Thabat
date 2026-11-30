@@ -623,6 +623,16 @@ class H(BaseHTTPRequestHandler):
                 json.dump(o, w, ensure_ascii=False)
             os.replace(f + '.tmp', f)
             return self.js({'ok': True})
+        if r == '/bar/take':   # 3.196: «+1 page» taps from the top bar (one line each in bar-act.json), taken once
+            f = os.path.join(DIR, 'bar-act.json')
+            n = 0
+            try:
+                with open(f, encoding='utf-8') as fh:
+                    n = sum(1 for ln in fh.read(20000).splitlines() if '"wird"' in ln)
+                os.remove(f)
+            except FileNotFoundError:
+                pass
+            return self.js({'wird': min(n, 50)})
         # ---- yt-dlp
         if r == '/ytsetup':
             try:

@@ -401,7 +401,7 @@ function Tray-Inbox() {
 }
 function Tray-Sync() { Auto-Push @{ t = 'sync' }; if (App-Open) { Tray-Say 'تجري المزامنة الآن.' } else { Tray-Say 'يُزامن ثبات حين يُفتح.'; Tray-Open } }
 function Tray-Set() {
-  if (-not (Tray-On)) { if ($global:tray) { try { $global:tray.Visible = $false; $global:tray.Dispose() } catch {}; $global:tray = $null }; return }
+  if (-not (Tray-On)) { if ($global:tray) { try { $global:tray.Visible = $false; $global:tray.Dispose() } catch {}; $global:tray = $null; $global:trayQW = $null }; return }
   if ($global:tray) { return }
   try {
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -416,6 +416,11 @@ function Tray-Set() {
     $c = $m.Items.Add('ابدأ جلسة عمل'); $c.add_Click({ Auto-Push @{ t = 'timer'; a = 'start' }; if (App-Open) { Tray-Say 'بدأت الجلسة.' } else { Tray-Open } })
     $d = $m.Items.Add('أوقف الجلسة'); $d.add_Click({ Auto-Push @{ t = 'timer'; a = 'stop' }; if (App-Open) { Tray-Say 'أُوقفت الجلسة.' } })
     $s2 = $m.Items.Add('زامن الآن'); $s2.add_Click({ Tray-Sync })
+    $global:trayQS = New-Object System.Windows.Forms.ToolStripSeparator; [void]$m.Items.Add($global:trayQS)
+    $global:trayQW = $m.Items.Add('-wird-'); $global:trayQW.Enabled = $false
+    $global:trayQH = $m.Items.Add('-hifz-'); $global:trayQH.Enabled = $false
+    $global:trayQP = $m.Items.Add('+1'); $global:trayQP.add_Click({ Auto-Push @{ t = 'quran'; a = 'wird' }; if (App-Open) { Tray-Say $global:trayQ.ok } else { Tray-Say $global:trayQ.later } })
+    $global:trayQS.Visible = $false; $global:trayQW.Visible = $false; $global:trayQH.Visible = $false; $global:trayQP.Visible = $false
     [void]$m.Items.Add('-')
     $e = $m.Items.Add('أخفِ هذه الأيقونة'); $e.add_Click({ try { [IO.File]::WriteAllText($global:trayF, '{"on":false}') } catch {}; Tray-Set })
     $ni.ContextMenuStrip = $m; $ni.add_DoubleClick({ Tray-Open }); $ni.Visible = $true; $global:tray = $ni
@@ -463,6 +468,17 @@ function Tray-Tick() {
   } else { Tray-Icon -1 }
   if ($txt.Length -gt 63) { $txt = $txt.Substring(0, 63) }
   try { $global:tray.Text = $txt } catch {}
+  Tray-Quran
+}
+# 3.196: today's wird and hifz portion from Thabat (/tray/quran), with «+1 page» that goes back through the auto queue
+$global:trayQ = $null
+function Tray-Quran() {
+  if (-not $global:trayQW) { return }
+  $q = $global:trayQ; $on = [bool]($q -and $q.d -eq (Get-Date).ToString('yyyy-MM-dd') -and ($q.w -or $q.h))
+  try {
+    $global:trayQS.Visible = $on; $global:trayQW.Visible = ($on -and [bool]$q.w); $global:trayQH.Visible = ($on -and [bool]$q.h); $global:trayQP.Visible = ($on -and [bool]$q.p)
+    if ($on) { $global:trayQW.Text = [string]$q.w; $global:trayQH.Text = [string]$q.h; $global:trayQP.Text = [string]$q.p }
+  } catch {}
 }
 Tray-Set
 
@@ -581,6 +597,13 @@ while ($true) {
     } elseif ($path -match '^/tray/goal\?w=(\d{1,5})&g=(\d{1,5})&d=(\d{4}-\d{2}-\d{2})$') {
       $global:trayGoal = @{ w = [int]$matches[1]; g = [int]$matches[2]; d = $matches[3] }; $global:trayTick = [DateTime]::MinValue
       Send-Response $stream '200 OK' 'application/json' ($utf8.GetBytes('{"ok":true}'))
+    } elseif ($path -match '^/tray/quran\?d=([A-Za-z0-9_-]{0,4000})$') {
+      $qo = $null; try { $b64 = $matches[1].Replace('-', '+').Replace('_', '/'); while ($b64.Length % 4) { $b64 += '=' }; $qo = $utf8.GetString([Convert]::FromBase64String($b64)) | ConvertFrom-Json } catch { $qo = $null }
+      if ($qo -and $qo.d -match '^\d{4}-\d{2}-\d{2}$') {
+        $cut = { param($v, $n) $v = ([string]$v) -replace '[ -]', ' '; if ($v.Length -gt $n) { $v = $v.Substring(0, $n) }; $v }
+        $global:trayQ = @{ d = [string]$qo.d; w = (& $cut $qo.w 80); h = (& $cut $qo.h 80); p = (& $cut $qo.p 60); ok = (& $cut $qo.ok 80); later = (& $cut $qo.later 80) }
+      } else { $global:trayQ = $null }
+      Tray-Quran; Send-Response $stream '200 OK' 'application/json' ($utf8.GetBytes('{"ok":true}'))
     } elseif ($path -match '^/tray(\?on=([01]))?$') {
       if ($matches[2]) { try { [IO.File]::WriteAllText($global:trayF, ('{"on":' + ($(if ($matches[2] -eq '1') { 'true' } else { 'false' })) + '}')) } catch {}; $global:trayTick = [DateTime]::MinValue; Tray-Set }
       Send-Response $stream '200 OK' 'application/json' ($utf8.GetBytes('{"on":' + ([string](Tray-On)).ToLower() + ',"shown":' + ([string]([bool]$global:tray)).ToLower() + '}'))

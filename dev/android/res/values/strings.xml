@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="app_name">ثبات</string>
+    <string name="ptext">افتح في ثبات</string>
     <string name="w_next">الصلاة القادمة</string>
     <string name="w_adh">📿 الأذكار</string>
     <string name="w_desc">الصلاة القادمة وتقدّم اليوم وزر الأذكار</string>

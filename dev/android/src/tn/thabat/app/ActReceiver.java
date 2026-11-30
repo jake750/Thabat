@@ -6,7 +6,7 @@ import android.content.Intent;
 
 /** Buttons on the ongoing notifications. */
 public class ActReceiver extends BroadcastReceiver {
-    static final String TACT = "tn.thabat.app.TIMER_ACT", WADD = "tn.thabat.app.WIRD_ADD", DND_END = "tn.thabat.app.DND_END", TK_DONE = "tn.thabat.app.TASK_DONE", TK_LATER = "tn.thabat.app.TASK_LATER", PNEXT = "tn.thabat.app.PRAYER_NEXT", W10_DONE = "tn.thabat.app.W10_DONE", SNZ_ALL = "tn.thabat.app.SNOOZE_ALL";
+    static final String TACT = "tn.thabat.app.TIMER_ACT", WADD = "tn.thabat.app.WIRD_ADD", DND_END = "tn.thabat.app.DND_END", TK_DONE = "tn.thabat.app.TASK_DONE", TK_LATER = "tn.thabat.app.TASK_LATER", PNEXT = "tn.thabat.app.PRAYER_NEXT", W10_DONE = "tn.thabat.app.W10_DONE", SNZ_ALL = "tn.thabat.app.SNOOZE_ALL", HREP = "tn.thabat.app.HIFZ_REP", HMEM = "tn.thabat.app.HIFZ_MEM";
 
     @Override
     public void onReceive(Context c, Intent in) {
@@ -15,6 +15,8 @@ public class ActReceiver extends BroadcastReceiver {
             if (TACT.equals(a)) Ongoing.timerAct(c, in.getStringExtra("a"));
             else if (WADD.equals(a)) Ongoing.wirdAdd(c);
             else if (DND_END.equals(a)) Ongoing.dndEnd(c);
+            else if (HREP.equals(a)) Ongoing.hifzRep(c);
+            else if (HMEM.equals(a)) Ongoing.hifzMem(c);
             else if (PNEXT.equals(a)) { Ongoing.prayerTick(c); return; }
             else if (W10_DONE.equals(a)) Widget10.done(c, in.getStringExtra("tk"));
             else if (SNZ_ALL.equals(a)) AlarmReceiver.snoozeAll(c);

@@ -13,6 +13,7 @@ PlasmoidItem {
     property string nextName: ""
     property double nextAt: 0
     property double now: Date.now()
+    property var quran: null
 
     preferredRepresentation: compactRepresentation
     toolTipMainText: nextAt > 0 ? nextName + "  " + hm(nextAt) : "Thabat · ثبات"
@@ -27,6 +28,8 @@ PlasmoidItem {
         let o = null
         try { o = JSON.parse(txt) } catch (e) { o = null }
         now = Date.now()
+        const q = o && o.q && typeof o.q === "object" ? o.q : null
+        quran = q && q.d === Qt.formatDate(new Date(), "yyyy-MM-dd") ? q : null
         const p = o && Array.isArray(o.p) ? o.p.filter(x => Array.isArray(x) && typeof x[1] === "number").sort((a, b) => a[1] - b[1]) : []
         const n = p.find(x => x[1] > now)
         if (!n) { nextName = ""; nextAt = 0; times = []; return }
@@ -65,6 +68,14 @@ PlasmoidItem {
         Repeater {
             model: root.times
             PC3.Label { text: root.hm(modelData[1]) + "    " + modelData[0]; font.bold: modelData[1] === root.nextAt }
+        }
+        // 3.196: today's wird and hifz portion; «+1 page» adds a line to bar-act.json, which Thabat takes through its helper
+        PC3.Label { visible: !!(root.quran && root.quran.w); text: root.quran && root.quran.w ? String(root.quran.w).slice(0, 80) : "" }
+        PC3.Label { visible: !!(root.quran && root.quran.h); text: root.quran && root.quran.h ? String(root.quran.h).slice(0, 80) : "" }
+        PC3.Button {
+            visible: !!(root.quran && root.quran.p)
+            text: root.quran && root.quran.p ? String(root.quran.p).slice(0, 60) : ""
+            onClicked: sh.connectSource("printf '{\"wird\":1}\\n' >> \"${XDG_DATA_HOME:-$HOME/.local/share}/thabat/bar-act.json\" # " + Date.now())
         }
     }
 }
