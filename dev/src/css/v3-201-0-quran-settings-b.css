@@ -1,0 +1,48 @@
+/* 3.201.0 Quran settings list B: display and the mushaf */
+/* rows in the window */
+.qbvblk{display:flex;flex-direction:column;gap:8px;min-width:0}
+.qbvh{margin:8px 0 0;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+.qpdset.qsasrch .qbvh,.qpdset.qsasrch .qbvsub{display:none}
+.qbvsub{margin:0;font-size:12px}
+.qbvfsrow{grid-template-columns:minmax(0,1fr)}
+.qbvsw{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.qbvc{width:26px;height:26px;border-radius:50%;border:2px solid transparent;background:var(--c);box-shadow:inset 0 0 0 2px var(--panel);cursor:pointer;padding:0;transition:transform .2s var(--bub,ease-out)}
+.qbvc0{background:conic-gradient(#f2c94c 0 50%,#6eaaff 50% 100%)}
+.qbvc.on{border-color:var(--text);transform:scale(1.08)}
+.qbvc:active{transform:scale(.92)}
+.qbvc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 22 header / footer, 29 margin marks */
+#mushaf.qbv-nohd .qpage .qh{display:none}
+#mushaf.qbv-noft .qpage .qf{display:none}
+#mushaf.qbv-nomarg .qedge,#mushaf.qbv-nomarg .qpage .qh>span:last-child{display:none}
+/* 24 the selected ayah */
+#mushaf.qbv-sc .ml span.ahl{background:color-mix(in srgb,var(--qbsc) 34%,transparent);box-shadow:0 0 0 var(--qbsw,2px) color-mix(in srgb,var(--qbsc) 34%,transparent)}
+#mushaf.qbv-sc .qtjsel rect{fill:color-mix(in srgb,var(--qbsc) 28%,transparent);stroke:var(--qbsc)}
+#mushaf .qtjsel rect{stroke-width:calc(var(--qbsw,2px) * .6)}
+#mushaf.qbv-shade .ml span.ahl{box-shadow:none}
+#mushaf.qbv-shade .qtjsel rect{stroke:none}
+#mushaf.qbv-line .ml span.ahl{background:none;box-shadow:inset 0 calc(-1 * var(--qbsw,2px)) 0 var(--qbsc,#d69a00)}
+#mushaf.qbv-line .qtjsel rect{fill:none;stroke:var(--qbsc,#d68c00);stroke-width:var(--qbsw,2px)}
+#mushaf.dark.qbv-line .ml span.ahl{box-shadow:inset 0 calc(-1 * var(--qbsw,2px)) 0 var(--qbsc,#f2c94c)}
+/* 25 how much the rest of the page dims */
+#mushaf.qbv-dl #spread.ayfocus .mp span[data-k]:not(.ahl){opacity:.6}
+#mushaf.qbv-dl #spread.ayfocus .qtjsel{box-shadow:0 0 0 200vmax rgba(0,0,0,.12)}
+#mushaf.qbv-ds #spread.ayfocus .mp span[data-k]:not(.ahl){opacity:.12}
+#mushaf.qbv-ds #spread.ayfocus .qtjsel{box-shadow:0 0 0 200vmax rgba(0,0,0,.48)}
+/* 20 the swipe the other way: the next page waits on the other side */
+#spread.qbvrev .strack{flex-direction:row-reverse}
+/* 26 the line that stays in full screen */
+.qbvfs{position:fixed;z-index:40;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;padding:4px 12px;border-radius:999px;
+  background:color-mix(in srgb,#000 38%,transparent);color:#fff;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none;opacity:.72;white-space:nowrap}
+.qbvfs span{display:inline-flex;align-items:center;gap:5px}.qbvfs .uic{width:13px;height:13px}
+html:not(.qfs) .qbvfs{display:none}
+/* 28 the small surah card */
+.qbvsc{position:fixed;z-index:45;left:50%;top:90px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);
+  padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.22);animation:qbvIn .42s var(--bub,cubic-bezier(.2,.9,.3,1.2)) both}
+[dir=rtl] .qbvsc{padding:8px 14px 8px 8px}
+.qbvsc b{font-size:14px;white-space:nowrap}.qbvsc small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qbvsc .qbvx{padding:4px 6px}.qbvsc .qbvx .uic{width:15px;height:15px}
+.qbvsc.out{animation:qbvOut .24s var(--bub-out,ease-in) both}
+@keyframes qbvIn{from{opacity:0;transform:translate(-50%,-14px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes qbvOut{to{opacity:0;transform:translate(-50%,-10px) scale(.96)}}
+html.rmotion .qbvsc,html.rmotion .qbvsc.out{animation-duration:.01s}
