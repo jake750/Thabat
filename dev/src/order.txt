@@ -225,6 +225,7 @@ css/v3-198-0-quran-layout-b.css
 css/v3-199-0-quran-tajweed-v4.css
 css/v3-200-0-quran-settings-a.css
 css/v3-201-0-quran-settings-b.css
+css/v3-202-0-quran-settings-c.css
 body.html
 js/core.js
 js/helpers.js
@@ -533,5 +534,6 @@ js/v3-199-0-quran-tajweed-v4.js
 js/v3-200-0-quran-settings-a.js
 js/v3-201-0-quran-settings-b.js
 js/v3-201-1-fixes.js
+js/v3-202-0-quran-settings-c.js
 js/loop.js
 tail.html
