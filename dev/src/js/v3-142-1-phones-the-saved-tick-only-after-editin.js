@@ -12,7 +12,7 @@ function tpkTypeOpen(k){const el=TPK.el,i=TPK.inp;if(!el||!i)return;const bs=el.
   b.replaceWith(f);f.focus();f.select();
   const commit=go=>{const n=parseInt(f.value,10),max=k?59:23;if(!isNaN(n)&&n>=0&&n<=max){const ok=/^\d\d:\d\d/.test(i.value||''),p=ok?i.value.split(':').map(Number):[new Date().getHours(),0];p[k]=n;tpkSet(tpkPad(p[0])+':'+tpkPad(p[1]))}
     const nb=document.createElement('b');f.replaceWith(nb);const ok2=/^\d\d:\d\d/.test(i.value||''),q=ok2?i.value.split(':'):['--','--'];el.querySelectorAll('.tpkd b').forEach((x,j)=>x.textContent=q[j]||'--');
-    el.querySelectorAll('.tpkc').forEach(c=>{const cur=+(q[c.dataset.k==='h'?0:1]);c.querySelectorAll('.tpki').forEach(x=>x.classList.toggle('on',ok2&&+x.dataset.v===cur))});tpkScroll(true);tpkTypeBind();
+    tpkMark();tpkScroll(true);tpkTypeBind();
     if(go===1&&k===0)tpkTypeOpen(1)};
   let done=false;const fin=go=>{if(done)return;done=true;el.removeEventListener('pointerdown',away,true);commit(go)};
   /* a tap elsewhere in the picker (a column, «now»…) first puts the typed number back, so the picker's own repaint finds both numbers */

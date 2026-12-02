@@ -26,19 +26,24 @@ function tpkShell(inner){const i=TPK.inp,el=document.createElement('div');el.id=
   return el}
 /* ---- time ---- */
 function tpkTime(){const i=TPK.inp,[h,m]=(i.value||'').split(':').map(x=>+x);const has=/^\d\d:\d\d/.test(i.value||'');
-  const col=(n,cur,k)=>`<div class="tpkc" data-k="${k}">${Array.from({length:n},(_,x)=>`<button type="button" class="tpki${has&&x===cur?' on':''}" data-v="${x}">${tpkPad(x)}</button>`).join('')}</div>`;
-  const el=tpkShell(`<div class="tpkd" dir="ltr"><b>${has?tpkPad(h):'--'}</b>:<b>${has?tpkPad(m):'--'}</b></div><div class="tpkcols" dir="ltr">${col(24,h,'h')}${col(60,m,'m')}</div>
+  /* 3.207.1: endless columns: the numbers repeat (data-c = lap, 0 = the middle one). Minutes go by 5; a minute from lap c moves the hour by c. */
+  const col=(n,st,laps,k)=>`<div class="tpkc" data-k="${k}">${Array.from({length:laps*2+1},(_,l)=>l-laps).map(c=>Array.from({length:n/st},(_,x)=>`<button type="button" class="tpki" data-v="${x*st}" data-c="${c}"${c?' tabindex="-1"':''}>${tpkPad(x*st)}</button>`).join('')).join('')}</div>`;
+  const el=tpkShell(`<div class="tpkd" dir="ltr"><b>${has?tpkPad(h):'--'}</b>:<b>${has?tpkPad(m):'--'}</b></div><div class="tpkcols" dir="ltr">${col(24,1,1,'h')}${col(60,5,3,'m')}</div>
     <div class="tpka"><button type="button" class="btn ghost" data-a="now">${esc(t('tpk.now'))}</button>${i.required?'':`<button type="button" class="btn ghost" data-a="clr">${esc(t('tpk.clr'))}</button>`}<button type="button" class="btn pri" data-a="ok">${esc(t('tpk.ok'))}</button></div>`);
   const paint=()=>{const v=i.value||'',ok=/^\d\d:\d\d/.test(v),[a,b]=v.split(':').map(x=>+x);const d=el.querySelectorAll('.tpkd b');d[0].textContent=ok?tpkPad(a):'--';d[1].textContent=ok?tpkPad(b):'--';
-    el.querySelectorAll('.tpkc').forEach(c=>{const cur=c.dataset.k==='h'?a:b;c.querySelectorAll('.tpki').forEach(x=>x.classList.toggle('on',ok&&+x.dataset.v===cur))})};
+    tpkMark()};
   el.addEventListener('click',e=>{const b=e.target.closest('.tpki');if(b){const k=b.closest('.tpkc').dataset.k,v=+b.dataset.v,[a0,b0]=(i.value||'').split(':').map(x=>+x);
-      const ok=/^\d\d:\d\d/.test(i.value||'');let hh=ok?a0:(k==='h'?v:new Date().getHours()),mm=ok?b0:0;if(k==='h')hh=v;else mm=v;tpkSet(tpkPad(hh)+':'+tpkPad(mm));paint();tpkScroll(true);return}
+      const ok=/^\d\d:\d\d/.test(i.value||'');let hh=ok?a0:(k==='h'?v:new Date().getHours()),mm=ok?b0:0;const lap=+b.dataset.c;if(k==='h')hh=v;else{mm=v;if(ok)hh=(hh+lap+24)%24}tpkSet(tpkPad(hh)+':'+tpkPad(mm));paint();tpkLap(b.closest('.tpkc'),lap);tpkScroll(true);return}
     const a=e.target.closest('[data-a]');if(!a)return;const x=a.dataset.a;
     if(x==='now'){const d=new Date();tpkSet(tpkPad(d.getHours())+':'+tpkPad(d.getMinutes()));paint();tpkScroll(true)}
     else if(x==='clr'){tpkSet('');tpkClose()}else tpkClose()});
-  tpkPlace();tpkScroll(false)}
-function tpkScroll(smooth){TPK.el&&TPK.el.querySelectorAll('.tpkc').forEach(c=>{const b=c.querySelector('.tpki.on')||c.querySelector(c.dataset.k==='h'?`.tpki[data-v="${new Date().getHours()}"]`:'.tpki');
-  if(b)c.scrollTo({top:b.offsetTop-c.clientHeight/2+b.offsetHeight/2,behavior:smooth?'smooth':'auto'})})}
+  tpkMark();tpkPlace();tpkScroll(false)}
+/* only the middle lap carries the mark; a minute that is not a multiple of 5 (typed, «now») has none */
+function tpkMark(){const el=TPK.el,v=TPK.inp&&TPK.inp.value||'',ok=/^\d\d:\d\d/.test(v);if(el)el.querySelectorAll('.tpkc').forEach(c=>{const cur=+v.slice(...(c.dataset.k==='h'?[0,2]:[3,5]));c.querySelectorAll('.tpki').forEach(x=>x.classList.toggle('on',ok&&x.dataset.c==='0'&&+x.dataset.v===cur))})}
+/* after a pick in another lap, jump by whole laps to the same numbers in the middle one: nothing moves on screen */
+function tpkLap(c,lap){if(!lap)return;const q=l=>c.querySelector(`.tpki[data-c="${l}"]`).offsetTop;c.scrollTo({top:c.scrollTop-(q(1)-q(0))*lap,behavior:'instant'})}
+function tpkScroll(smooth){const v=TPK.inp&&TPK.inp.value||'',ok=/^\d\d:\d\d/.test(v);TPK.el&&TPK.el.querySelectorAll('.tpkc').forEach(c=>{const b=c.querySelector('.tpki.on')||c.querySelector(`.tpki[data-c="0"][data-v="${c.dataset.k==='h'?(ok?+v.slice(0,2):new Date().getHours()):ok?Math.round(+v.slice(3,5)/5)*5%60:0}"]`);
+  if(b)c.scrollTo({top:b.offsetTop-c.offsetTop-c.clientHeight/2+b.offsetHeight/2,behavior:smooth?'smooth':'auto'})})}
 /* ---- date ---- */
 function tpkDate(){const i=TPK.inp;const v=/^\d{4}-\d\d-\d\d$/.test(i.value)?i.value:todayKey();TPK.ym=v.slice(0,7);const rtl=document.documentElement.dir==='rtl';
   const el=tpkShell(`<div class="dpkh"><button type="button" class="dpkn" data-a="prev" aria-label="${esc(t('tpk.prev'))}">${rtl?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'}</button><b class="dpkt"></b><button type="button" class="dpkn" data-a="next" aria-label="${esc(t('tpk.next'))}">${rtl?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'}</button></div><div class="dpkg"></div>
@@ -69,3 +74,7 @@ document.addEventListener('keydown',e=>{const i=e.target;
 addEventListener('resize',()=>{if(TPK.el&&!MOB.matches)tpkClose()});
 document.addEventListener('scroll',e=>{if(TPK.el&&!MOB.matches&&!(e.target&&e.target.closest&&e.target.closest('#tpk')))tpkPlace()},true);
 
+/* 3.207.1: an hours + minutes pair of number fields (#manH/#manMin, #mH/#mM): minutes step by 5 and carry: above 0 → 55 and one hour less,
+   past 55 → 0 and one hour more. The −5 and 60 in their min/max exist only so the arrows can reach the turn; they never stay in the field. */
+document.addEventListener('input',e=>{const m=e.target,hid={manMin:'manH',mM:'mH'}[m&&m.id];if(!hid||m.value==='')return;const h=document.getElementById(hid),v=+m.value;if(!h||(v>=0&&v<60))return;
+  const H=+h.value||0,tot=Math.max(0,H*60+v);h.value=Math.floor(tot/60)||'';m.value=tot%60;h.dispatchEvent(new Event('input',{bubbles:true}))},true);
