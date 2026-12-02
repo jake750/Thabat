@@ -1,0 +1,30 @@
+/* 3.208.0 Quran settings list I: the three questions of the first opening (prefix qfq) */
+#infoBox:has(.qfq){width:min(560px,calc(100vw - 28px));background:var(--panel)!important;padding-bottom:0!important}
+#infoBox:has(.qfq) .infob{padding-bottom:0;margin-bottom:0}
+#infoBox:has(.qfq)>.evact{display:none}
+.qfq{display:flex;flex-direction:column;gap:10px}
+.qfq h3{margin:4px 0 0;font-size:17px}.qfq p{margin:0;font-size:13px;line-height:1.6}
+.qfqst{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.qfqdots{display:flex;gap:6px}.qfqdots i{width:22px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--text) 16%,transparent)}.qfqdots i.on{background:var(--accent)}
+.qfqg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
+.qfqg.g2{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qfqc{display:flex;align-items:center;gap:10px;min-width:0;min-height:48px;padding:10px 13px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--text);font:inherit;text-align:start;cursor:pointer;transition:transform .22s var(--bub,ease-out),border-color .2s,background-color .2s;animation:qfqIn .34s var(--bub,ease-out) backwards}
+.qfqc:nth-child(2){animation-delay:.03s}.qfqc:nth-child(3){animation-delay:.06s}.qfqc:nth-child(4){animation-delay:.09s}.qfqc:nth-child(n+5){animation-delay:.12s}
+.qfqc:active{transform:scale(.97)}.qfqc.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.qfqc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qfqc .uic{width:22px;height:22px;flex:none;color:var(--accent)}
+.qfqc span{display:flex;flex-direction:column;min-width:0}.qfqc b{font-size:14px;overflow-wrap:anywhere}.qfqc small{color:var(--muted);font-size:12px;line-height:1.5}
+.qfqg.g2 .qfqc{justify-content:center;text-align:center;padding:10px 6px}
+.qfqown{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px}.qfqown .in{width:84px}.qfqown small{color:var(--muted)}
+.qfqact{display:flex;align-items:center;gap:8px;margin-top:6px;position:sticky;bottom:0;padding:12px 0 calc(18px + env(safe-area-inset-bottom,0px));z-index:2;background:var(--panel)}.qfqact span{flex:1}
+@keyframes qfqIn{from{opacity:0;transform:translateY(8px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.qfqc{animation:none;transition:none}}
+@media (max-width:700px){.qfqg.g0{grid-template-columns:repeat(2,minmax(0,1fr))}.qfqc{padding:8px 10px}.qfqc b{font-size:13px}}
+/* 100: glass in light mode left the Quran windows grey (white at 52 % over the dark backdrop) with dark fields; they are readable now */
+html.st-glass.mode-light #infoBox:has(.qpdset,.qkpask,.qcbwin){background:color-mix(in srgb,#fff 93%,transparent)}
+html.st-glass.mode-light #infoBox:has(.qpdset,.qfq,.qkpask,.qcbwin) :is(input,select,textarea).in{background:color-mix(in srgb,#000 4%,#fff);border-color:var(--line)}
+html.st-glass.mode-light #infoBox:has(.qpdset,.qfq,.qkpask,.qcbwin) .btn:not(.pri){background:color-mix(in srgb,#000 5%,#fff);border-color:var(--line);box-shadow:none}
+html.mode-light #infoBox :is(.qsanew,.qsamod){color:color-mix(in srgb,var(--accent) 55%,#000)}
+html.st-glass.mode-light #infoBox:has(.qpdset,.qkpask) .btn.danger:not(.pri){color:#b3261e}
+.qpdset .qsaq input.in,html.st-glass.mode-light #infoBox:has(.qpdset) .qsaq input.in{background:transparent;border-color:transparent}
+.qpdset input[type=range]{accent-color:var(--accent)}

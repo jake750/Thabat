@@ -116,7 +116,7 @@ function qb2Cmd(q){const s=String(q||'').trim().replace(/[٠-٩]/g,d=>d.charCode
 
 /* ---- 21 back after a jump ---- */
 hookFn('qShow',()=>qShow,f=>{qShow=f},'pre',function(p){if(QB2.noJ)return;const cur=S.quran.pv||S.quran.view||0;p=Math.max(1,Math.min(604,+p||1));
-  if(cur&&Math.abs(p-cur)>2){QB2.from=cur;QB2.to=p}});
+  if(cur&&Math.abs(p-cur)>2){QB2.from=cur;QB2.to=p;QB2.seq=(QB2.seq||0)+1}});
 hookFn('qSetRiwaya',()=>qSetRiwaya,f=>{qSetRiwaya=f},'pre',function(){QB2.noJ++;QB2.from=0;setTimeout(()=>{QB2.noJ=Math.max(0,QB2.noJ-1)},900)});
 function qb2GoBack(){const p=QB2.from;if(!p)return;QB2.from=0;QB2.noJ++;try{showView('quran');qShow(p)}finally{QB2.noJ--}qb2BackPaint()}
 function qb2BackPaint(){let b=$('#qb2Back');const cur=S.quran.pv||S.quran.view||1;
@@ -125,7 +125,12 @@ function qb2BackPaint(){let b=$('#qb2Back');const cur=S.quran.pv||S.quran.view||
   if(!on){if(b)b.remove();return}
   if(!b){document.body.insertAdjacentHTML('beforeend',`<div class="qb2back" id="qb2Back" role="group"><button type="button" class="qb2bk"></button><button type="button" class="qb2bx" aria-label="${esc(t('qb2.backX'))}" title="${esc(t('qb2.backX'))}">✕</button></div>`);b=$('#qb2Back');
     b.querySelector('.qb2bk').onclick=qb2GoBack;b.querySelector('.qb2bx').onclick=()=>{QB2.from=0;qb2BackPaint()}}
-  b.querySelector('.qb2bk').innerHTML=uicSvg('undo','')+' '+esc(t('qb2.back',QB2.from))}
+  b.querySelector('.qb2bk').innerHTML=uicSvg('undo','')+' '+esc(t('qb2.back',QB2.from));
+  if(QB2.armed!==QB2.seq){QB2.armed=QB2.seq;qb2BackArm(6000)}}
+/* 3.208: it leaves by itself after 6 s; it waits while the mouse or the keyboard is on it */
+function qb2BackArm(ms){clearTimeout(QB2.tm);QB2.tm=setTimeout(()=>{const b=$('#qb2Back');
+  if(b&&(b.matches(':focus-within:has(:focus-visible)')||b.matches(':hover')&&matchMedia('(hover:hover)').matches)){qb2BackArm(2000);return}
+  QB2.from=0;if(!b)return;b.id='';b.style.pointerEvents='none';try{b.animate([{opacity:1},{opacity:0,transform:'translateX(-50%) translateY(10px) scale(.96)'}],{duration:260,easing:'ease-in',fill:'forwards'})}catch(e){}setTimeout(()=>b.remove(),280)},ms)}
 hookFn('renderQuran',()=>renderQuran,f=>{renderQuran=f},'post',function(){try{qb2BackPaint()}catch(e){}});
 hookFn('showView',()=>showView,f=>{showView=f},'post',function(){try{qb2BackPaint()}catch(e){}});
 {const _tb=window.thabatBack;window.thabatBack=function(){try{const im=$('#infoModal');if(im&&im.classList.contains('on')&&!$('#ppPop')){im.classList.remove('on');return true}if(QB2.from&&$('#qb2Back')&&curView()==='quran'&&!document.querySelector('.modal.on,#ppPop,.pop.on,#qtjBar,.qbsh:not([hidden]),#bkReader.on,#lbox.on')){qb2GoBack();return true}}catch(e){}return _tb?_tb():false}}
