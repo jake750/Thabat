@@ -11,8 +11,8 @@
 const QSA={sec:'',q:'',foc:null,re:false,yRe:0,moved:[],newShown:new Set(),wide:false,ob:null};
 const QSA_SECS=[['mushaf','book','qpd.sMushaf'],['wird','target','qpd.sWird'],['hifz','brain','qpd.sHifz'],['rem','bell','qpd.sRem'],['data','save','qpd.sData'],['adv','toolbox','qsa.adv']];
 /* Settings page rows that move into the window (control id → section); any other row added to the card later goes to «advanced» */
-const QSA_MOVE=[['#qEdgeT','mushaf'],['#qkoT','mushaf'],['#topicsT','mushaf'],['#cmBtn','mushaf'],['#wmU','wird'],['#tarOpenBtn','wird'],['#mulkT','wird'],['#qSmartT','hifz'],['#qRemRA','rem'],['#qRemHA','rem'],['#qlT','adv'],['#qftT','adv']];
-const QSA_KEEP=['#qRiwSet','#qDivSet','#qWirdIn','#qRevIn'];
+const QSA_MOVE=[['#qEdgeT','mushaf'],['#qkoT','mushaf'],['#topicsT','mushaf'],['#cmBtn','mushaf'],['#wmU','wird'],['#tarOpenBtn','wird'],['#mulkT','wird'],['#qSmartT','hifz'],['#qlT','adv'],['#qftT','adv']];
+const QSA_KEEP=['#qRiwSet','#qDivSet','#qWirdIn','#qRevIn','#qRemRA','#qRemHA'];
 /* settings that are new in the window: [selector, key, version] */
 const QSA_NEW=[['#qv4Sw','tjw','3.199.0'],['#qlySw','qly','3.198.0'],['[data-qsx="frame"]','frame','3.200.0'],['[data-qsx="turn"]','turn','3.200.0'],['[data-qsx="focus"]','focus','3.200.0']];
 function qsaLs(){try{return JSON.parse(localStorage.getItem('thabat.qsa')||'{}')||{}}catch(e){return{}}}

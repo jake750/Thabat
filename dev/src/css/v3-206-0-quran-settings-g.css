@@ -1,0 +1,32 @@
+/* 3.206.0 Quran settings list G: the reminders section (prefix qrm) */
+.qrmc{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:0 0 8px;background:color-mix(in srgb,var(--text) 2%,transparent)}
+.qrmc:not(.on){opacity:.82}
+.qrmh{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.qrmh>label{display:flex;align-items:center;gap:7px;font-weight:600;min-width:0;margin:0}
+.qrmh>label .uic{width:17px;height:17px;flex:none;opacity:.8}
+.qrmh .sw-toggle{flex:none}
+.qrmb{display:flex;flex-direction:column;gap:8px;min-width:0}
+.qrmsegs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:10px;background:color-mix(in srgb,var(--text) 6%,transparent);align-self:flex-start;max-width:100%}
+.qrmseg{border:0;background:transparent;color:inherit;font:inherit;font-size:12.5px;padding:5px 11px;border-radius:8px;cursor:pointer;transition:background .2s var(--apm-smooth,ease),transform .2s var(--apm-snappy,ease)}
+.qrmseg:active{transform:scale(.96)}
+.qrmseg.on{background:var(--card,var(--bg));box-shadow:0 1px 3px rgba(0,0,0,.14);font-weight:600}
+.qrmln{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:0;font-size:13px;min-width:0}
+.qrmln .in{width:auto;min-width:0;padding:5px 8px}
+.qrmln .in.num{width:68px}
+.qrmln select.in{max-width:130px}
+.qrmln.muted,p.qrmln{opacity:.78;font-size:12.5px;line-height:1.55}
+.qrmln .btn.sm{margin-inline-start:4px}
+.qrmdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.qrmday{border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:12px;padding:5px 0;border-radius:8px;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .2s var(--apm-smooth,ease),transform .2s var(--apm-snappy,ease)}
+.qrmday:active{transform:scale(.94)}
+.qrmday.on{background:color-mix(in srgb,var(--accent) 18%,transparent);border-color:color-mix(in srgb,var(--accent) 55%,transparent);font-weight:600}
+.qrmsec{padding-top:4px;border-top:1px dashed var(--line)}
+.qrmex{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--text) 6%,transparent);min-width:0}
+.qrmex>.uic{width:16px;height:16px;flex:none;margin-top:2px;opacity:.75}
+.qrmex>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.qrmex b{font-size:12.5px}
+.qrmex small{font-size:11.5px;opacity:.75;overflow-wrap:anywhere}
+.qrmc .qaopts{margin:0}
+.qpdset [hidden]{display:none!important}
+#infoBox .qrmc>.qrmh,#infoBox .qrmc>.qrmb{flex:none!important;width:auto!important;max-width:none!important}
+#infoBox .qrmc{align-items:stretch;justify-content:flex-start}
