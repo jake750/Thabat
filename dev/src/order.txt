@@ -230,6 +230,7 @@ css/v3-203-0-quran-settings-d.css
 css/v3-204-0-quran-settings-e.css
 css/v3-205-0-quran-settings-f.css
 css/v3-206-0-quran-settings-g.css
+css/v3-207-0-quran-settings-h.css
 body.html
 js/core.js
 js/helpers.js
@@ -543,5 +544,6 @@ js/v3-203-0-quran-settings-d.js
 js/v3-204-0-quran-settings-e.js
 js/v3-205-0-quran-settings-f.js
 js/v3-206-0-quran-settings-g.js
+js/v3-207-0-quran-settings-h.js
 js/loop.js
 tail.html

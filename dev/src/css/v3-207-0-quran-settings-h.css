@@ -1,0 +1,21 @@
+/* 3.207.0 Quran settings list H: sync, transfer, restore (prefix qkp) */
+.qkps{margin:0 0 8px;font-size:12.5px;line-height:1.55}
+.qkprow{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start!important}
+.qkpcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.qkpcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--text);font:inherit;text-align:start;cursor:pointer;transition:transform .2s var(--apm-snappy,ease),border-color .2s}
+.qkpcard:hover,.qkpcard:focus-visible{border-color:var(--accent)}.qkpcard:active{transform:scale(.97)}
+.qkpcard .uic{width:18px;height:18px;color:var(--accent)}.qkpcard small{color:var(--muted);font-size:12px;line-height:1.5}
+.qkpown{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.qkpo{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.qkpo.cur{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
+.qkpo>div{display:flex;flex-direction:column;min-width:0;flex:1 1 110px}.qkpo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qkpo small{color:var(--muted);font-size:12px}
+.qkpoa{display:flex;gap:4px;flex:none}
+.qkpask{display:flex;flex-direction:column;gap:10px}
+.qkpact{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.qkpdl{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.qkpdl h5{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:13px}.qkpdl h5 .uic{width:15px;height:15px;opacity:.8}
+.qkpdl ul{list-style:none;margin:0;padding:0}
+.qkpdl li{display:flex;justify-content:space-between;gap:12px;padding:6px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.qkpdl li span{min-width:0;overflow-wrap:anywhere}.qkpdl em{font-style:normal;flex:none;color:var(--muted)}.qkpdl em b{color:var(--text)}
+.qkpar{display:inline-block;width:6px;height:6px;border-inline-end:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin:0 3px 1px}
+[dir=rtl] .qkpar{transform:rotate(45deg)}
