@@ -1,6 +1,6 @@
 /* ============ v3.59 Android (shell 36): next prayer in the notification shade, wird widget, month widget, a sound per reminder type, quiet session ends, battery saver ============ */
 /* 150: the next prayer as an ongoing notification with a countdown (the shell refreshes it at each prayer by itself) */
-function pnPush(){if(!ANDROID||andV()<6||!window.ThabatAndroid.prayerNotif)return;const L_=[];for(let i=0;i<2;i++){const d=addDays(keyToDate(todayKey()),i),pt=prayerTimes(d);PRAYERS.forEach(p=>L_.push({n:t('pr.'+p),t:pt[p],s:fmtT(pt[p])}))}
+function pnPush(){if(!ANDROID||andV()<6||!window.ThabatAndroid.prayerNotif)return;const L_=[];for(let i=0;i<2;i++){const d=addDays(keyToDate(todayKey()),i),pt=prayerTimes(d);PRAYERS.forEach(p=>L_.push({n:t('pr.'+p),t:pt[p],s:fmtP(pt[p])}))}
   const js=JSON.stringify({on:!!S.settings.pnotif,list:L_,sub:t('pn.sub'),chName:t('pn.ch')});if(js===pnPush.l)return;pnPush.l=js;try{window.ThabatAndroid.prayerNotif(js)}catch(e){}}
 /* 162: the month for the calendar widget (Monday first, like the app's calendar) */
 function calwPush(){if(!ANDROID||andV()<6||!window.ThabatAndroid.calWidget)return;const tk=todayKey(),td=keyToDate(tk),y=td.getFullYear(),m=td.getMonth(),first=new Date(y,m,1),lead=(first.getDay()+6)%7,cells=[];

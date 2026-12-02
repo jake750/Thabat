@@ -57,7 +57,7 @@ function fdvPlus(n){n=Math.max(0,Math.min(50,+n||0));if(!n)return;const Q=S.qura
 setInterval(()=>fdvTrayPush(),6e4);setTimeout(()=>fdvTrayPush(true),9000);
 /* Linux top bar: the same lines go into bar.json; «+1» taps come back through the helper's /bar/take */
 {const _bp=barPush;barPush=async function(){if(!LINUX||!PYH||S._demo)return _bp.apply(this,arguments);
-  try{const out=[];for(let d=0;d<2;d++){const pt=prayerTimes(addDays(new Date(),d));PRAYERS.forEach(k=>{if(k!=='sunrise'&&pt[k])out.push([t('pr.'+k),Math.round(pt[k])])})}
+  try{const out=[];for(let d=0;d<2;d++){const pt=prayerTimes(addDays(new Date(),d));PRAYERS.forEach(k=>{if(k!=='sunrise'&&pt[k])out.push([t('pr.'+k),Math.round(pt[k]),fmtP(pt[k])])})}
     const js=JSON.stringify({v:1,lang:LANG,open:t('dsk.barOpen'),next:t('dsk.barNext'),p:out,q:fdvLines()});if(js===BAR_LAST)return;
     const r=await fetch(HELPER+'/bar?d='+fdvB64(js),{cache:'no-store'});if(r.ok)BAR_LAST=js}catch(e){}}}
 let fdvBarTm=null;function fdvBarSoon(){if(!LINUX)return;clearTimeout(fdvBarTm);fdvBarTm=setTimeout(()=>{try{barPush()}catch(e){}},1500)}

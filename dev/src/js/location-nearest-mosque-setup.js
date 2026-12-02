@@ -52,8 +52,8 @@ function renderSetup(){const b=$('#setupBox');let h='';
   b.querySelectorAll('[data-city]').forEach(x=>x.onclick=()=>{const c=SU.cities[+x.dataset.city];SU.coords=[c.latitude,c.longitude];SU.cc=(c.country_code||'').toUpperCase();SU.place=[c.name,c.country].filter(Boolean).join('، ');suMosques()});
   const ci=$('#suCity');if(ci){const go=()=>suCitySearch(ci.value.trim());$('#suCityGo').onclick=go;ci.onkeydown=e=>{if(e.key==='Enter')go()};if(!SU.cities)ci.focus()}
   const mi=$('#suMq');if(mi){const go=()=>suMqSearch(mi.value.trim());$('#suMqGo').onclick=go;mi.onkeydown=e=>{if(e.key==='Enter')go()}}}
-function mqItem(m,i,attr){const tm=Array.isArray(m.times)?m.times:[];return`<button class="suitem" data-${attr}="${i}"><b dir="auto">${esc(m.name||m.label||'')}</b><small dir="auto">${esc(m.localisation||'')}</small><span class="sumeta">${distTxt(m)}${tm.length>=6?` · ${t('pr.fajr')} ${tm[0]} · ${t('pr.dhuhr')} ${tm[2]} · ${t('pr.maghrib')} ${tm[4]}`:''}</span></button>`}
-function suPreview(){const pt=prayerTimes(new Date());return PRAYERS.map(k=>`<span><b>${t('pr.'+k)}</b>${fmtT(pt[k])}</span>`).join('')}
+function mqItem(m,i,attr){const tm=Array.isArray(m.times)?m.times:[];return`<button class="suitem" data-${attr}="${i}"><b dir="auto">${esc(m.name||m.label||'')}</b><small dir="auto">${esc(m.localisation||'')}</small><span class="sumeta">${distTxt(m)}${tm.length>=6?` · ${t('pr.fajr')} ${fmtPs(tm[0])} · ${t('pr.dhuhr')} ${fmtPs(tm[2])} · ${t('pr.maghrib')} ${fmtPs(tm[4])}`:''}</span></button>`}
+function suPreview(){const pt=prayerTimes(new Date());return PRAYERS.map(k=>`<span><b>${t('pr.'+k)}</b>${fmtP(pt[k])}</span>`).join('')}
 function suGo(g){if(g==='close'){closeSetup();return}
   if(g==='skip'){S.setupDone=true;save();closeSetup();return}
   if(g==='start'){SU.step='start';renderSetup();return}

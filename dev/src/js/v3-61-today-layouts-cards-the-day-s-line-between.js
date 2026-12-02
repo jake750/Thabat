@@ -27,8 +27,8 @@ function tdlFocus(k,slot){let ms=0;pdlSegs(k).forEach(s=>{const a=Math.max(s.t0,
 function tdlLine(){const grid=$('#v-today .grid');if(!grid)return;let L_=$('#tdLine');if(!L_){L_=document.createElement('div');L_.id='tdLine';L_.className='card';grid.prepend(L_)}
   const k=todayKey(),d=day(k),now=Date.now(),slots=pdlSlots(k),pt=prayerTimes(keyToDate(k));
   const rows=slots.map((s,i)=>{const st=plStatus(k,s.p),cur=now>=s.t0&&now<s.t1,past=now>=s.t1,it=tdlItems(k,s,i===4),fm=tdlFocus(k,s),pc=cur?Math.round((now-s.t0)/(s.t1-s.t0)*100):past?100:0;
-    return`<div class="tdlp ${cur?'cur':''} ${past?'past':''}" data-p="${s.p}"><div class="tdln"><i class="tdld ${st||''}"></i><b>${t('pr.'+s.p)}</b><span class="tdlt">${fmtT(s.t0)}</span>${fm?`<span class="tdlf">${t('tdl.focus',fmtHM(fm))}</span>`:''}</div>
-     ${s.sun?`<div class="tdlsun">${t('tdl.sun',fmtT(s.sun))}</div>`:''}
+    return`<div class="tdlp ${cur?'cur':''} ${past?'past':''}" data-p="${s.p}"><div class="tdln"><i class="tdld ${st||''}"></i><b>${t('pr.'+s.p)}</b><span class="tdlt">${fmtP(s.t0)}</span>${fm?`<span class="tdlf">${t('tdl.focus',fmtHM(fm))}</span>`:''}</div>
+     ${s.sun?`<div class="tdlsun">${t('tdl.sun',fmtP(s.sun))}</div>`:''}
      ${cur?`<div class="tdlnow"><div class="tdlbar"><i style="width:${pc}%"></i></div><span>${t('tdl.left',fmtHM(s.t1-now),t('pr.'+(slots[i+1]?slots[i+1].p:'fajr')))}</span>${S.timer.mode!=='work'?`<button class="btn sm pri" data-tdlgo>▶ ${t('tdl.start')}</button>`:''}</div>`:''}
      <div class="tdli">${it.map(o=>o.k==='t'?`<div class="tdlr ${o.x.done?'done':''}" data-id="${o.x.id}"><button class="tdlck" aria-label="✓">${o.x.done?'✓':''}</button><span class="tdlx" dir="auto">${esc(o.x.text)}</span>${o.at!=null?`<span class="tdlt">${fmtT(o.at)}</span>`:''}</div>`
        :`<div class="tdlr ev"><i style="background:${esc(o.e.col||o.e.color||'var(--water)')}"></i><span class="tdlx" dir="auto">${esc(o.e.title||'')}</span><span class="tdlt">${esc(o.e.time)}</span></div>`).join('')||(cur?`<div class="tdle">${t('tdl.empty')}</div>`:'')}</div></div>`}).join('');
@@ -63,7 +63,7 @@ function tdsRender(){const grid=$('#v-today .grid');if(!grid)return;if(!document
   const k=todayKey(),d=day(k),x=TDS.sel&&d.tasks.find(q=>q.id===TDS.sel);$$('#tasks .task').forEach(li=>li.classList.toggle('tdsel',!!x&&li.dataset.id===x.id));
   if(!x){TDS.sel=null;const now=Date.now(),slots=pdlSlots(k),nx=slots.find(s=>s.t0>now),up=[];d.tasks.forEach(q=>{const a=pdlAt(k,q);if(a!=null&&a>now-30*6e4&&!q.done)up.push({a,n:q.text})});
     evsOn(k).forEach(e=>{if(!e.time||!/^\d\d?:\d\d/.test(e.time))return;const [h,m]=e.time.split(':').map(Number),D=keyToDate(k);D.setHours(h,m,0,0);if(D.getTime()>now-30*6e4)up.push({a:D.getTime(),n:e.title||''})});up.sort((a,b)=>a.a-b.a);
-    P.innerHTML=`<h3>${t('tds.t')}</h3>${nx?`<div class="tdsnx"><small>${t('tds.next')}</small><b>${t('pr.'+nx.p)} · ${fmtT(nx.t0)}</b><span>${t('tds.in',fmtHM(nx.t0-now))}</span></div>`:''}
+    P.innerHTML=`<h3>${t('tds.t')}</h3>${nx?`<div class="tdsnx"><small>${t('tds.next')}</small><b>${t('pr.'+nx.p)} · ${fmtP(nx.t0)}</b><span>${t('tds.in',fmtHM(nx.t0-now))}</span></div>`:''}
      <small class="muted">${t('tds.up')}</small><div class="tdsul">${up.slice(0,6).map(o=>`<div><span>${fmtT(o.a)}</span><span dir="auto">${esc(o.n)}</span></div>`).join('')||`<div class="empty">${t('tds.none')}</div>`}</div><p class="muted tdshint">${t('tds.hint')}</p>`;return}
   const sel=v=>v?'selected':'';P.innerHTML=`<h3><span>${t('tds.task')}</span><button class="btn sm ghost" id="tdsX" aria-label="✕">✕</button></h3>
    <textarea class="in" id="tdsT" dir="auto" rows="2">${esc(x.text)}</textarea><label class="tdsck"><input type="checkbox" id="tdsD" ${x.done?'checked':''}> ${t('tds.done')}</label>

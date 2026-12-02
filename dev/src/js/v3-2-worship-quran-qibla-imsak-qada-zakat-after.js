@@ -17,7 +17,7 @@ async function openQibla(){const P=S.settings.prayer;if(P.lat==null||P.lng==null
 function isRamadan(d){try{return hNum(d||keyToDate(todayKey())).m===9}catch(e){return false}}
 function kahfRec(){return RCL().find(r=>r.surah===18||/الكهف|kahf/i.test(r.title))}
 {const _rte6=renderTodayEv;renderTodayEv=function(){_rte6();const box=$('#todayEv');if(!box)return;const k=todayKey(),dt=keyToDate(k);let h='';
-  if(isRamadan(dt)){const f=prayerTimes(dt).fajr;h+=`<span class="evchip" style="--c:#8b5cf6"><i></i>🌙 ${t('im.t',fmtT(f-10*6e4))}</span>`}
+  if(isRamadan(dt)){const f=prayerTimes(dt).fajr;h+=`<span class="evchip" style="--c:#8b5cf6"><i></i>🌙 ${t('im.t',fmtP(f-10*6e4))}</span>`}
   if(dt.getDay()===5&&!(S.days[k]&&S.days[k].kahf))h+=`<span class="evchip" data-kahf style="--c:#10b981"><i></i>📖 ${t('kf.t')}${kahfRec()?' ▶':''}</span>`;
   const d=S.days[k],pr=PRAYERS.filter(p=>d&&d.prayed&&d.prayed[p]);if(pr.length&&S.settings.adhAfterOn!==false){const A=(d.adhAfter||{});h+=`<span class="evchip adot" style="--c:#0ea5e9"><i></i>📿 ${t('aa.t')} ${pr.map(p=>`<b data-aa="${p}" class="${A[p]?'on':''}" title="${t('pr.'+p)}">${A[p]?'●':'○'}</b>`).join('')}</span>`}
   if(!h)return;box.insertAdjacentHTML('beforeend',h);const kc=box.querySelector('[data-kahf]');if(kc)kc.onclick=()=>{const r=kahfRec();day(k).kahf=1;save();if(r){openRecits();rcPlay(r.id)}else{showView('quran');qShow(QS[17][2])}renderTodayEv()};

@@ -23,12 +23,12 @@ function su7Pick(k,btn){const row=btn.closest('.su7r');if(!row)return;
 function su7Times(){if(!SU.coords)return null;const P=S.settings.prayer,bak=JSON.parse(JSON.stringify(P));
   try{P.source='calc';P.lat=+SU.coords[0];P.lng=+SU.coords[1];P.offsets={fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0};applyMethod(SU.method||su7Method());return calcTimes(new Date())}catch(e){return null}finally{Object.keys(P).forEach(k=>delete P[k]);Object.assign(P,bak)}}
 function su7TimesHTML(){const pt=su7Times();if(!pt)return'';const now=Date.now(),nx=PRAYERS.find(k=>pt[k]>now);
-  return`<div class="su7pt"><small>${t('ux7.ptH')}</small><div class="su7ptr">${PRAYERS.map(k=>`<span class="${k===nx?'nx':''}"><b>${t('pr.'+k)}</b>${fmtT(pt[k])}</span>`).join('')}</div></div>`}
+  return`<div class="su7pt"><small>${t('ux7.ptH')}</small><div class="su7ptr">${PRAYERS.map(k=>`<span class="${k===nx?'nx':''}"><b>${t('pr.'+k)}</b>${fmtP(pt[k])}</span>`).join('')}</div></div>`}
 /* 83: «اختر لونك» with a live Today; 84: categories from ready chips */
 const SU7_EXTRA=[['read','#14b8a6'],['family','#f59e0b'],['design','#ec4899'],['proj','#64748b']];
 function su7Mock(){const pt=prayerTimes(new Date()),now=Date.now(),nx=PRAYERS.find(k=>pt[k]>now)||'fajr',left=Math.max(0,Math.round((pt[nx]-now)/6e4));
   return`<div class="su7mock" aria-hidden="true"><div class="su7mc"><small>${esc(t('ux7.mToday'))}</small><b>${esc(gShort(new Date()))}</b><span class="su7mbar"><i style="width:62%"></i></span><small>62%</small></div>
-    <div class="su7mc"><small>${esc(t('ux7.mNext'))}</small><b>${t('pr.'+nx)} · ${fmtT(pt[nx])}</b><small>${left>=60?Math.floor(left/60)+':'+pad(left%60):left+' '+t('ux7.min')}</small></div>
+    <div class="su7mc"><small>${esc(t('ux7.mNext'))}</small><b>${t('pr.'+nx)} · ${fmtP(pt[nx])}</b><small>${left>=60?Math.floor(left/60)+':'+pad(left%60):left+' '+t('ux7.min')}</small></div>
     <div class="su7mc wide"><span class="su7mck on">✓</span><span>${esc(t('ux7.mTask1'))}</span><span class="su7mck">○</span><span>${esc(t('ux7.mTask2'))}</span><button class="btn sm pri" tabindex="-1">▶ ${esc(t('ux7.mStart'))}</button></div></div>`}
 function su7ColorHTML(){const st=S.settings,keys=Object.keys(COLORS).filter(k=>COLORS[k]&&COLORS[k].n&&COLORS[k].d&&!['sys','custom'].includes(k)&&!COLORS[k].msh);
   return`<div class="su7steps">${su7Dots(1)}</div><h2>${t('ux7.colT')}</h2><p class="susub">${t('ux7.colS')}</p>${su7Mock()}

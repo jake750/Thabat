@@ -3,7 +3,7 @@ const BETA=true;
 /* 89. notifications on the PC even with the app closed (the helper shows Windows notifications) */
 function pcnOn(){return!ANDROID&&!!S.settings.pcNotif}
 let PCN_LAST='';
-async function pcnPush(force){if(!pcnOn())return;const now=Date.now(),out=[],P=S.settings.prayer;for(let d=0;d<2;d++){const date=addDays(new Date(),d),pt=prayerTimes(date);PRAYERS.forEach(k=>{if(k==='sunrise')return;const tt=pt[k];if(tt>now)out.push([tt,t('al.at',t('pr.'+k)),t('pray.body'),adhanOn()&&adhPK(k)!=='off'?1:0]);if(P.enabled&&tt-P.remind*6e4>now)out.push([tt-P.remind*6e4,t('al.pre',t('pr.'+k),minW(P.remind)),t('al.preB',fmtT(tt)),0])})}
+async function pcnPush(force){if(!pcnOn())return;const now=Date.now(),out=[],P=S.settings.prayer;for(let d=0;d<2;d++){const date=addDays(new Date(),d),pt=prayerTimes(date);PRAYERS.forEach(k=>{if(k==='sunrise')return;const tt=pt[k];if(tt>now)out.push([tt,t('al.at',t('pr.'+k)),t('pray.body'),adhanOn()&&adhPK(k)!=='off'?1:0,fmtP(tt).replace(/[⁦-⁩]/g,'')]);if(P.enabled&&tt-P.remind*6e4>now)out.push([tt-P.remind*6e4,t('al.pre',t('pr.'+k),minW(P.remind)),t('al.preB',fmtP(tt)),0])})}
   try{const ex=[];extraSched(ex,now);ex.filter(x=>x.t<now+36*36e5).forEach(x=>out.push([x.t,x.title,x.body||'',0]))}catch(e){}
   const L_=out.filter(x=>x[0]>now).sort((a,b)=>a[0]-b[0]).slice(0,40),js=JSON.stringify({v:1,adhan:adhanCfg().mode==='takbir'?'adhan_takbir.mp3':'adhan.mp3',vol:adhanCfg().vol||100,items:L_});if(js===PCN_LAST&&!force)return;
   try{const b=btoa(unescape(encodeURIComponent(js))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');const r=await fetch(HELPER+'/sched?d='+b,{cache:'no-store'});if(r.ok)PCN_LAST=js}catch(e){}}

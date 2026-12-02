@@ -39,6 +39,12 @@
   ]
  },
  "strings": {
+  "set.clk": "Namaz vakti biçimi",
+  "set.clkS": "Uygulamada, bildirimlerde, widget ve sistem çubuğunda",
+  "clk.24": "24 saat",
+  "clk.ap": "12 saat AM/PM",
+  "clk.ar": "12 saat ص/م",
+  "chg.32072": "Namaz vakitleri 24 saat ya da 12 saat AM/PM biçiminde, namaz vakitleri ayarlarında; saat seçici artık 5 dakikalık adımlarla ilerliyor ve dönüyor: 00’ın üstünde önceki saatin 55’i var.",
   "a11y.ck": "Yapıldı / yapılmadı: {0}",
   "a11y.qck": "İşaretle: {0}",
   "a11y.riw": "Rivayet",

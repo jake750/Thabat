@@ -12,7 +12,7 @@ function prayNow(k,tt){const T=S.timer,now=Date.now();let paused=false;
   S.prayPop={k,at:tt,dk:todayKey(),paused};save();renderTimerBtns();renderTimer();renderGlass();renderLog();showPrayPop();if(adhanOn()&&!ANDROID&&now-tt<5*6e4)adhanPlay(k);else{chime();showDua()}
   try{if('Notification'in window&&Notification.permission==='granted')new Notification(t('al.at',t('pr.'+k)),{body:t('pray.body'),requireInteraction:true,silent:true})}catch(e){}}
 function showPrayPop(){const P=S.prayPop;if(!P)return;const m=$('#prayModal');
-  $('#pIc').innerHTML=ICON_MOSQUE;$('#pSub').textContent=fmtT(P.at);$('#pT').textContent=t('al.at',t('pr.'+P.k));$('#pP').textContent=t('pray.body');
+  $('#pIc').innerHTML=ICON_MOSQUE;$('#pSub').textContent=fmtP(P.at);$('#pT').textContent=t('al.at',t('pr.'+P.k));$('#pP').textContent=t('pray.body');
   $('#pDone').textContent='✓ '+t('pray.done');$('#pNote').textContent=[P.paused?t('pray.paused'):'',prayQuiet()?t('pray.quietNote'):''].filter(Boolean).join(' · ');m.classList.add('on');if(ANDROID||!(ADH&&!ADH.paused))showDua();
   clearInterval(showPrayPop._f);let f=0;showPrayPop._f=setInterval(()=>{if(!S.prayPop){clearInterval(showPrayPop._f);document.title=t('app');return}document.title=(f++%2)?t('app'):'🕌 '+t('pr.'+S.prayPop.k)},1200)}
 function prayDone(){const P=S.prayPop,T=S.timer,now=Date.now();
@@ -24,7 +24,7 @@ $('#pDone').onclick=prayDone;$('#pMute').onclick=()=>{adhanStop();toast(t('pray.
 if(S.prayPop)setTimeout(showPrayPop,300);
 function checkPrayers(){const P=S.settings.prayer;if(!P.enabled&&!P.atTime&&P.pause===false)return;const now=Date.now(),pt=prayerTimes(new Date()),dk=dKey(new Date());
   for(const k of PRAYERS){const tt=pt[k];
-    const k1=dk+k+'-pre';if(P.enabled&&now>=tt-P.remind*6e4&&now<tt&&!S.notified[k1]){S.notified[k1]=1;save();const m=Math.ceil((tt-now)/6e4);alertUser(t('al.pre',t('pr.'+k),minW(m)),t('al.preB',fmtT(tt)))}
+    const k1=dk+k+'-pre';if(P.enabled&&now>=tt-P.remind*6e4&&now<tt&&!S.notified[k1]){S.notified[k1]=1;save();const m=Math.ceil((tt-now)/6e4);alertUser(t('al.pre',t('pr.'+k),minW(m)),t('al.preB',fmtP(tt)))}
     const k2=dk+k+'-at';if(P.pause!==false){if(now>=tt&&now<tt+30*6e4&&!S.notified[k2]&&!S.prayPop){S.notified[k2]=1;prayNow(k,tt)}}
     else if(P.atTime&&now>=tt&&now<tt+5*6e4&&!S.notified[k2]){S.notified[k2]=1;save();alertUser(t('al.at',t('pr.'+k)),t('al.atB'));adhanPlay(k);const b=$('#mOk'),old=b.onclick;b.onclick=()=>{adhanStop();b.onclick=old;$('#modal').classList.remove('on')}}}}
 

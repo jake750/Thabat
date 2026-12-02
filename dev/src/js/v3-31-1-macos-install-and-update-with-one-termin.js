@@ -16,7 +16,7 @@ async function pyhProbe(){if(!MAC)return false;const was=PYH;let j=null;
   PYH=!!(j&&j.ok&&j.os);document.documentElement.classList.toggle('pyh',PYH);if(PYH!==was){try{renderSettings()}catch(e){}if(PYH)barPush()}return PYH}
 /* (9) the next prayer in the top bar (GNOME extension / KDE widget from the Linux installer): today's and tomorrow's times go to bar.json */
 let BAR_LAST='';
-async function barPush(){if(!LINUX||!PYH||S._demo)return;try{const out=[];for(let d=0;d<2;d++){const pt=prayerTimes(addDays(new Date(),d));PRAYERS.forEach(k=>{if(k!=='sunrise'&&pt[k])out.push([t('pr.'+k),Math.round(pt[k])])})}
+async function barPush(){if(!LINUX||!PYH||S._demo)return;try{const out=[];for(let d=0;d<2;d++){const pt=prayerTimes(addDays(new Date(),d));PRAYERS.forEach(k=>{if(k!=='sunrise'&&pt[k])out.push([t('pr.'+k),Math.round(pt[k]),fmtP(pt[k])])})}
   const js=JSON.stringify({v:1,lang:LANG,open:t('dsk.barOpen'),next:t('dsk.barNext'),p:out});if(js===BAR_LAST)return;
   const r=await fetch(HELPER+'/bar?d='+btoa(unescape(encodeURIComponent(js))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),{cache:'no-store'});if(r.ok)BAR_LAST=js}catch(e){}}
 if(MAC){[700,3000,9000].forEach(ms=>setTimeout(()=>{if(!PYH)pyhProbe()},ms));

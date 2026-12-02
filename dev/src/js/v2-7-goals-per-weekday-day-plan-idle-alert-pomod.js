@@ -37,7 +37,7 @@ function renderDayTL(){const box=$('#dayTL');if(!box)return;const k=todayKey(),s
   const first=segs.length?segs[0].t0:pt.fajr,lastE=segs.length?Math.max(...segs.map(x=>x.t0+x.ms)):0;let a=Math.min(pt.fajr,first),b=Math.max(pt.isha+36e5,lastE,Math.min(now,pt.isha+3*36e5));const W=b-a;if(W<=0){box.innerHTML='';return}
   const x=v=>((v-a)/W*100).toFixed(2)+'%',rtl=document.documentElement.dir==='rtl',side=rtl?'right':'left';
   box.innerHTML=`<h4>${t('dtl.t')}</h4><div class="bar">${segs.map(s=>`<i style="${side}:${x(s.t0)};width:${(s.ms/W*100).toFixed(2)}%;background:${catOf(s.cat).color}" title="${esc(catName(catOf(s.cat)))} ${fmtT(s.t0)}–${fmtT(s.t0+s.ms)}"></i>`).join('')}${now>a&&now<b?`<i class="nw" style="${side}:${x(now)}"></i>`:''}</div>
-   <div class="pts">${['fajr','dhuhr','asr','maghrib','isha'].map(p=>`<span style="${side}:${x(pt[p])};${rtl?'transform:translateX(50%)':''}">${t('pr.'+p)}<br>${fmtT(pt[p])}</span>`).join('')}</div>`}
+   <div class="pts">${['fajr','dhuhr','asr','maghrib','isha'].map(p=>`<span style="${side}:${x(pt[p])};${rtl?'transform:translateX(50%)':''}">${t('pr.'+p)}<br>${fmtP(pt[p])}</span>`).join('')}</div>`}
 /* plan bars + week progress + timeline after the wall renders */
 function weekGoal(){return+(S.settings.weekGoal||0)}
 {const _rg=renderGlass;renderGlass=function(){_rg();try{const k=todayKey(),d=S.days[k],P=d&&d.plan;

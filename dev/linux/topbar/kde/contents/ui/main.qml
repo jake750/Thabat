@@ -12,14 +12,16 @@ PlasmoidItem {
     property var times: []
     property string nextName: ""
     property double nextAt: 0
+    property string nextTm: ""
     property double now: Date.now()
     property var quran: null
 
     preferredRepresentation: compactRepresentation
-    toolTipMainText: nextAt > 0 ? nextName + "  " + hm(nextAt) : "Thabat · ثبات"
-    toolTipSubText: times.map(x => hm(x[1]) + "    " + x[0]).join("\n")
+    toolTipMainText: nextAt > 0 ? nextName + "  " + nextTm : "Thabat · ثبات"
+    toolTipSubText: times.map(x => tm(x) + "    " + x[0]).join("\n")
 
     function hm(ms) { return Qt.formatTime(new Date(ms), "hh:mm") }
+    function tm(x) { return typeof x[2] === "string" && x[2] ? x[2].slice(0, 20) : hm(x[1]) }   // 3.207.2: written by Thabat (24 or 12 hours)
     function left(ms) {
         const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60)
         return h ? h + ":" + String(m % 60).padStart(2, "0") : m + "′"
@@ -32,9 +34,10 @@ PlasmoidItem {
         quran = q && q.d === Qt.formatDate(new Date(), "yyyy-MM-dd") ? q : null
         const p = o && Array.isArray(o.p) ? o.p.filter(x => Array.isArray(x) && typeof x[1] === "number").sort((a, b) => a[1] - b[1]) : []
         const n = p.find(x => x[1] > now)
-        if (!n) { nextName = ""; nextAt = 0; times = []; return }
+        if (!n) { nextName = ""; nextAt = 0; nextTm = ""; times = []; return }
         nextName = n[0]
         nextAt = n[1]
+        nextTm = tm(n)
         const d = new Date(n[1]).toDateString()
         times = p.filter(x => new Date(x[1]).toDateString() === d)
     }
@@ -60,14 +63,14 @@ PlasmoidItem {
             id: lbl
             anchors.centerIn: parent
             text: root.nextAt > 0
-                  ? root.nextName + " " + root.hm(root.nextAt) + (root.nextAt - root.now < 3 * 3600000 ? " · " + root.left(root.nextAt - root.now) : "")
+                  ? root.nextName + " " + root.nextTm + (root.nextAt - root.now < 3 * 3600000 ? " · " + root.left(root.nextAt - root.now) : "")
                   : "ثبات"
         }
     }
     fullRepresentation: ColumnLayout {
         Repeater {
             model: root.times
-            PC3.Label { text: root.hm(modelData[1]) + "    " + modelData[0]; font.bold: modelData[1] === root.nextAt }
+            PC3.Label { text: root.tm(modelData) + "    " + modelData[0]; font.bold: modelData[1] === root.nextAt }
         }
         // 3.196: today's wird and hifz portion; «+1 page» adds a line to bar-act.json, which Thabat takes through its helper
         PC3.Label { visible: !!(root.quran && root.quran.w); text: root.quran && root.quran.w ? String(root.quran.w).slice(0, 80) : "" }

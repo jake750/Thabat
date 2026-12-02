@@ -18,5 +18,9 @@ function fmtHM(ms){const m=Math.round(ms/6e4);const h=Math.floor(m/60),mm=m%60;c
 function fmtClock(ms){ms=Math.max(0,ms);const s=Math.floor(ms/1000);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60)}
 const fnum=x=>String(Math.round(x*100)/100);
 function fmtT(ts){const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())}
+/* 3.207.2: prayer times only: 24 hours, or 12 hours with AM/PM or ص/م (S.settings.clk12: ''|'ap'|'ar'). The isolates keep «2:37 PM» in order inside Arabic lines. */
+function fmtP(ts){const m=S.settings.clk12;if(!m)return fmtT(ts);const d=new Date(ts),h=d.getHours(),x=(h%12||12)+':'+pad(d.getMinutes());
+  return m==='ar'&&LANG==='ar'?'⁧'+x+' '+(h<12?'ص':'م')+'⁩':'⁦'+x+' '+(h<12?'AM':'PM')+'⁩'}
+function fmtPs(s){const m=String(s||'').match(/^(\d{1,2}):(\d\d)$/);if(!m)return s;return fmtP(new Date(2000,0,2,+m[1],+m[2]).getTime())}
 const minW=m=>LANG==='ar'?m+' '+(m>=3&&m<=10?'دقائق':'دقيقة'):m+' min';
 

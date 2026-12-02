@@ -172,7 +172,7 @@ try {
   $sf = Join-Path (Join-Path $env:LOCALAPPDATA 'Thabat') 'sched.json'
   if (Test-Path $sf) {
     $o = [IO.File]::ReadAllText($sf, [Text.Encoding]::UTF8) | ConvertFrom-Json
-    $L = @(); foreach ($x in $o.items) { $L += ,@([int64]$x[0], [string]$x[1], [string]$x[2], [int]$x[3]) }
+    $L = @(); foreach ($x in $o.items) { $L += ,@([int64]$x[0], [string]$x[1], [string]$x[2], [int]$x[3], [string]$x[4]) }
     $global:sched = $L
     if ($o.adhan -match '^[a-z_]+\.mp3$') { $global:adhanFile = $o.adhan }
     if ($o.vol) { $global:adhanVol = [int]$o.vol }
@@ -459,7 +459,7 @@ function Tray-Tick() {
   $now = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); $nx = $null
   foreach ($it in $global:sched) { if ($it[0] -gt $now -and $it[3] -eq 1 -and (-not $nx -or $it[0] -lt $nx[0])) { $nx = $it } }
   $txt = 'ثبات'
-  if ($nx) { $tm = [DateTimeOffset]::FromUnixTimeMilliseconds($nx[0]).LocalDateTime.ToString('HH:mm'); $txt = ('ثبات · ' + ($nx[1] -replace '[^\p{L}\p{N}\s:·—-]', '').Trim() + ' ' + $tm) }
+  if ($nx) { $tm = [DateTimeOffset]::FromUnixTimeMilliseconds($nx[0]).LocalDateTime.ToString('HH:mm'); if ($nx[4]) { $tm = $nx[4] }; $txt = ('ثبات · ' + ($nx[1] -replace '[^\p{L}\p{N}\s:·—-]', '').Trim() + ' ' + $tm) }
   $tg = $global:trayGoal
   if ($tg -and $tg.d -eq (Get-Date).ToString('yyyy-MM-dd') -and $tg.g -gt 0) {
     $pc = [int][Math]::Min(100, [Math]::Round(100 * $tg.w / $tg.g)); $l2 = (Tray-Fm $tg.w) + ' من ' + (Tray-Fm $tg.g) + ' · ' + $pc + '%'
@@ -749,7 +749,7 @@ public static class ThabatFolderPick {
         else {
           while ($d.Length % 4) { $d += '=' }
           $o = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($d)) | ConvertFrom-Json
-          $L = @(); foreach ($x in $o.items) { $L += ,@([int64]$x[0], [string]$x[1], [string]$x[2], [int]$x[3]) }
+          $L = @(); foreach ($x in $o.items) { $L += ,@([int64]$x[0], [string]$x[1], [string]$x[2], [int]$x[3], [string]$x[4]) }
           $global:sched = $L
           try { $sd = Join-Path $env:LOCALAPPDATA 'Thabat'; New-Item -ItemType Directory -Force -Path $sd | Out-Null; [IO.File]::WriteAllText((Join-Path $sd 'sched.json'), ($o | ConvertTo-Json -Depth 5 -Compress), [Text.Encoding]::UTF8) } catch {}
           if ($o.adhan -match '^[a-z_]+\.mp3$') { $global:adhanFile = $o.adhan }

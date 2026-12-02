@@ -15,6 +15,8 @@ const FILE = GLib.build_filenamev([GLib.get_user_data_dir(), 'thabat', 'bar.json
 const ACT = GLib.build_filenamev([GLib.get_user_data_dir(), 'thabat', 'bar-act.json']);
 const local = ms => GLib.DateTime.new_from_unix_local(Math.floor(ms / 1000));
 const hm = ms => local(ms).format('%H:%M');
+// 3.207.2: Thabat sends the time already written (24 or 12 hours) as the third item
+const tm = x => typeof x[2] === 'string' && x[2] ? x[2].slice(0, 20) : hm(x[1]);
 const day = ms => local(ms).format('%F');
 function left(ms) {
     const m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60);
@@ -73,7 +75,7 @@ export default class ThabatBar extends Extension {
         }
         this._btn.visible = true;
         const ms = next[1] - now;
-        this._label.text = ` ${next[0]} ${hm(next[1])}${ms < 3 * 3600e3 ? ` · ${left(ms)}` : ''}`;
+        this._label.text = ` ${next[0]} ${tm(next)}${ms < 3 * 3600e3 ? ` · ${left(ms)}` : ''}`;
         const sig = JSON.stringify([o.p, next[1], o.open, o.q]);
         if (sig === this._sig)
             return;
@@ -82,7 +84,7 @@ export default class ThabatBar extends Extension {
         menu.removeAll();
         const d = day(next[1]);
         for (const x of p.filter(y => day(y[1]) === d)) {
-            const it = new PopupMenu.PopupMenuItem(`${hm(x[1])}    ${x[0]}`, {reactive: false});
+            const it = new PopupMenu.PopupMenuItem(`${tm(x)}    ${x[0]}`, {reactive: false});
             if (x[1] === next[1])
                 it.label.style = 'font-weight: bold';
             else if (x[1] < now)

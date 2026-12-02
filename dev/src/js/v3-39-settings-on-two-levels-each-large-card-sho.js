@@ -4,7 +4,7 @@
 const SGA_MAIN={
   'set.look':['set.style','set.mode','set.color','set.zoom','set.perf','set.simple','nv.t','tdc.l','set.night'],
   'set.goalCats':['set.goal','set.goalWd','set.cats','set.dayStart','set.pomo','pomo.work','ics.s','hb.t','set.carry'],
-  'set.prayer':['set.loc','set.src','set.method','set.city','set.coords','set.angles','set.offs','set.remind','set.adhan','set.adhanMode','set.adhanVolume','set.prayPause','set.jumua','set.fastWhite'],
+  'set.prayer':['set.loc','set.src','set.method','set.city','set.coords','set.angles','set.offs','set.clk','set.remind','set.adhan','set.adhanMode','set.adhanVolume','set.prayPause','set.jumua','set.fastWhite'],
   'set.quran':['set.riwaya','set.div','set.wird','set.review','set.remRead','set.remHifz','cm.t','mlk.l'],
   'hh3.set':['mv3.s','ey3.s','sl3.s','ml3.s','hl3.t','wx3.s'],
   'set.backup':['','set.io','set.folder','bk.title','trs.l','set.notif'],

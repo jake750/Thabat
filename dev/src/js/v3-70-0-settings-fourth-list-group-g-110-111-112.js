@@ -22,7 +22,7 @@ function dzPaint(){const card=[...document.querySelectorAll('#v-set .card:not(.s
 /* 112. PC: while the Look group is open, a live preview of the page sits beside the settings */
 function lpvPaint(){const v=$('#v-set');if(!v)return;let a=$('#setLookPv');const on=SG.cur==='look'&&!MOB.matches&&innerWidth/(uiZoom()||1)>=1100;if(!on){if(a)a.remove();v.classList.remove('slpv');return}
   v.classList.add('slpv');if(!a){a=document.createElement('aside');a.id='setLookPv';a.className='slpvbox';v.append(a)}
-  const s=tdaScore?tdaScore():{v:.6},nx=nextPrayer();a.innerHTML=`<div class="slpvh">${t('slpv.t')}</div><div class="card slpvc"><h3><span>${t('nav.today')}</span></h3><div class="slpvp"><b>${nx?t('pr.'+nx.k):''}</b><span>${nx?fmtT(nx.t):''}</span></div>
+  const s=tdaScore?tdaScore():{v:.6},nx=nextPrayer();a.innerHTML=`<div class="slpvh">${t('slpv.t')}</div><div class="card slpvc"><h3><span>${t('nav.today')}</span></h3><div class="slpvp"><b>${nx?t('pr.'+nx.k):''}</b><span>${nx?fmtP(nx.t):''}</span></div>
    <div class="slpvt"><i class="ck"></i><span>${t('lka.pvTask')}</span></div><div class="slpvt done"><i class="ck on">✓</i><span>${t('lka.pvDone')}</span></div><div class="row" style="gap:6px;margin-top:8px"><span class="btn sm pri">${t('lka.pvBtn')}</span><span class="chip sm on">${t('lka.pvChip')}</span></div></div><small class="muted">${t('slpv.s')}</small>`}
 
 /* 114. ⚙ in a Today card's «⋯» opens the settings for that card */

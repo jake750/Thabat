@@ -545,5 +545,6 @@ js/v3-204-0-quran-settings-e.js
 js/v3-205-0-quran-settings-f.js
 js/v3-206-0-quran-settings-g.js
 js/v3-207-0-quran-settings-h.js
+js/v3-207-2-prayer-clock.js
 js/loop.js
 tail.html

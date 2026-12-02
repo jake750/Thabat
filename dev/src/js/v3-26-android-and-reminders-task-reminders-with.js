@@ -24,7 +24,7 @@ function remPush(){try{androidSchedule()}catch(e){}try{pcnPush&&pcnPush()}catch(
     out.push({id:5910+i,t:at,title:'☀ '+t('mp.title'),body:bits.join(' · ')||t('mp.none'),open:'today'})}}
   /* the Fajr wake-up alarm (Android only: an alarm clock that rings until you stop it) */
   const W=S.settings.wakeF||{};if(W.on&&andV()>=4){for(let i=0;i<3;i++){const d=addDays(keyToDate(todayKey()),i),f=prayerTimes(d).fajr,at=f-(+W.before||0)*6e4;if(at<=now)continue;
-    out.push({id:5900+i,t:at,wake:1,title:'🌅 '+t('wk.title'),body:t('wk.body',fmtT(f)),snz:+W.snz||5,snzLbl:t('wk.snz',+W.snz||5),stopLbl:t('wk.stop'),snd:W.snd||'alarm',vol:100})}}
+    out.push({id:5900+i,t:at,wake:1,title:'🌅 '+t('wk.title'),body:t('wk.body',fmtP(f)),snz:+W.snz||5,snzLbl:t('wk.snz',+W.snz||5),stopLbl:t('wk.stop'),snd:W.snd||'alarm',vol:100})}}
 }catch(e){console.error(e)}}}
 /* the buttons pressed on a task reminder while the app was closed */
 function remActs(){if(andV()<4||!window.ThabatAndroid.takeTaskActs)return;let L=[];try{L=JSON.parse(window.ThabatAndroid.takeTaskActs()||'[]')}catch(e){}if(!L.length)return;let ch=false;

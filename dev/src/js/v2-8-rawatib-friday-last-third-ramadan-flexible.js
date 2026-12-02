@@ -18,20 +18,20 @@ function qiyamCfg(){return Object.assign({on:false,off:0},S.settings.qiyam||{})}
 function ramCfg(){return Object.assign({suhoor:true,min:45},S.settings.ramadan||{})}
 function daysToRamadan(){const td=keyToDate(todayKey());for(let i=1;i<=40;i++){const h=hNum(addDays(td,i));if(h.m===9&&h.d===1)return i}return 0}
 function nightChips(){const k=todayKey(),now=Date.now(),pt=prayerTimes(keyToDate(k)),h=hNum(keyToDate(k)),out=[];
-  if(h.m===9){const ift=pt.maghrib,ims=pt.fajr-10*6e4;let x=`🌙 ${t('rm.day',h.d)}`;if(now<ims)x+=` · ${t('rm.imsak')} ${fmtT(ims)}`;else if(now<ift){const m=Math.round((ift-now)/6e4);x+=` · ${t('rm.iftar')} ${fmtT(ift)} (${m>=60?t('dur.hm',Math.floor(m/60),m%60):minW(m)})`}else x+=` · ${t('rm.tom',fmtT(prayerTimes(addDays(keyToDate(k),1)).fajr-10*6e4))}`;out.push(`<span class="evchip big" style="--c:#a855f7">${x}</span>`)}
+  if(h.m===9){const ift=pt.maghrib,ims=pt.fajr-10*6e4;let x=`🌙 ${t('rm.day',h.d)}`;if(now<ims)x+=` · ${t('rm.imsak')} ${fmtP(ims)}`;else if(now<ift){const m=Math.round((ift-now)/6e4);x+=` · ${t('rm.iftar')} ${fmtP(ift)} (${m>=60?t('dur.hm',Math.floor(m/60),m%60):minW(m)})`}else x+=` · ${t('rm.tom',fmtP(prayerTimes(addDays(keyToDate(k),1)).fajr-10*6e4))}`;out.push(`<span class="evchip big" style="--c:#a855f7">${x}</span>`)}
   else if(h.m===8||(h.m===7&&h.d>=20)){const n=daysToRamadan();if(n)out.push(`<span class="evchip" style="--c:#a855f7"><i></i>${t('rm.left',n)}</span>`)}
-  if(qiyamCfg().on||h.m===9){const yk=dKey(addDays(keyToDate(k),-1)),lt=now<pt.fajr?lastThird(yk):lastThird(k);if(now>pt.isha||now<pt.fajr)out.push(`<span class="evchip" style="--c:#6366f1"><i></i>${t('qy.chip',fmtT(lt))}</span>`)}
+  if(qiyamCfg().on||h.m===9){const yk=dKey(addDays(keyToDate(k),-1)),lt=now<pt.fajr?lastThird(yk):lastThird(k);if(now>pt.isha||now<pt.fajr)out.push(`<span class="evchip" style="--c:#6366f1"><i></i>${t('qy.chip',fmtP(lt))}</span>`)}
   return out.join('')}
 {const _rte=renderTodayEv;renderTodayEv=function(){_rte();const box=$('#todayEv');if(!box)return;box.insertAdjacentHTML('afterbegin',nightChips()+jumuaChip());bindJumua(box)}}
 function prayExtraCheck(){const now=Date.now(),k=todayKey(),pt=prayerTimes(keyToDate(k));
   if(jumuaOn()&&isFri(k)){const at=pt.sunrise+36e5,nk=k+'jumua';if(now>=at&&now<at+4*36e5&&!S.notified[nk]){S.notified[nk]=1;save();alertUser(t('jm.remT'),t('jm.remB'),ICON_MOSQUE)}}
-  const Q=qiyamCfg();if(Q.on){const yk=dKey(addDays(keyToDate(k),-1)),lt=lastThird(yk)+Q.off*6e4,nk=k+'qiyam';if(now>=lt&&now<pt.fajr&&!S.notified[nk]){S.notified[nk]=1;save();alertUser(t('qy.remT'),t('qy.remB',fmtT(pt.fajr)),ICON_MOON)}}
-  const R=ramCfg(),h=hNum(keyToDate(k));if(R.suhoor&&(h.m===9)){const at=pt.fajr-R.min*6e4,nk=k+'suhoor';if(now>=at&&now<pt.fajr&&!S.notified[nk]){S.notified[nk]=1;save();alertUser(t('rm.suhT'),t('rm.suhB',fmtT(pt.fajr)),ICON_MOON)}}}
+  const Q=qiyamCfg();if(Q.on){const yk=dKey(addDays(keyToDate(k),-1)),lt=lastThird(yk)+Q.off*6e4,nk=k+'qiyam';if(now>=lt&&now<pt.fajr&&!S.notified[nk]){S.notified[nk]=1;save();alertUser(t('qy.remT'),t('qy.remB',fmtP(pt.fajr)),ICON_MOON)}}
+  const R=ramCfg(),h=hNum(keyToDate(k));if(R.suhoor&&(h.m===9)){const at=pt.fajr-R.min*6e4,nk=k+'suhoor';if(now>=at&&now<pt.fajr&&!S.notified[nk]){S.notified[nk]=1;save();alertUser(t('rm.suhT'),t('rm.suhB',fmtP(pt.fajr)),ICON_MOON)}}}
 setInterval(prayExtraCheck,6e4);setTimeout(prayExtraCheck,6000);setInterval(()=>{if(curView()==='today')renderTodayEv()},6e4);
 {const _es=extraSched;extraSched=function(out,now){_es(out,now);try{const td=keyToDate(todayKey());for(let i=0;i<4;i++){const d=addDays(td,i),k=dKey(d),pt=prayerTimes(d);
   if(jumuaOn()&&d.getDay()===5){const at=pt.sunrise+36e5;if(at>now)out.push({id:6950+i,t:at,title:t('jm.remT'),body:t('jm.remB')})}
-  const Q=qiyamCfg();if(Q.on){const at=lastThird(k)+Q.off*6e4;if(at>now)out.push({id:6960+i,t:at,title:t('qy.remT'),body:t('qy.remB',fmtT(prayerTimes(addDays(d,1)).fajr))})}
-  const R=ramCfg();if(R.suhoor&&hNum(d).m===9){const at=pt.fajr-R.min*6e4;if(at>now)out.push({id:6970+i,t:at,title:t('rm.suhT'),body:t('rm.suhB',fmtT(pt.fajr))})}}}catch(e){}}}
+  const Q=qiyamCfg();if(Q.on){const at=lastThird(k)+Q.off*6e4;if(at>now)out.push({id:6960+i,t:at,title:t('qy.remT'),body:t('qy.remB',fmtP(prayerTimes(addDays(d,1)).fajr))})}
+  const R=ramCfg();if(R.suhoor&&hNum(d).m===9){const at=pt.fajr-R.min*6e4;if(at>now)out.push({id:6970+i,t:at,title:t('rm.suhT'),body:t('rm.suhB',fmtP(pt.fajr))})}}}catch(e){}}}
 /* fasting button on ramadan days too */
 {const _fk=fastKinds;fastKinds=function(date){const r=_fk(date);if(hNum(date).m===9&&!r.includes('ram'))r.push('ram');return r}}
 /* flexible wird: finish the khatma by a date */
