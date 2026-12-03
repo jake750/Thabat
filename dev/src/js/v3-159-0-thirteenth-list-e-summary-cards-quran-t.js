@@ -1,7 +1,7 @@
 /* ============ v3.159.0 thirteenth list E: Summary cards (Quran this week, moments, light days, tags, books and lessons, records log, Ramadan worship, goal ETA) ============ */
 const SM13={};
 function sm13Keys(){return periodKeys(bMode,bAnchor).filter(k=>k<=todayKey())}
-function sm13PrevKeys(){const a=bMode==='week'?addDays(bAnchor,-7):brPrevAnchor(bAnchor);return periodKeys(bMode,a)}
+function sm13PrevKeys(){return brPrevKeys()}
 function sm13Card(id,after){let c=$('#'+id);if(!c){const h=after.map(x=>$('#'+x)).find(Boolean);if(!h)return null;h.insertAdjacentHTML('afterend',`<div class="card sm13c" id="${id}" style="margin-bottom:18px"></div>`);c=$('#'+id)}return c}
 function sm13Day(k){return gShort(keyToDate(k))}
 /* 110: Quran this week in one line */

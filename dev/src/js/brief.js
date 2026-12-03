@@ -3,6 +3,10 @@ let bMode='week',bAnchor=logicalDate(Date.now());
 function periodKeys(mode,anchor){const a=new Date(anchor.getFullYear(),anchor.getMonth(),anchor.getDate());let s,n;
   if(mode==='week'){s=addDays(a,-((a.getDay()+6)%7));n=7}else{s=new Date(a.getFullYear(),a.getMonth(),1);n=new Date(a.getFullYear(),a.getMonth()+1,0).getDate()}
   return Array.from({length:n},(_,i)=>dKey(addDays(s,i)))}
+/* 3.209: a period still running is compared with the same number of days at the start of the one before (2 days of this week vs the first 2 of last week) */
+function brPrevKeys(){const keys=periodKeys(bMode,bAnchor),tk=todayKey(),n=keys.filter(k=>k<=tk).length,pk=periodKeys(bMode,bMode==='week'?addDays(bAnchor,-7):brPrevAnchor(bAnchor));return n>0&&n<keys.length?pk.slice(0,n):pk}
+function brPrevPart(){const keys=periodKeys(bMode,bAnchor),tk=todayKey(),n=keys.filter(k=>k<=tk).length;return n>0&&n<keys.length}
+function brPrevLbl(){return t(bMode==='week'?(brPrevPart()?'brief.prevWs':'brief.prevW'):(brPrevPart()?'brief.prevMs':'brief.prevM'))}
 function shiftAnchor(dir){if(bMode==='week')bAnchor=addDays(bAnchor,7*dir);else bAnchor=new Date(bAnchor.getFullYear(),bAnchor.getMonth()+dir,1)}
 function periodStats(keys){const tk=todayKey();const r={gold:0,run:0,bestRun:0,keys,tot:0,by:{},days:[],elapsed:0,goalDays:0,goalTot:0,tasksDone:0,tasksAll:0,media:[],mHow:{watch:0,listen:0,read:0},mHowN:{watch:0,listen:0,read:0},mType:{},q:{read:0,wird:0,hifz:0,review:0}};
   keys.forEach(k=>{const {tot,by}=totals(k),g=goalMs(k),past=k<=tk,d=S.days[k];
@@ -15,14 +19,13 @@ function periodStats(keys){const tk=todayKey();const r={gold:0,run:0,bestRun:0,k
 function niceStep(maxH){return maxH<=4?1:maxH<=8?2:maxH<=16?4:6}
 function renderBrief(){
   const keys=periodKeys(bMode,bAnchor),st=periodStats(keys);st.byRaw=st.by;st.by=rollBy(st.by);st.days.forEach(d=>{d.byRaw=d.by;d.by=rollBy(d.by)});
-  const prevAnchor=bMode==='week'?addDays(bAnchor,-7):brPrevAnchor(bAnchor);
-  const pv=periodStats(periodKeys(bMode,prevAnchor));
+  const pv=periodStats(brPrevKeys());
   const s=keyToDate(keys[0]),e=keyToDate(keys[keys.length-1]);
   $$('#bSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===bMode));
   $('#bTtl').textContent=bMode==='week'?(s.getMonth()===e.getMonth()?s.getDate()+' – '+gStr(e):gShort(s)+' – '+gStr(e)):L().months[s.getMonth()]+' '+s.getFullYear();
   $('#bSub').textContent=(bMode==='week'?t('brief.wTitle'):t('brief.mTitle'))+' · '+(bMode==='week'?(()=>{const h1=hijri(s),h2=hijri(e);return h1.month===h2.month?h1.day+' – '+h2.day+' '+h2.month+' '+h2.year+' '+t('hijriSuffix'):h1.day+' '+h1.month+' – '+h2.day+' '+h2.month+' '+h2.year+' '+t('hijriSuffix')})():hRange(s,e));
   /* tiles */
-  let delta='';if(pv.tot>0){const pc=Math.round((st.tot-pv.tot)/pv.tot*100);delta=t('brief.vsPrev',`<span class="${pc>=0?'up':'dn'}">${pc>=0?'▲':'▼'} ${Math.abs(pc)}%</span>`,bMode==='week'?t('brief.prevW'):t('brief.prevM'))}else delta=t('brief.noPrev');
+  let delta='';if(pv.tot>0){const pc=Math.round((st.tot-pv.tot)/pv.tot*100);delta=t('brief.vsPrev',`<span class="${pc>=0?'up':'dn'}">${pc>=0?'▲':'▼'} ${Math.abs(pc)}%</span>`,brPrevLbl())}else delta=t('brief.noPrev');
   const avg=st.elapsed?st.tot/st.elapsed:0;
   $('#bTiles').innerHTML=`
    <div class="tile"><div class="k">${t('brief.total')}</div><div class="v">${fmtHM(st.tot)}</div><div class="s">${delta}</div></div>

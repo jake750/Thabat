@@ -33,9 +33,9 @@ function rmLeft(){const td=keyToDate(todayKey());let n=0;for(let i=1;i<=31;i++){
   r=r.replace(/<\/span>/,` · ${esc(n?t('rm2.left',n):t('rm2.last'))} · ${esc(x)}</span>`)}catch(e){}return r}}
 
 /* 12th-20: congregation prayers this month vs the month before (Summary prayers card) */
-function jmMonth(ym){let n=0;const tk=todayKey();Object.keys(S.days).forEach(dk=>{if(dk.slice(0,7)!==ym||dk>tk)return;PRAYERS.forEach(p=>{if(jmHas(dk,p))n++})});return n}
-{hookFn('renderBriefPray',()=>renderBriefPray,f=>{renderBriefPray=f},'post',function(){try{const box=$('#bPray');if(!box||box.querySelector('.jmm'))return;const a=keyToDate(dKey(bAnchor||new Date())),ym=dKey(a).slice(0,7),pv=dKey(new Date(a.getFullYear(),a.getMonth()-1,1)).slice(0,7),n=jmMonth(ym),p=jmMonth(pv);if(!n&&!p)return;
-  const df=n-p;box.insertAdjacentHTML('beforeend',`<p class="jmm">👥 ${esc(t('jmm.l',n,L().months[a.getMonth()]))} <small>${esc(t('jmm.prev',p))}${df?` <b class="${df>0?'up':'dn'}">${df>0?'▲':'▼'}${Math.abs(df)}</b>`:''}</small></p>`)}catch(e){console.error(e)}})}
+function jmMonth(ym,upTo){let n=0;const tk=todayKey();Object.keys(S.days).forEach(dk=>{if(dk.slice(0,7)!==ym||dk>tk||(upTo&&+dk.slice(8,10)>upTo))return;PRAYERS.forEach(p=>{if(jmHas(dk,p))n++})});return n}
+{hookFn('renderBriefPray',()=>renderBriefPray,f=>{renderBriefPray=f},'post',function(){try{const box=$('#bPray');if(!box||box.querySelector('.jmm'))return;const a=keyToDate(dKey(bAnchor||new Date())),ym=dKey(a).slice(0,7),pv=dKey(new Date(a.getFullYear(),a.getMonth()-1,1)).slice(0,7),tk=todayKey(),part=tk.slice(0,7)===ym?+tk.slice(8,10):0,n=jmMonth(ym),p=jmMonth(pv,part);if(!n&&!p)return;
+  const df=n-p;box.insertAdjacentHTML('beforeend',`<p class="jmm">👥 ${esc(t('jmm.l',n,L().months[a.getMonth()]))} <small>${esc(t(part?'jmm.prevS':'jmm.prev',p))}${df?` <b class="${df>0?'up':'dn'}">${df>0?'▲':'▼'}${Math.abs(df)}</b>`:''}</small></p>`)}catch(e){console.error(e)}})}
 
 /* 12th-22: the khatma in N days (sets the existing finish date, so the daily wird is worked out by qAutoWird) · 12th-28: hizbs read this month vs last · 12th-31: the khatma by surahs */
 function qPgsOn(dk){const q=S.days[dk]&&S.days[dk].quran;return q?Math.max(+q.read||0,(q.pgs||[]).length):0}

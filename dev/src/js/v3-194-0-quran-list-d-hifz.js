@@ -321,7 +321,7 @@ function hzdRepAyah(s,a){const Q=S.quran;Q.rpU='r';Q.rpSeg={s:s-1,a,b:a};save();
   gr.querySelector('[data-x=hzgs]').onclick=()=>{closePP();hzdGsStart(qPageOf(s,a),s,a)};gr.querySelector('[data-x=hzrp]').onclick=()=>{closePP();hzdRepAyah(s,a)};
   gr.querySelector('[data-x=hzmt]').onclick=()=>{closePP();if(n.length===1)hzdMtsView(n[0].id);else if(n.length)hzdMtsList();else hzdMtsAdd(s,a)};
   const R=p.getBoundingClientRect();if(R.bottom>innerHeight-8)p.style.top=Math.max(8,innerHeight-8-R.height)+'px'}}catch(e){console.error(e)}return r}}
-{const _qb=qtjBar;qtjBar=function(s,a,p){const r=_qb.apply(this,arguments);try{const b=$('#qtjBar');if(b&&!b.querySelector('.hzdqb')){const mo=b.querySelector('[data-x="more"]');
+{const _qb=qtjBar;qtjBar=function(s,a,p){const r=_qb.apply(this,arguments);try{const b=$('#qtjBar');if(b&&!b.querySelector('.hzdqb')&&typeof qdbDecorate!=='function'){const mo=b.querySelector('[data-x="more"]');
   const h=`<button class="hzdqb" data-hz="gs" title="${esc(t('hzd.here'))}" aria-label="${esc(t('hzd.here'))}">${uicSvg('brain','')}</button><button class="hzdqb" data-hz="rp" title="${esc(t('hzd.rep'))}" aria-label="${esc(t('hzd.rep'))}">${uicSvg('repeat','')}</button>`;
   if(mo)mo.insertAdjacentHTML('beforebegin',h);else b.insertAdjacentHTML('beforeend',h);
   b.querySelectorAll('.hzdqb').forEach(x=>x.addEventListener('click',e=>{e.stopPropagation();try{qtjClear()}catch(er){}b.remove();if(x.dataset.hz==='gs')hzdGsStart(p||qPageOf(s,a),s,a);else hzdRepAyah(s,a)}))}}catch(e){console.error(e)}return r}}

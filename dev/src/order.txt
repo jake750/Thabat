@@ -233,6 +233,7 @@ css/v3-206-0-quran-settings-g.css
 css/v3-207-0-quran-settings-h.css
 css/v3-208-0-quran-settings-i.css
 css/v3-208-1-fixes.css
+css/v3-209-0-fixes.css
 body.html
 js/core.js
 js/helpers.js
@@ -550,5 +551,6 @@ js/v3-207-0-quran-settings-h.js
 js/v3-207-2-prayer-clock.js
 js/v3-208-0-quran-settings-i.js
 js/v3-208-1-fixes.js
+js/v3-209-0-fixes.js
 js/loop.js
 tail.html

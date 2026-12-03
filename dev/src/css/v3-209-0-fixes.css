@@ -1,0 +1,34 @@
+/* ============ 3.209.0 fixes from his list of 2026-12-04 ============ */
+/* an empty box with dir=auto took the left-to-right direction, so Arabic hints started at the left: an empty box follows the page */
+html[dir=rtl] :is(input,textarea)[dir=auto]:placeholder-shown{direction:rtl;text-align:right}
+html[dir=ltr] :is(input,textarea)[dir=auto]:placeholder-shown{direction:ltr;text-align:left}
+/* the page never scrolls sideways (a few pixels too wide on the phone showed a bar with a white corner above the menu) */
+main{overflow-x:hidden}
+::-webkit-scrollbar-corner{background:transparent}
+/* the note box grows by itself: no hand resizing */
+.nebody,#dSum{resize:none;overflow:hidden}
+/* the ayah bar: never a sideways scroll; on the phone, the colours on one row and the buttons under them; nothing of the page shows through */
+.qtjbar{scrollbar-width:none}.qtjbar::-webkit-scrollbar{display:none}
+.qtjbar.aybar{background:color-mix(in srgb,color-mix(in srgb,var(--bg) 78%,#000) 98%,transparent)}
+@media (max-width:560px){
+  .qtjbar.aybar{flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:2px;padding:6px 6px 4px}
+  .qtjbar.aybar>.aydots{flex-basis:100%;justify-content:center;padding-bottom:4px;margin-bottom:2px;border-bottom:1px solid var(--line)}
+  .qtjbar.aybar>.aysep{display:none}
+}
+/* colours and the selected ayah sit behind the text of the tajweed pictures (their background is transparent): the letters stay on top, untouched */
+#spread .qimg:has(>.qtjmk,>.qtjsel,>.qdblnmk){isolation:isolate}
+#spread .qimg>:is(.qtjmk,.qtjsel,.qdblnmk){z-index:-1}
+#spread .qimg>.qtjmk rect,#spread .qimg>.qdblnmk rect{mix-blend-mode:normal;fill-opacity:.32}
+.mushaf.dark #spread .qimg>.qtjmk rect,.mushaf.dark #spread .qimg>.qdblnmk rect{mix-blend-mode:normal;fill-opacity:.42}
+#spread .qimg>.qtjsel rect{mix-blend-mode:normal;fill:rgba(255,190,40,.45);stroke:rgba(214,140,0,.9)}
+.mushaf.dark #spread .qimg>.qtjsel rect{mix-blend-mode:normal;fill:rgba(90,150,255,.45);stroke:rgba(150,200,255,.95)}
+/* the Quran settings window: the search and «OK» no longer stay pinned over the settings while you scroll */
+.qpdbox .qsax.qsaq{position:static}
+.modal.on>.box.qpdbox .evact.thumbbar{position:static;background:none;box-shadow:none;backdrop-filter:none}
+/* the daily productivity bars: the task-row style «.stk» (gap 8px, wrap) leaked into the chart and cut every bar into pieces */
+#bPlot .col .stk{gap:0;margin-top:0;flex-wrap:nowrap;align-items:stretch;font-size:inherit}
+/* the Sky tile in the Summary: the numbers wrap inside the card instead of running out of it */
+.skytile{min-width:0;overflow:hidden}
+.skytile .skyv{flex-wrap:wrap;gap:2px 12px;font-size:clamp(17px,5.2vw,22px)!important}
+.skytile .skyv .sk,.skytile .s .sk{white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+.skytile .s{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.skytile .s .sk{margin-inline-end:0}

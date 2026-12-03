@@ -39,8 +39,8 @@ document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.clo
     const W=innerWidth/z,H=innerHeight/z,w=el.offsetWidth,h=el.offsetHeight,rtl=document.documentElement.dir==='rtl';let x=rtl?r.left/z-w-8:r.right/z+8;if(x<6||x+w>W-6)x=rtl?r.right/z+8:r.left/z-w-8;x=Math.max(6,Math.min(W-w-6,x));let y=Math.max(6,Math.min(H-h-6,r.top/z));el.style.left=x+'px';el.style.top=y+'px'},380)},{passive:true});
 document.addEventListener('mousedown',ux4CardHide,{capture:true,passive:true});
 /* Summary: 51 the top sentence, 52 chart marks, 53 the reference in words, 54 order by change (option), 56 new records, 57 category colours, 58 rounded month numbers, 59 prayers as counts */
-function ux4Prev(){return bMode==='week'?t('brief.prevW'):t('brief.prevM')}
-function ux4Top(){const keys=periodKeys(bMode,bAnchor),prevA=bMode==='week'?addDays(bAnchor,-7):brPrevAnchor(bAnchor),st=periodStats(keys),pv=periodStats(periodKeys(bMode,prevA)),a=rollBy(st.by),b=rollBy(pv.by);
+function ux4Prev(){return brPrevLbl()}
+function ux4Top(){const keys=periodKeys(bMode,bAnchor),prevA=bMode==='week'?addDays(bAnchor,-7):brPrevAnchor(bAnchor),st=periodStats(keys),pv=periodStats(brPrevKeys()),a=rollBy(st.by),b=rollBy(pv.by);
   let best=null;new Set([...Object.keys(a),...Object.keys(b)]).forEach(id=>{const d=(a[id]||0)-(b[id]||0);if(Math.abs(d)>=15*6e4&&(!best||Math.abs(d)>Math.abs(best.d)))best={id,d}});
   let html='';if(best){const c=catOf(best.id),pc=b[best.id]?Math.round(best.d/b[best.id]*100):null;html=t(best.d>0?'ux4.topUp':'ux4.topDn',`<i class="ux4cd" style="background:${c.color}"></i><b>${esc(catName(c))}</b>`,`<b class="${best.d>0?'up':'dn'}">${esc(fmtHM(Math.abs(best.d)))}${pc!=null&&isFinite(pc)?` (${Math.abs(pc)}%)`:''}</b>`,esc(ux4Prev()))}
   else if(pv.tot>0)html=esc(t('ux4.topSame',ux4Prev()));
