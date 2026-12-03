@@ -1,0 +1,4 @@
+/* 3.208.1: the glass light rim (::after, position:absolute, inset:0) scrolls with the content of a box that scrolls itself, so its rounded bottom edge showed in the middle of the calendar day panel. Boxes that scroll keep their plain border only. */
+html.st-glass .calwrap>#detail::after,html.st-glass .btpanel.card::after,html.st-glass .qbshbox.card::after{display:none}
+#detail li.dtask .x[data-tdl]{opacity:.55}#detail li.dtask .x[data-tdl]:hover{opacity:1;color:var(--danger,#ef4444)}
+.rcd{display:flex;flex-direction:column;gap:8px}.rcd p{margin:0}.rcd small{color:var(--muted);font-size:12px;line-height:1.5}

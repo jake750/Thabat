@@ -8129,7 +8129,13 @@
   "qfq.d.many": "{0} günde hatim",
   "qfq.d.other": "{0} günde hatim",
   "qfq.own": "Başka bir sayfa sayısı",
-  "qfq.ok": "Mushaf ayarları kaydedildi."
+  "qfq.ok": "Mushaf ayarları kaydedildi.",
+  "rcd.q": "«{0}» yalnız bu günden silindi, hâlâ tekrarlanıyor. Ne yapmak istersiniz?",
+  "rcd.all": "Tekrarı tamamen sil",
+  "rcd.allS": "Tekrarı durdurur ve yapılmamış kopyalarını tüm günlerden kaldırır. Yapılanlar geçmişinizde kalır.",
+  "rcd.one": "Yalnız bu sefer",
+  "rcd.gone": "«{0}» tekrarı ve yapılmamış kopyaları ({1}) silindi",
+  "chg.32081": "Tekrarlanan görevi tamamen silme: silerken «Yalnız bu sefer» veya «Tekrarı tamamen sil» diye sorar (yapılmamış kopyaları tüm günlerden kaldırır, geri alınabilir). Takvimin gün panelinde her göreve sil düğmesi; kaydırırken panelin ortasında görünen kenar çizgisi kalktı."
  },
  "extra": {
   "Muslim World League": "Müslüman Dünya Birliği",
