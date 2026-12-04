@@ -15,13 +15,14 @@ main{overflow-x:hidden}
   .qtjbar.aybar>.aydots{flex-basis:100%;justify-content:center;padding-bottom:4px;margin-bottom:2px;border-bottom:1px solid var(--line)}
   .qtjbar.aybar>.aysep{display:none}
 }
+/* 3.209.1: the strength of 3.185 again (light), only the place changed */
 /* colours and the selected ayah sit behind the text of the tajweed pictures (their background is transparent): the letters stay on top, untouched */
 #spread .qimg:has(>.qtjmk,>.qtjsel,>.qdblnmk){isolation:isolate}
 #spread .qimg>:is(.qtjmk,.qtjsel,.qdblnmk){z-index:-1}
-#spread .qimg>.qtjmk rect,#spread .qimg>.qdblnmk rect{mix-blend-mode:normal;fill-opacity:.32}
-.mushaf.dark #spread .qimg>.qtjmk rect,.mushaf.dark #spread .qimg>.qdblnmk rect{mix-blend-mode:normal;fill-opacity:.42}
-#spread .qimg>.qtjsel rect{mix-blend-mode:normal;fill:rgba(255,190,40,.45);stroke:rgba(214,140,0,.9)}
-.mushaf.dark #spread .qimg>.qtjsel rect{mix-blend-mode:normal;fill:rgba(90,150,255,.45);stroke:rgba(150,200,255,.95)}
+#spread .qimg>.qtjmk rect,#spread .qimg>.qdblnmk rect{mix-blend-mode:normal;fill-opacity:.14}
+.mushaf.dark #spread .qimg>.qtjmk rect,.mushaf.dark #spread .qimg>.qdblnmk rect{mix-blend-mode:normal;fill-opacity:.16}
+#spread .qimg>.qtjsel rect{mix-blend-mode:normal;fill:rgba(255,190,40,.30);stroke:rgba(214,140,0,.75)}
+.mushaf.dark #spread .qimg>.qtjsel rect{mix-blend-mode:normal;fill:rgba(110,170,255,.24);stroke:rgba(150,200,255,.8)}
 /* the Quran settings window: the search and «OK» no longer stay pinned over the settings while you scroll */
 .qpdbox .qsax.qsaq{position:static}
 .modal.on>.box.qpdbox .evact.thumbbar{position:static;background:none;box-shadow:none;backdrop-filter:none}

@@ -8140,7 +8140,8 @@
   "brief.prevMs": "geçen ayın aynı günleri",
   "jmm.prevS": "geçen ayın aynı günleri {0}",
   "hb7.stAdd": "Bugünün adımları",
-  "chg.3209": "Listenizden düzeltmeler: boş Arapça alanlar sağdan başlar; not kutusu yazdıkça kendiliğinden büyür ve artık titremez; mushafta uzun bastıktan sonra parmağınızı kaydırarak birkaç ayet seçin, renkler artık metnin üstünde değil arkasında, ayet çubuğu tekrar eden düğme olmadan iki net satır; sure ve rivayet adları kısa, hiç kesilmez; Kur'an ayarları penceresi içeriğin üstüne sabit kutular koymaz; mushafın altındaki garip çubuk kalktı. Özette: süren hafta veya ay öncekinin aynı sayıdaki günleriyle karşılaştırılır (cemaat namazları da), adım kaydetme düğmesi, boş su kutusu yok, «Gökyüzü» sayıları kartın içinde, verimlilik çubukları yine bütün."
+  "chg.3209": "Listenizden düzeltmeler: boş Arapça alanlar sağdan başlar; not kutusu yazdıkça kendiliğinden büyür ve artık titremez; mushafta uzun bastıktan sonra parmağınızı kaydırarak birkaç ayet seçin, renkler artık metnin üstünde değil arkasında, ayet çubuğu tekrar eden düğme olmadan iki net satır; sure ve rivayet adları kısa, hiç kesilmez; Kur'an ayarları penceresi içeriğin üstüne sabit kutular koymaz; mushafın altındaki garip çubuk kalktı. Özette: süren hafta veya ay öncekinin aynı sayıdaki günleriyle karşılaştırılır (cemaat namazları da), adım kaydetme düğmesi, boş su kutusu yok, «Gökyüzü» sayıları kartın içinde, verimlilik çubukları yine bütün.",
+  "chg.32091": "Tecvidli mushaftaki işaret renkleri yine eskisi gibi açık, harflerin önünde değil arkasında."
  },
  "extra": {
   "Muslim World League": "Müslüman Dünya Birliği",
