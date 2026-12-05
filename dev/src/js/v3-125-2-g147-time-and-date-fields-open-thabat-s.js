@@ -28,7 +28,7 @@ function tpkShell(inner){const i=TPK.inp,el=document.createElement('div');el.id=
 function tpkTime(){const i=TPK.inp,[h,m]=(i.value||'').split(':').map(x=>+x);const has=/^\d\d:\d\d/.test(i.value||'');
   /* 3.207.1: endless columns: the numbers repeat (data-c = lap, 0 = the middle one). Minutes go by 5; a minute from lap c moves the hour by c. */
   const col=(n,st,laps,k)=>`<div class="tpkc" data-k="${k}">${Array.from({length:laps*2+1},(_,l)=>l-laps).map(c=>Array.from({length:n/st},(_,x)=>`<button type="button" class="tpki" data-v="${x*st}" data-c="${c}"${c?' tabindex="-1"':''}>${tpkPad(x*st)}</button>`).join('')).join('')}</div>`;
-  const el=tpkShell(`<div class="tpkd" dir="ltr"><b>${has?tpkPad(h):'--'}</b>:<b>${has?tpkPad(m):'--'}</b></div><div class="tpkcols" dir="ltr">${col(24,1,1,'h')}${col(60,5,3,'m')}</div>
+  const el=tpkShell(`<div class="tpkd" dir="ltr"><b>${has?tpkPad(h):'--'}</b>:<b>${has?tpkPad(m):'--'}</b></div><div class="tpkcols" dir="ltr">${col(24,1,4,'h')}${col(60,5,3,'m')}</div>
     <div class="tpka"><button type="button" class="btn ghost" data-a="now">${esc(t('tpk.now'))}</button>${i.required?'':`<button type="button" class="btn ghost" data-a="clr">${esc(t('tpk.clr'))}</button>`}<button type="button" class="btn pri" data-a="ok">${esc(t('tpk.ok'))}</button></div>`);
   const paint=()=>{const v=i.value||'',ok=/^\d\d:\d\d/.test(v),[a,b]=v.split(':').map(x=>+x);const d=el.querySelectorAll('.tpkd b');d[0].textContent=ok?tpkPad(a):'--';d[1].textContent=ok?tpkPad(b):'--';
     tpkMark()};

@@ -8142,7 +8142,8 @@
   "hb7.stAdd": "Bugünün adımları",
   "chg.3209": "Listenizden düzeltmeler: boş Arapça alanlar sağdan başlar; not kutusu yazdıkça kendiliğinden büyür ve artık titremez; mushafta uzun bastıktan sonra parmağınızı kaydırarak birkaç ayet seçin, renkler artık metnin üstünde değil arkasında, ayet çubuğu tekrar eden düğme olmadan iki net satır; sure ve rivayet adları kısa, hiç kesilmez; Kur'an ayarları penceresi içeriğin üstüne sabit kutular koymaz; mushafın altındaki garip çubuk kalktı. Özette: süren hafta veya ay öncekinin aynı sayıdaki günleriyle karşılaştırılır (cemaat namazları da), adım kaydetme düğmesi, boş su kutusu yok, «Gökyüzü» sayıları kartın içinde, verimlilik çubukları yine bütün.",
   "chg.32091": "Tecvidli mushaftaki işaret renkleri yine eskisi gibi açık, harflerin önünde değil arkasında.",
-  "chg.32092": "Bilgisayardan uzakta yapılan etkinlik: başlangıç saati o günün son etkinliğinin bitişiyle dolar ve günü değiştirirseniz ona uyar. Yine de değiştirebilirsiniz."
+  "chg.32092": "Bilgisayardan uzakta yapılan etkinlik: başlangıç saati o günün son etkinliğinin bitişiyle dolar ve günü değiştirirseniz ona uyar. Yine de değiştirebilirsiniz.",
+  "chg.32093": "Saat seçici: dakikaları 55'in ötesine veya 00'ın altına kaydırınca saatler de onlarla kayar, nerede olduğunuzu görürsünüz; her 00'ın üstündeki ince çizgi saatin bittiği yeri gösterir; saatler de artık dakikalar gibi iki yöne sonsuz kayar."
  },
  "extra": {
   "Muslim World League": "Müslüman Dünya Birliği",

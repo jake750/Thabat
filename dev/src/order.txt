@@ -234,6 +234,7 @@ css/v3-207-0-quran-settings-h.css
 css/v3-208-0-quran-settings-i.css
 css/v3-208-1-fixes.css
 css/v3-209-0-fixes.css
+css/v3-209-3-time-picker.css
 body.html
 js/core.js
 js/helpers.js
@@ -553,5 +554,6 @@ js/v3-208-0-quran-settings-i.js
 js/v3-208-1-fixes.js
 js/v3-209-0-fixes.js
 js/v3-209-2-fixes.js
+js/v3-209-3-time-picker.js
 js/loop.js
 tail.html
