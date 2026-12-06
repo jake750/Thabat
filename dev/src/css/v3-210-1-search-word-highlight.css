@@ -1,0 +1,6 @@
+/* ============ 3.210.1 a search result marks its word on the page ============ */
+/* a solid highlighter mark with dark letters, so it stands out from the softer ayah mark around it in light and dark mushaf alike */
+#mushaf #spread .ml span.qwhl{background:#f2c94c;color:#1b1500;box-shadow:0 0 0 2px #f2c94c,0 0 14px 2px color-mix(in srgb,#f2c94c 55%,transparent);border-radius:.22em;opacity:1;position:relative;z-index:1;animation:qwhlPop .7s var(--bub,ease-out) both}
+#mushaf #spread .ml span.qwhl .aen{color:inherit}
+@keyframes qwhlPop{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#mushaf #spread .ml span.qwhl{animation:none}}
