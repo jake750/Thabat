@@ -8147,7 +8147,8 @@
   "chg.32094": "Kaydırma çubuğu artık Thabat'ın kendi görünümünde: oksuz, ince ve yuvarlak; okurken soluk, listenin üstüne gelince belirgin, tutunca uygulamanın renginde.",
   "chg.3210": "Thabat artık telefonda ve bilgisayarda yaklaşık beşte bir daha hızlı açılıyor: başlangıçta sayfanın tüm stillerini defalarca yeniden hesaplamak yerine görünümünü tek seferde hazırlıyor. Görünüşü ve çalışması tamamen eskisi gibi.",
   "chg.32095": "Namaz haritanız artık yılın boş başlangıcı yerine kaydınızın bulunduğu son günlerde açılıyor; bir şey görmek için çubuğu kaydırmanıza gerek yok.",
-  "chg.32101": "Kuran'da arama: bir sonuca dokunup sayfasına gittiğinizde, aradığınız kelime ayetin içinde belirgin biçimde işaretlenir; sayfadaki yerini hemen görürsünüz."
+  "chg.32101": "Kuran'da arama: bir sonuca dokunup sayfasına gittiğinizde, aradığınız kelime ayetin içinde belirgin biçimde işaretlenir; sayfadaki yerini hemen görürsünüz.",
+  "chg.32102": "Tecvidli Kalun resimli mushafı: bir arama sonucundan, bağlantıdan veya bölümden bir ayete gittiğinizde ayetin tamamı sayfa resminde işaretlenir; yerini hemen görürsünüz."
  },
  "extra": {
   "Muslim World League": "Müslüman Dünya Birliği",
