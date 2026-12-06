@@ -25,25 +25,26 @@ function apmPick(tf,dur,exit){                                             /* â†
 function apmRetime(){if(!APM.sm)return;const kf=APM.kf||(APM.kf={}),SH=APM.sh||(APM.sh=new WeakMap()),todo=[];   /* 3.174: only sheets that are new or changed are read again */
   for(const s of document.styleSheets){try{const n=s.cssRules.length;if(SH.get(s)!==n){SH.set(s,n);todo.push(s)}}catch(e){}}if(!todo.length)return;
   const walkK=rules=>{for(const r of rules){if(r instanceof CSSKeyframesRule)kf[r.name]=r.cssRules.length;else if(r.cssRules&&!(r instanceof CSSStyleRule))try{walkK(r.cssRules)}catch(e){}}};
-  const walk=rules=>{for(const r of rules){
-    if(r instanceof CSSStyleRule){if(APM.seen.has(r))continue;APM.seen.add(r);const st=r.style,sel=r.selectorText||'';if(APM_KEEP.test(sel))continue;
+  /* 3.210: the shared rule list (v3-210-0); a rule with no transition and no animation is left before its selector is read */
+  const one=r=>{if(APM.seen.has(r))return;APM.seen.add(r);const st=r.style;
+      const hasT=!!(st.transitionProperty&&st.transitionDuration),hasA=!!(st.animationName&&st.animationName!=='none'&&st.animationDuration);if(!hasT&&!hasA)return;
+      const sel=r.selectorText||'';if(APM_KEEP.test(sel))return;
       /* transitions */
-      if(st.transitionProperty&&st.transitionDuration){let P=apmList(st.transitionProperty),D=apmList(st.transitionDuration),T=apmList(st.transitionTimingFunction||'ease'),Y=apmList(st.transitionDelay||'0s');
+      if(hasT){let P=apmList(st.transitionProperty),D=apmList(st.transitionDuration),T=apmList(st.transitionTimingFunction||'ease'),Y=apmList(st.transitionDelay||'0s');
         const n=P.length,g=(a,i)=>a[i%a.length];let ch=false;const nd=[],nt=[],ny=[];let np=P.slice();
         if(n===1&&P[0]==='all'&&apmSec(D[0])<=.3&&!/::?(before|after)/.test(sel)){np=APM_ALL.split(',');ch=true}
         np.forEach((p,i)=>{const j=P.length===1?0:i,d=apmSec(g(D,j)),t=g(T,j),k=apmPick(t,d,false);ny.push(g(Y,j));if(k&&d>0){nt.push(k[0]);nd.push(k[1]+'s');ch=true}else{nt.push(t);nd.push(g(D,j))}});
         if(ch)try{st.transitionProperty=np.join(',');st.transitionDuration=nd.join(',');st.transitionTimingFunction=nt.join(',');st.transitionDelay=ny.join(',')}catch(e){}}
       /* animations */
-      if(st.animationName&&st.animationName!=='none'&&st.animationDuration){const N=apmList(st.animationName),D=apmList(st.animationDuration),T=apmList(st.animationTimingFunction||'ease'),I=apmList(st.animationIterationCount||'1');
+      if(hasA){const N=apmList(st.animationName),D=apmList(st.animationDuration),T=apmList(st.animationTimingFunction||'ease'),I=apmList(st.animationIterationCount||'1');
         let ch=false;const nd=[],nt=[];N.forEach((nm,i)=>{const d=apmSec(D[i%D.length]),t=T[i%T.length],it=I[i%I.length];
           let k=null;if(it==='1'&&d>0&&d<=1&&kf[nm]!=null&&(kf[nm]<=2||APM_BOUNCY[nm])&&!/^ih/.test(nm)){
             if(APM_BOUNCY[nm]&&!/var\(|linear\(/.test(t))k=[APM.bo,Math.max(d,.8)];
             else k=apmPick(t,d,/(out|o|down)$/.test(nm))}
           if(k){nt.push(k[0]);nd.push(k[1]+'s');ch=true}else{nt.push(t);nd.push(D[i%D.length])}});
-        if(ch)try{st.animationDuration=nd.join(',');st.animationTimingFunction=nt.join(',')}catch(e){}}
-    }else if(r.cssRules)try{walk(r.cssRules)}catch(e){}}};
+        if(ch)try{st.animationDuration=nd.join(',');st.animationTimingFunction=nt.join(',')}catch(e){}}};
   for(const s of todo){try{walkK(s.cssRules)}catch(e){}}
-  for(const s of todo){try{walk(s.cssRules)}catch(e){}}}
+  for(const s of todo){try{for(const r of cssSheetRules(s))if(r instanceof CSSStyleRule)one(r)}catch(e){}}}
 function apmInit(){APM.sm=apmCurve('smooth');APM.out=apmCurve('out');APM.bo=apmCurve('bouncy');APM.sn=apmCurve('snappy');
   const go=()=>{const t0=performance.now();try{apmRetime()}catch(e){console.error(e)}APM.ms=Math.round(performance.now()-t0)};
   if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1200});else setTimeout(go,300)}   /* after the first paint: start-up stays as fast as before (~50 ms of work) */
@@ -75,8 +76,11 @@ document.addEventListener('click',()=>{queueMicrotask(apmMenus);setTimeout(apmMe
 
 /* (4) lists: rows slide to their new place, new rows fade in, removed rows fade out where they were */
 function apmFlip(name,get,set,cont,item,key){
-  hookFn(name,get,set,'pre',function(){APM.fl[name]=null;if(apmRM())return;const c=document.querySelector(cont);if(!c||!c.getClientRects().length)return;
-    const els=c.querySelectorAll(item);if(!els.length||els.length>160)return;const m=new Map();
+  hookFn(name,get,set,'pre',function(){APM.fl[name]=null;if(apmRM())return;
+    /* 3.210: not while the start-up screen still covers the page (nobody sees the rows move; measuring them forced two layouts of the whole page);
+       the rows are counted before the list is measured, so an empty list no longer forces a layout either */
+    if(!window.__thSplT&&document.getElementById('thSplash'))return;const c=document.querySelector(cont);if(!c)return;
+    const els=c.querySelectorAll(item);if(!els.length||els.length>160||!c.getClientRects().length)return;const m=new Map();
     els.forEach(el=>{const k=el.getAttribute(key);if(k&&!m.has(k)){const r=el.getBoundingClientRect();if(r.height)m.set(k,{r,el})}});APM.fl[name]={c,m,n0:m.size,cr:c.getBoundingClientRect()}});
   hookFn(name,get,set,'post',function(){const F=APM.fl[name];APM.fl[name]=null;if(!F)return;const c=document.querySelector(cont);if(!c||!c.getClientRects().length)return;
     const z=uiZoom()||1,vh=innerHeight,c0=c.getBoundingClientRect(),sx=c0.left-F.cr.left,sy=c0.top-F.cr.top;let fresh=0;   /* the list itself moving (a scroll bar appearing) is not a row moving */

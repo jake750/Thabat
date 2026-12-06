@@ -4,24 +4,28 @@
    274 shape 'bare' = cards without a frame; 279 bar = progress bars thin / thick / rounded; 280 mag = long press on small text (phones).
    278 ready themes in the theme editor (L15TH). 272 (icon weight) was already in the sheet. */
 const L15={h:new Map(),r:new Map(),round:null};
-function l15Rules(){const out=[];const walk=list=>{for(const r of list){if(r.cssRules&&!r.selectorText)walk(r.cssRules);else if(r.style&&r.selectorText)out.push(r)}};
-  for(const sh of document.styleSheets){try{if(sh.href)continue;walk(sh.cssRules)}catch(e){}}return out}
+function l15Rules(){return cssStyleRules()}   /* 3.210: the shared rule list (v3-210-0) */
 const L15_BAR=/\.[a-z0-9-]*bar(?![\w-])[^\s>+~,]*$/i,L15_NOBAR=/nav|tool|sel|search|tab|side|top|act|thumb|scroll|grab|lpv|wb|bk|qb/i;
 function l15Pass(){const L_=LK(),k=+L_.txs||1,rad=L_.rad||'',bar=L_.bar||'';
-  l15Rules().forEach(r=>{const st=r.style,sel=r.selectorText,o=LKP.orig.get(r);
+  const NO=L15.no||(L15.no=new WeakSet());   /* 3.210: rules already found not to be a progress track (selector and sizes never change) */
+  l15Rules().forEach(r=>{const st=r.style,o=LKP.orig.get(r);
+    if(NO.has(r)&&!(o&&((k!==1&&o.fs)||(rad&&o.br))))return;
+    const sel=r.selectorText;
     /* 267: lkPass has just put every px font size back to its base; scale the ones it handles */
-    if(k!==1&&o&&o.fs&&/^\d+(\.\d+)?px$/.test(o.fs)&&!LK_FSKIP.test(sel)){const v=parseFloat(o.fs),b=L_.tscale?lkSnap(v):v;st.setProperty('font-size',(Math.round(b*k*2)/2)+'px',o.fsp)}
+    if(k!==1&&o&&o.fs&&/^\d+(\.\d+)?px$/.test(o.fs)&&!LK_FSKIP.test(sel)){const v=parseFloat(o.fs),b=L_.tscale?lkSnap(v):v;cssPut(st,'font-size',(Math.round(b*k*2)/2)+'px',o.fsp)}
     /* 271: corners; lkPass resets the px ones each time, so the current value is the base */
-    if(o&&o.br&&/^\d+(\.\d+)?px$/.test(o.br)&&rad){const v=parseFloat(st.getPropertyValue('border-radius'));if(v>0&&v<40){const n=rad==='sq'?Math.min(v,3):Math.round(v*.5);st.setProperty('border-radius',n+'px',o.brp)}}
+    if(o&&o.br&&/^\d+(\.\d+)?px$/.test(o.br)&&rad){const v=parseFloat(st.getPropertyValue('border-radius'));if(v>0&&v<40){const n=rad==='sq'?Math.min(v,3):Math.round(v*.5);cssPut(st,'border-radius',n+'px',o.brp)}}
     /* 279: progress tracks = a «…bar» class, 2–12 px high */
+    if(NO.has(r))return;
     const last=sel.split(',').pop().trim();
-    if(L15_BAR.test(last)&&!L15_NOBAR.test(last)){let h=L15.h.get(r);if(!h){const hv=st.getPropertyValue('height');if(!/^\d+(\.\d+)?px$/.test(hv)||st.getPropertyValue('cursor')||st.getPropertyValue('padding'))return;const n=parseFloat(hv);if(n<2||n>12)return;
+    if(!(L15_BAR.test(last)&&!L15_NOBAR.test(last))){NO.add(r);return}
+    {let h=L15.h.get(r);if(!h){const hv=st.getPropertyValue('height');if(!/^\d+(\.\d+)?px$/.test(hv)||st.getPropertyValue('cursor')||st.getPropertyValue('padding')){NO.add(r);return}const n=parseFloat(hv);if(n<2||n>12){NO.add(r);return}
         h={h:hv,hp:st.getPropertyPriority('height'),br:st.getPropertyValue('border-radius'),brp:st.getPropertyPriority('border-radius')};L15.h.set(r,h)}
-      const n=parseFloat(h.h);st.setProperty('height',bar==='thin'?Math.max(2,Math.round(n*.55))+'px':bar==='thick'?Math.min(16,Math.round(n*1.6))+'px':h.h,h.hp);
-      if(bar==='round')st.setProperty('border-radius','99px',h.brp);else if(h.br)st.setProperty('border-radius',h.br,h.brp);else st.removeProperty('border-radius')}});
+      const n=parseFloat(h.h);cssPut(st,'height',bar==='thin'?Math.max(2,Math.round(n*.55))+'px':bar==='thick'?Math.min(16,Math.round(n*1.6))+'px':h.h,h.hp);
+      if(bar==='round')cssPut(st,'border-radius','99px',h.brp);else if(h.br)cssPut(st,'border-radius',h.br,h.brp);else cssDrop(st,'border-radius')}});
   /* rounded fills inside the tracks */
   let el=$('#l15Css');if(!el){el=document.createElement('style');el.id='l15Css';document.head.append(el)}
-  el.textContent=bar==='round'?[...L15.h.keys()].map(r=>r.selectorText.split(',').map(s=>s.trim()+'>*').join(',')+'{border-radius:99px}').join('\n'):''}
+  const tx=bar==='round'?[...L15.h.keys()].map(r=>r.selectorText.split(',').map(s=>s.trim()+'>*').join(',')+'{border-radius:99px}').join('\n'):'';if(el.textContent!==tx)el.textContent=tx}
 function l15Apply(){const L_=LK(),h=document.documentElement;h.classList.toggle('cs-bare',L_.shape==='bare');
   ['star','line'].forEach(x=>h.classList.toggle('l15o-'+x,L_.orn===x));h.style.setProperty('--l15t',+L_.txs||1);if(L_.rad==='sq')h.style.setProperty('--radius','4px');else if(L_.rad==='less')h.style.setProperty('--radius','11px');else h.style.removeProperty('--radius');
   try{l15Pass()}catch(e){console.error(e)}}

@@ -27,17 +27,18 @@ const UX8_SKIP=/qimg|mushaf|\.ml\b|\.aen|#cal\b|\.cell|calsky|\.msb|wb|board|#bw
 function ux8Snap(v){if(v<=4||v>28)return v;let b=UX8_SC[0];for(const s of UX8_SC)if(Math.abs(s-v)<Math.abs(b-v)||(Math.abs(s-v)===Math.abs(b-v)&&s>b))b=s;return b}
 const UX8O=new Map(),UX8SH=new WeakMap();
 function ux8Space(){const on=S.settings.ux8Space!==false,rules=[];
-  const walk=l=>{for(const r of l){if(r.cssRules&&!r.selectorText)walk(r.cssRules);else if(r.style&&r.selectorText)rules.push(r)}};
-  for(const sh of document.styleSheets){try{if(sh.href)continue;const k=on+':'+sh.cssRules.length;if(UX8SH.get(sh)===k)continue;UX8SH.set(sh,k);walk(sh.cssRules)}catch(e){}}   /* 3.174: a sheet already done (same rules, same setting) is skipped: a theme change no longer re-reads the whole style */
-  rules.forEach(r=>{const st=r.style,sel=r.selectorText;if(UX8_SKIP.test(sel))return;
+  for(const sh of document.styleSheets){try{if(sh.href)continue;const k=on+':'+sh.cssRules.length;if(UX8SH.get(sh)===k)continue;UX8SH.set(sh,k);for(const r of cssSheetRules(sh))rules.push(r)}catch(e){}}   /* 3.174: a sheet already done (same rules, same setting) is skipped: a theme change no longer re-reads the whole style */
+  rules.forEach(r=>{const st=r.style;   /* 3.210: the four values first; a rule without any of them is left before its selector is read */
     let o=UX8O.get(r);if(!o){o={};['gap','row-gap','column-gap','padding'].forEach(p=>{const v=st.getPropertyValue(p);if(v)o[p]=[v,st.getPropertyPriority(p)]});UX8O.set(r,o)}
+    let any=false;for(const p in o){any=true;break}if(!any)return;
+    const sel=r.selectorText;if(UX8_SKIP.test(sel))return;
     for(const p in o){const [v,pr]=o[p];
       if(p==='padding'&&!/(^|[\s,>])\.card\b|\.modal \.box|\.sheet-box/.test(sel))continue;
-      if(!on){st.setProperty(p,v,pr);continue}
+      if(!on){cssPut(st,p,v,pr);continue}
       const nv=v.split(/\s+/).map(x=>{const m=/^(\d+(?:\.\d+)?)px$/.exec(x);return m?ux8Snap(parseFloat(m[1]))+'px':x}).join(' ');
-      if(nv!==v)st.setProperty(p,nv,pr)}})}
+      if(nv!==v)cssPut(st,p,nv,pr)}})}
 {hookFn('applyTheme',()=>applyTheme,f=>{applyTheme=f},'post',function(){try{ux8Space()}catch(e){console.error(e)}})}
-try{ux8Space()}catch(e){console.error(e)}
+/* 3.210: the first run is in the start-up's first applyTheme, together with the other passes (cssBatch, v3-210-0) */
 
 /* (c) every icon unique: emoji that meant different things no longer share one drawing */
 const UX8_P={

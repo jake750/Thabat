@@ -14,19 +14,19 @@ Object.assign(COLORS,{ivory:{n:{ar:'عاجي (مصحف قديم)',en:'Ivory (old
 const LKP={orig:new Map(),done:false};
 const LK_FSKIP=/qimg|\.ml\b|mushaf|\.aen|#tDisp|\.cell|calsky|\.msb|\.hmn|\.uic|svg|ayd|quran|#q[A-Z]|\.q[a-z]|bk|lpv|wb|board|#lv|\.tdaring|\.pez|kbd|\.fca|\.big|\.date-h|\.pgt|logo|\.wtx|\.tmr/i;
 function lkSnap(px){if(px>=23.5)return px;if(px<11.75)return 11;if(px<13.25)return 12.5;if(px<15.5)return 14;if(px<19)return 17;return 21}
-function lkPass(){const L_=LK();const rules=[];const walk=list=>{for(const r of list){if(r.cssRules&&!r.selectorText)walk(r.cssRules);else if(r.style&&r.selectorText)rules.push(r)}};
-  for(const sh of document.styleSheets){try{if(sh.href)continue;walk(sh.cssRules)}catch(e){}}
+function lkPass(){const L_=LK();const rules=cssStyleRules();   /* 3.210: the shared rule list (v3-210-0) */
   rules.forEach(r=>{const st=r.style;let o=LKP.orig.get(r);if(!o){o={fs:st.getPropertyValue('font-size'),fsp:st.getPropertyPriority('font-size'),br:st.getPropertyValue('border-radius'),brp:st.getPropertyPriority('border-radius'),bt:st.getPropertyValue('border-top'),btp:st.getPropertyPriority('border-top'),pt:st.getPropertyValue('padding-top'),bi:st.getPropertyValue('border-image')};LKP.orig.set(r,o)}
+    if(!o.fs&&!o.br&&!o.bt)return;   /* 3.210: nothing in this rule to change (most rules): its selector is not read */
     const sel=r.selectorText;
     /* 37 */
-    if(o.fs&&/^\d+(\.\d+)?px$/.test(o.fs)&&!LK_FSKIP.test(sel)){const v=parseFloat(o.fs),n=L_.tscale?lkSnap(v):v;st.setProperty('font-size',n+'px',o.fsp)}
+    if(o.fs&&/^\d+(\.\d+)?px$/.test(o.fs)&&!LK_FSKIP.test(sel)){const v=parseFloat(o.fs),n=L_.tscale?lkSnap(v):v;cssPut(st,'font-size',n+'px',o.fsp)}
     /* 46 */
-    if(o.br&&/^\d+(\.\d+)?px$/.test(o.br)){const v=parseFloat(o.br);let n=v;if(/\.btn\b|\.in\b|button|input|select|textarea/.test(sel)&&v>=7&&v<=12)n=10;else if(/\.card\b|\.box\b|aydbox|\.tdhd|\.tdpr/.test(sel)&&v>=14&&v<=24)n=22;st.setProperty('border-radius',n+'px',o.brp)}
+    if(o.br&&/^\d+(\.\d+)?px$/.test(o.br)){const v=parseFloat(o.br);let n=v;if(/\.btn\b|\.in\b|button|input|select|textarea/.test(sel)&&v>=7&&v<=12)n=10;else if(/\.card\b|\.box\b|aydbox|\.tdhd|\.tdpr/.test(sel)&&v>=14&&v<=24)n=22;cssPut(st,'border-radius',n+'px',o.brp)}
     /* 58 */
-    if(o.bt&&/dashed/.test(o.bt)&&/^1px/.test(o.bt)){if(L_.div==='space'){st.setProperty('border-top','1px solid transparent',o.btp);st.removeProperty('border-image')}
-      else if(L_.div==='orn'){st.setProperty('border-top','3px solid transparent',o.btp);st.setProperty('border-image','repeating-linear-gradient(90deg,var(--line) 0 7px,transparent 7px 10px,color-mix(in srgb,var(--accent) 70%,transparent) 10px 13px,transparent 13px 16px) 3')}
-      else if(L_.div==='line'){st.setProperty('border-top',o.bt.replace('dashed','solid'),o.btp);st.removeProperty('border-image')}
-      else{st.setProperty('border-top',o.bt,o.btp);st.removeProperty('border-image')}}});LKP.done=true}
+    if(o.bt&&/dashed/.test(o.bt)&&/^1px/.test(o.bt)){if(L_.div==='space'){cssPut(st,'border-top','1px solid transparent',o.btp);cssDrop(st,'border-image')}
+      else if(L_.div==='orn'){cssPut(st,'border-top','3px solid transparent',o.btp);cssPut(st,'border-image','repeating-linear-gradient(90deg,var(--line) 0 7px,transparent 7px 10px,color-mix(in srgb,var(--accent) 70%,transparent) 10px 13px,transparent 13px 16px) 3')}
+      else if(L_.div==='line'){cssPut(st,'border-top',o.bt.replace('dashed','solid'),o.btp);cssDrop(st,'border-image')}
+      else{cssPut(st,'border-top',o.bt,o.btp);cssDrop(st,'border-image')}}});LKP.done=true}
 
 /* the whole look: classes and variables on <html> */
 function lkApply(){const L_=LK(),h=document.documentElement,r=h.style;
@@ -41,6 +41,8 @@ function lkApply(){const L_=LK(),h=document.documentElement,r=h.style;
   if(L_.calm){const a=getComputedStyle(h).getPropertyValue('--accent').trim();if(a&&!/color-mix/.test(a)){r.setProperty('--accent',`color-mix(in oklab,${a} 62%,#8a8a8a)`);const w=getComputedStyle(h).getPropertyValue('--water').trim();if(w)r.setProperty('--water',`color-mix(in oklab,${w} 62%,#8a8a8a)`)}}
   h.classList.toggle('calm',L_.calm);try{lkPass()}catch(e){console.error(e)}lkLogo()}
 {hookFn('applyTheme',()=>applyTheme,f=>{applyTheme=f},'post',function(){try{lkApply()}catch(e){console.error(e)}})}
+/* 3.210: all the rule passes at the start of applyTheme, in this layer so they run where lkPass ran (inside the light/dark view transition of v3-74); cssBatch is in v3-210-0 */
+{hookFn('applyTheme',()=>applyTheme,f=>{applyTheme=f},'pre',function(){try{cssBatch()}catch(e){console.error(e)}})}
 
 /* 51. category icons in their category's colour */
 {const _ci=catIco;catIco=function(c){const s=_ci(c);if(!s)return s;const col=(c&&c.color)||((catRaw(c&&c.parent)||{}).color);return col?s.replace('class="catic"',`class="catic" style="color:${col}"`):s}}
