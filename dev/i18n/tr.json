@@ -8144,7 +8144,8 @@
   "chg.32091": "Tecvidli mushaftaki işaret renkleri yine eskisi gibi açık, harflerin önünde değil arkasında.",
   "chg.32092": "Bilgisayardan uzakta yapılan etkinlik: başlangıç saati o günün son etkinliğinin bitişiyle dolar ve günü değiştirirseniz ona uyar. Yine de değiştirebilirsiniz.",
   "chg.32093": "Saat seçici: dakikaları 55'in ötesine veya 00'ın altına kaydırınca saatler de onlarla kayar, nerede olduğunuzu görürsünüz; her 00'ın üstündeki ince çizgi saatin bittiği yeri gösterir; saatler de artık dakikalar gibi iki yöne sonsuz kayar.",
-  "chg.32094": "Kaydırma çubuğu artık Thabat'ın kendi görünümünde: oksuz, ince ve yuvarlak; okurken soluk, listenin üstüne gelince belirgin, tutunca uygulamanın renginde."
+  "chg.32094": "Kaydırma çubuğu artık Thabat'ın kendi görünümünde: oksuz, ince ve yuvarlak; okurken soluk, listenin üstüne gelince belirgin, tutunca uygulamanın renginde.",
+  "chg.32095": "Namaz haritanız artık yılın boş başlangıcı yerine kaydınızın bulunduğu son günlerde açılıyor; bir şey görmek için çubuğu kaydırmanıza gerek yok."
  },
  "extra": {
   "Muslim World League": "Müslüman Dünya Birliği",

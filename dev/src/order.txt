@@ -556,5 +556,6 @@ js/v3-208-1-fixes.js
 js/v3-209-0-fixes.js
 js/v3-209-2-fixes.js
 js/v3-209-3-time-picker.js
+js/v3-209-5-prayer-map-opens-at-today.js
 js/loop.js
 tail.html
