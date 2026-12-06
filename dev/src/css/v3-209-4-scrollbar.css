@@ -1,0 +1,14 @@
+/* ============ 3.209.4 Thabat's own scrollbar ============ */
+/* his report 2026-12-06 «I don't like the slider»: the native bar with arrows (Chrome draws it whenever scrollbar-width is set) becomes a slim rounded pill:
+   no arrows, an invisible track that stays clear of rounded corners, faint at rest, clearer over its area, the accent colour under the pointer and while dragged */
+@media (hover:hover) and (pointer:fine){
+  .calwrap>#detail,.pdh-wrap,.wnp,.wbmenu,.bh2fr,.lxchs{scrollbar-width:auto;scrollbar-color:auto}
+  ::-webkit-scrollbar{width:12px;height:12px;background:transparent}
+  ::-webkit-scrollbar-button{display:none;width:0;height:0}
+  ::-webkit-scrollbar-track{background:transparent;margin:14px 0}
+  ::-webkit-scrollbar-track:horizontal{margin:0 14px}
+  ::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--text) 14%,transparent);background-clip:padding-box;border:4px solid transparent;border-radius:99px;min-height:40px;min-width:40px}
+  :hover::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--text) 28%,transparent)}
+  ::-webkit-scrollbar-thumb:hover{border-width:3px;background-color:color-mix(in srgb,var(--accent) 75%,transparent)}
+  ::-webkit-scrollbar-thumb:active{border-width:3px;background-color:var(--accent)}
+}

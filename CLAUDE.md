@@ -1,7 +1,7 @@
 # Thabat (ثبات): guide for Claude
 
 Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HTML file (no framework, works from `file://`) + Android WebView shell + Windows helper.
-- Version: **3.209.3** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 47, bridge 15.
+- Version: **3.209.4** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 47, bridge 15.
 - History, design notes per release, finished lists and **rejected suggestions** are in `CLAUDE_ARCHIVE.md` — grep it, never load it whole.
 
 ## Active
@@ -69,5 +69,6 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 - PowerShell: variable names ignore case; commas inside method calls split arguments.
 - Never fabricate Quran text or religious data; use only verified sources he approves.
 - `lib.P().save()` re-splits `dev/src/`: renames ~30 parts and moves blocks into other files (3.189: the 3.173.0 CSS into `image-viewer.css`). Edit part files directly; if used, `git checkout` every touched non-feature file too and diff the build line by line against the last release in both directions.
+- Scrollbars (3.209.4): never `scrollbar-width:thin`/`scrollbar-color` on a scroll area (Chrome then draws its native bar with arrows); use the global pill or `none`.
 - Never set `currentTime`/`startTime` on a CSS animation in a loop: each set forces a full restyle (3.189: glass light moved to `el.animate()` + `orbTick`).
 - Mihrab card style puts «…» outside the card header on purpose: header measurements (overflow, two-row switch) must exclude it.
