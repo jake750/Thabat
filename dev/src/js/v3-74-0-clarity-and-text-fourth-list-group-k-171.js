@@ -20,7 +20,8 @@ function ilbApply(){document.documentElement.classList.toggle('iconlbl',!!S.sett
 {domIdle(()=>{if(S.settings.iconLabels)ilbMark()})   /* 3.178: the shared page watcher */}
 
 /* 186. switching dark ↔ light fades instead of jumping */
-{const _at=applyTheme;let last=null;applyTheme=function(...a){const m=S.settings&&S.settings.mode;if(last!==null&&m!==last&&document.startViewTransition&&!document.documentElement.classList.contains('rmotion')){last=m;let r;document.startViewTransition(()=>{r=_at(...a)});return r}last=m;return _at(...a)}}
+/* 3.210.3: dark/light/black and the colour change with a circle from the press (themeSwap, v3-210-3) */
+{const _at=applyTheme;let last=null;applyTheme=function(...a){const st=S.settings||{},m=st.mode+'|'+st.color;if(last!==null&&m!==last&&typeof themeSwap==='function'){last=m;return themeSwap(()=>_at(...a))}last=m;return _at(...a)}}
 
 /* 178. try Thabat with sample data, then remove it with one tap (your own data is set aside meanwhile; sync is paused) */
 async function demoOn(){if(S._demo)return;if(!confirm(t('demo.q')))return;const snap=JSON.stringify(S);await idbSet('demo:backup',snap);

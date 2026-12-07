@@ -1,0 +1,9 @@
+/* ============ 3.210.3 the theme switch: a circle grows from the press ============ */
+/* the old theme stays a whole, opaque picture under the circle (no cross-fade, no muddy in-between colours); the circle itself is animated from JS (themeSwap) */
+html[data-theme-switch]::view-transition-old(root),html[data-theme-switch]::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html[data-theme-switch]::view-transition-old(root){z-index:1}
+html[data-theme-switch]::view-transition-new(root){z-index:2}
+/* nothing fades on its own inside the circle */
+html[data-theme-switch] *,html[data-theme-switch] *::before,html[data-theme-switch] *::after{transition:none!important}
+/* elements with their own name (the page switch «thx») would cross-fade apart: fold them into the page picture */
+html[data-theme-switch] *{view-transition-name:none!important}

@@ -1,0 +1,19 @@
+/* ============ 3.210.3 the theme switch: a circle grows from the press ============ */
+/* his ask 2026-12-07 «smooth like Khama»: changing dark/light/black or the colour (applyTheme, wrapped since 3.74 item 186) no longer cross-fades.
+   A still picture of the old theme stays fully opaque while the new one is revealed by a circle that grows from the point pressed (keyboard: the focused
+   control's centre; nothing pressed: the screen centre) to the farthest corner in 0.7 s. While it runs, `html[data-theme-switch]` turns every CSS transition off,
+   so no button fades on its own inside the circle, and folds elements with their own view-transition-name into the page picture.
+   Less motion (the app's own setting `rmotion` or the system's), a hidden window or no View Transitions: an instant swap, transitions still off for a moment. */
+const THS={n:0,p:null};
+document.addEventListener('pointerdown',e=>{THS.p={x:e.clientX,y:e.clientY,t:Date.now()}},true);
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const el=document.activeElement;if(!el||el===document.body)return;
+  const r=el.getBoundingClientRect();THS.p={x:r.left+r.width/2,y:r.top+r.height/2,t:Date.now()}},true);
+function themeSwap(fn){const de=document.documentElement,id=++THS.n;let r;
+  const done=()=>{if(THS.n!==id)return;void document.body.offsetWidth;de.removeAttribute('data-theme-switch')};
+  de.setAttribute('data-theme-switch','');
+  const calm=de.classList.contains('rmotion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!document.startViewTransition||calm||document.hidden){r=fn();setTimeout(done,60);return r}
+  const p=THS.p&&Date.now()-THS.p.t<1500?THS.p:{x:innerWidth/2,y:innerHeight/2},R=Math.ceil(Math.hypot(Math.max(p.x,innerWidth-p.x),Math.max(p.y,innerHeight-p.y)));
+  let tr;try{tr=document.startViewTransition(()=>{r=fn()})}catch(e){r=fn();setTimeout(done,60);return r}
+  tr.ready.then(()=>{de.animate({clipPath:[`circle(0px at ${p.x}px ${p.y}px)`,`circle(${R}px at ${p.x}px ${p.y}px)`]},{duration:700,easing:'cubic-bezier(.45,0,.15,1)',pseudoElement:'::view-transition-new(root)'})}).catch(()=>{});
+  tr.finished.then(done,done);return r}
