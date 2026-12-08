@@ -1,0 +1,20 @@
+/* 3.215.0 Quran list of 200, group D: search, tafsir, tadabbur (prefix q8d) */
+#qSres .q8dsel{outline:2px solid var(--accent);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.q8dcp{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px}.q8dcp .uic{width:13px;height:13px}
+.q8dpx{font-size:11.5px;color:var(--muted);margin-inline-start:6px}
+.q8dhist{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.q8dhist>span{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}.q8dhist>span .uic{width:13px;height:13px}
+.q8dhist .chip{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q8dstep{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9200;display:flex;align-items:center;gap:4px;padding:5px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.28);animation:q8pop .3s var(--bub,ease-out);max-width:calc(100vw - 16px)}
+.q8dsn{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:0 6px;white-space:nowrap}.q8dsn .uic{width:13px;height:13px}
+.q8dstep .q8dsx .uic{width:14px;height:14px}
+#tfsSeg .q8dtfm{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:30px;min-height:30px;border-radius:8px;cursor:pointer;color:var(--muted)}
+#tfsSeg .q8dtfm .uic{width:15px;height:15px}#tfsSeg .q8dtfm:hover,#tfsSeg .q8dtfm:focus-visible{color:var(--text);outline:2px solid var(--accent)}
+.q8dtfh{margin:6px 0 8px;padding:8px;border-radius:12px;border:1px dashed var(--line)}
+.q8dtfh small{display:block;color:var(--muted);margin-bottom:6px}.q8dtfh>div{display:flex;flex-wrap:wrap;gap:6px}
+mark.q8dmk{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.q8dst{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--muted);margin:4px 2px 0}
+.q8dtd{display:flex;flex-direction:column;gap:6px}.q8dtd .suitem small{display:block;color:var(--muted);font-size:11.5px}
+.q8dfm{margin:6px 0 10px}.q8dfm small{display:block;color:var(--muted);margin-bottom:6px}.q8dfm>div{display:flex;flex-wrap:wrap;gap:6px}
+.q8dfm .chip em{font-style:normal;font-size:10.5px;opacity:.75}
+@media (prefers-reduced-motion:reduce){.q8dstep{animation:none}}
