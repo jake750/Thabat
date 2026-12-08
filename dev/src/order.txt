@@ -247,6 +247,7 @@ css/v3-217-0-quran-200-e.css
 css/v3-218-0-quran-200-f.css
 css/v3-219-0-quran-200-g.css
 css/v3-220-0-quran-200-h.css
+css/v3-221-0-quran-200-i.css
 body.html
 js/core.js
 js/helpers.js
@@ -581,5 +582,6 @@ js/v3-217-0-quran-200-e.js
 js/v3-218-0-quran-200-f.js
 js/v3-219-0-quran-200-g.js
 js/v3-220-0-quran-200-h.js
+js/v3-221-0-quran-200-i.js
 js/loop.js
 tail.html
