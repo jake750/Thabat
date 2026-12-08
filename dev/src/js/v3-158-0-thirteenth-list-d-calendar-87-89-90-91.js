@@ -90,7 +90,7 @@ function cd13HPaint(){if(CD13.busy||!cd13HOn())return;const box=$('#cal');if(!bo
   const dows=[...box.querySelectorAll('.dow')].map(x=>x.outerHTML).join(''),lead=(g0.getDay()+6)%7;
   box.innerHTML=dows+'<div class="cell out cd13blank"></div>'.repeat(lead)+ks.map(k=>(cells[k]||'').replace(/\bout\b/,'')).join('');box.classList.add('cd13hm');
   $('#calTtl').textContent=lx(HMN11)[h.m-1]+' '+h.y+' '+t('hijriSuffix');$('#calSub').textContent=gStr(g0)+' – '+gStr(g1);
-  box.querySelectorAll('.cell[data-k]').forEach(c=>c.onclick=()=>{selKey=c.dataset.k;renderCal()});try{cd13CellDrag()}catch(x){}try{requestAnimationFrame(placeCalSky)}catch(x){}}
+  box.querySelectorAll('.cell[data-k]').forEach(c=>c.onclick=()=>{selKey=c.dataset.k;renderCal()});try{cd13CellDrag()}catch(x){}try{readSoon('placeCalSky',()=>placeCalSky())}catch(x){}}
 document.addEventListener('click',e=>{if(!cd13HOn())return;const b=e.target.closest&&e.target.closest('#calPrev,#calNext,#calToday');if(!b)return;e.stopImmediatePropagation();e.preventDefault();
   const{ks}=cd13HMonth(CD13.anc||selKey||todayKey());CD13.anc=b.id==='calToday'?todayKey():b.id==='calPrev'?dKey(addDays(keyToDate(ks[0]),-1)):dKey(addDays(keyToDate(ks[ks.length-1]),1));if(b.id==='calToday')selKey=todayKey();renderCal()},true);
 /* 87: a small month in the week view to jump to any week */

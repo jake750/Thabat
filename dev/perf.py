@@ -4,7 +4,7 @@ start-up, every page switch and idle cost. Never touches his real helper/library
   python dev/perf.py                 # phone 411x860, CPU 4x slower, the built Thabat/Thabat.html
   python dev/perf.py --cpu 6 --pc    # PC 1536x832 (1920x1040 at 125 %)
   python dev/perf.py --file dev/src_vprev.html --tier lite --out before.json
-Prints a table; --out saves JSON so two runs can be compared with --cmp a.json b.json."""
+Prints a table (3.215: «lays» = page lay-outs per switch; many means code measures in the middle of drawing); --out saves JSON so two runs can be compared with --cmp a.json b.json."""
 import argparse, json, pathlib, statistics, sys
 from playwright.sync_api import sync_playwright
 
@@ -63,6 +63,8 @@ def run(a):
           firstView:Math.round(performance.now()),longTasks:__pf.lt.length,longTaskMs:Math.round(__pf.lt.reduce((a,b)=>a+b,0)),
           tier:[...document.documentElement.classList].filter(c=>/^(lite|lg|pmid|pfull)$/.test(c)).join(' ')||'full',
           nodes:document.getElementsByTagName('*').length}})()""")
+        m = {x['name']: x['value'] for x in cdp.send('Performance.getMetrics')['metrics']}   # 3.215: page lay-outs since the start
+        res['startup'].update(layouts=int(m.get('LayoutCount', 0)), layoutMs=round(m.get('LayoutDuration', 0) * 1000), styleMs=round(m.get('RecalcStyleDuration', 0) * 1000))
         pg.evaluate("document.querySelectorAll('.modal.on,.sheet.on,.ov.on').forEach(e=>e.classList.remove('on'))")
         def metrics():
             m = {x['name']: x['value'] for x in cdp.send('Performance.getMetrics')['metrics']}
@@ -80,6 +82,7 @@ def run(a):
             st['layoutMs'] = round((m1['LayoutDuration'] - m0['LayoutDuration']) * 1000)
             st['styleMs'] = round((m1['RecalcStyleDuration'] - m0['RecalcStyleDuration']) * 1000)
             st['longTaskMs'] = round(sum(pg.evaluate('__pf.lt')))
+            st['layouts'] = int(m1['LayoutCount'] - m0['LayoutCount'])   # 3.215: more than ~3 per switch = something measures in the middle of drawing
             res['views'][v] = st
         # idle: 4 s on Today doing nothing
         pg.evaluate("showView('today')"); pg.wait_for_timeout(800)
@@ -103,9 +106,10 @@ def run(a):
 def show(r, label=''):
     s = r['startup']
     print(f"== {label} startup: app run {s['appRunMs']} ms, first view at {s['firstView']} ms, long tasks {s['longTasks']} ({s['longTaskMs']} ms), tier '{s['tier']}', {s['nodes']} nodes")
-    print(f"{'view':8} {'switch':>7} {'script':>7} {'style':>6} {'layout':>7} {'longT':>6} {'p50':>5} {'p95':>6} {'max':>6} {'jank':>5}")
+    if 'layouts' in s: print(f"   page lay-outs since the start: {s['layouts']} ({s['layoutMs']} ms), style {s['styleMs']} ms")
+    print(f"{'view':8} {'switch':>7} {'script':>7} {'style':>6} {'layout':>7} {'longT':>6} {'p50':>5} {'p95':>6} {'max':>6} {'jank':>5} {'lays':>5}")
     for v, x in list(r['views'].items()) + [('idle', r['idle']), ('scroll', r['scroll'])]:
-        print(f"{v:8} {x.get('switchMs', ''):>7} {x.get('scriptMs', ''):>7} {x.get('styleMs', ''):>6} {x.get('layoutMs', ''):>7} {x.get('longTaskMs', ''):>6} {x.get('p50', ''):>5} {x.get('p95', ''):>6} {x.get('max', ''):>6} {x.get('janky', ''):>5}")
+        print(f"{v:8} {x.get('switchMs', ''):>7} {x.get('scriptMs', ''):>7} {x.get('styleMs', ''):>6} {x.get('layoutMs', ''):>7} {x.get('longTaskMs', ''):>6} {x.get('p50', ''):>5} {x.get('p95', ''):>6} {x.get('max', ''):>6} {x.get('janky', ''):>5} {x.get('layouts', ''):>5}")
     print('running animations at idle:', r['idle'].get('anims'), '| errors:', r['errors'] or 'none')
 
 if __name__ == '__main__':

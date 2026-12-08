@@ -8255,6 +8255,7 @@
   "q8c.hlNone": "Bu sayfada vurgu yok",
   "q8c.hlClrQ": "Görünen sayfadaki tüm vurgular silinsin mi?",
   "chg.3214": "Kuran, kaydettikleriniz (20 iyileştirme): işaretler, etiketler, bağlantılar ve bölümler sayılarıyla tek pencerenin sekmeleri; mushaf araçlarına «Kaydettiklerim», «sonraki / önceki işaret» ve «sonraki / önceki bölüm» eklendi. İşaretler: en yeni, mushaf veya renk sırası, arama, her birine not, «buraya taşı», önce Hicri sonra Miladi tarih ve renk başına sayı. Etiketler: her yerde yeniden adlandırma, iki etiketi birleştirme, etiket başına renk, kullanıma veya alfabeye göre sıra; son etiketiniz ayet çubuğunda tek dokunuş. Bağlantılar: arama ve geri alınabilir silme. Bölümler: tüm surelerin bölümleri tek listede, metin olarak kopyalanır. Vurgu kalemi: son çizgiyi geri alma (ve Ctrl+Z) ve sayfayı temizleme.",
+  "chg.3215": "Küçük hız iyileştirmeleri: Thabat açılırken ve Bugün, Kütüphane ve Takvim'e geçerken sayfayı daha az kez yeniden düzenliyor; artık sayfayı çizerken değil, çizdikten sonra ölçüyor. Bilgisayarda başka bir pencere öndeyken arka plandaki hareketli ışıklar duruyor. Telefonda Kütüphane'nin yol çubuğu ilk açılışta geçerli klasörü gösteriyor.",
   "q8d.recent": "Son aramalar",
   "q8d.clear": "Temizle",
   "q8d.copy": "Sonuçları kopyala",
@@ -8275,7 +8276,7 @@
   "q8d.tdNone": "Bu surede henüz yazılmış tedebbür yok",
   "q8d.hasNote": "Not: {0}",
   "q8d.forms": "Sonuçlardaki kök biçimleri ({0}), en sık geçen önce",
-  "chg.3215": "Kuran, arama, tefsir ve tedebbür (20 iyileştirme): aramada oklar ve Enter ile gezinme, sonuçları kaynaklarıyla «Sonuçları kopyala», tırnak içindeki ifade aynen aranır, -kelime onu içeren ayetleri dışarıda bırakır, mushafta Ctrl+F aramayı açar, bir sonuca gittikten sonra küçük «Önceki / Sonraki» çubuğu, son arama alanda bekler ve son aramalar düğme olur. Tefsir: «Mushafta göster», kopya ayet metnini de taşır, Ctrl+= ve Ctrl+- yazı boyutu, son kaynak her rivayet için saklanır, aranan kelime tefsirde işaretlenir ve kullanmadığınız kaynakları gizleme. Tedebbür: ayet notunun altında kelime sayısı, Hicri son düzenleme ve «Taslak saklandı», «Sure tedebbürü» aracı ve notlu ayetin üzerine gelince notun adı. Kök araması: kökün biçimleri en sık geçen önce, her biri bir süzgeç."
+  "chg.3216": "Kuran, arama, tefsir ve tedebbür (20 iyileştirme): aramada oklar ve Enter ile gezinme, sonuçları kaynaklarıyla «Sonuçları kopyala», tırnak içindeki ifade aynen aranır, -kelime onu içeren ayetleri dışarıda bırakır, mushafta Ctrl+F aramayı açar, bir sonuca gittikten sonra küçük «Önceki / Sonraki» çubuğu, son arama alanda bekler ve son aramalar düğme olur. Tefsir: «Mushafta göster», kopya ayet metnini de taşır, Ctrl+= ve Ctrl+- yazı boyutu, son kaynak her rivayet için saklanır, aranan kelime tefsirde işaretlenir ve kullanmadığınız kaynakları gizleme. Tedebbür: ayet notunun altında kelime sayısı, Hicri son düzenleme ve «Taslak saklandı», «Sure tedebbürü» aracı ve notlu ayetin üzerine gelince notun adı. Kök araması: kökün biçimleri en sık geçen önce, her biri bir süzgeç."
  },
  "extra": {
   "Muslim World League": "Müslüman Dünya Birliği",

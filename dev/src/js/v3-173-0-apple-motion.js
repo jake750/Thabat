@@ -7,7 +7,14 @@
    «أقل حركة» (html.rmotion) is left as it was: plain fades. */
 const APM={pt:null,fl:{},seen:new WeakSet(),cal:null,na:Element.prototype.animate};
 const apmRM=()=>document.documentElement.classList.contains('rmotion');
-function apmCurve(n){return(getComputedStyle(document.documentElement).getPropertyValue('--apm-'+n)||'').trim()||'cubic-bezier(.22,1,.36,1)'}
+function apmCurve(n){return apmCurveCss(n)||(getComputedStyle(document.documentElement).getPropertyValue('--apm-'+n)||'').trim()||'cubic-bezier(.22,1,.36,1)'}
+/* 3.215 (speed list 2): the curve is read from the :root rules' text (the last one that applies wins, as in the page) instead of the
+   computed style, which made the browser work out the styles of the whole page in the middle of the start-up or a theme change */
+function apmCurveCss(n){try{const k='--apm-'+n;let v='';
+  for(const r of cssStyleRules()){if(r.selectorText!==':root')continue;const x=r.style.getPropertyValue(k).trim();if(!x)continue;let ok=true;
+    for(let p=r.parentRule;p&&ok;p=p.parentRule){const c=p.conditionText;if(c==null)continue;ok=p.constructor.name==='CSSSupportsRule'?CSS.supports(c):p.constructor.name==='CSSMediaRule'?matchMedia(c).matches:true}
+    if(ok&&(!/^linear\(/.test(x)||CSS.supports('transition-timing-function',x)))v=x}
+  return v}catch(e){return''}}
 function apmAnim(el,kf,o){try{return APM.na.call(el,kf,Object.assign({easing:APM.sm||apmCurve('smooth')},o))}catch(e){try{return APM.na.call(el,kf,{duration:o.duration,fill:o.fill})}catch(x){}}}
 
 /* (1) retime the style sheets */

@@ -8,3 +8,4 @@ setInterval(()=>{rollover();if(todayKey()!==curKey)renderToday();renderTimer();
   checkPrayers();checkQuran();checkAdhRem()},1000);
 setTimeout(()=>autoBackup(),8000);setInterval(()=>autoBackup(),6*36e5);maybeTour();takeOpen();
 setInterval(()=>folderBackup(),5*6e4);
+bootFlush();   /* 3.215: the size reads kept while the app started, all at once (helpers.js) */

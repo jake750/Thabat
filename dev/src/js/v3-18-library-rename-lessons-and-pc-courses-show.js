@@ -35,7 +35,7 @@ function lpathHTML(){const segs=lpathSegs(),rtl=document.documentElement.dir==='
 function lpathMount(){const box=$('#libBox');if(!box)return;const old=$('#lpath');if(old)old.remove();box.insertAdjacentHTML('afterbegin',lpathHTML());
   $('#lpBack').onclick=()=>lnavGo(-1);$('#lpFwd').onclick=()=>lnavGo(1);
   $$('#lpath button[data-lpath]').forEach(b=>b.onclick=()=>{const k=b.dataset.lpath;LIB.open=k==='root'?null:k;LIBX.q='';renderLib();const m=$('main');if(m)m.scrollTop=0});
-  const sg=$('#lpath .lpsegs');if(sg)sg.scrollLeft=document.documentElement.dir==='rtl'?-sg.scrollWidth:sg.scrollWidth}
+  const sg=$('#lpath .lpsegs');if(sg)readSoon('lpath',()=>{if(sg.isConnected)sg.scrollLeft=document.documentElement.dir==='rtl'?-sg.scrollWidth:sg.scrollWidth})}   /* 3.215: after the drawing */
 /* outermost renderLib: record the step, apply names, draw the path */
 {const _rl=renderLib;renderLib=function(){const o=String(LIB.open||'');if(LNAV.cur!==undefined&&o!==LNAV.cur&&!LNAV.jump){LNAV.back.push(LNAV.cur);if(LNAV.back.length>60)LNAV.back.shift();LNAV.fwd=[]}LNAV.cur=o;
   const r=_rl();try{lrnPaint();lpathMount()}catch(e){console.error(e)}return r}}

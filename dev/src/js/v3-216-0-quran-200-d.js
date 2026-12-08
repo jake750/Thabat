@@ -1,4 +1,4 @@
-/* ============ v3.215.0 Quran list of 200, group D (61–80): search, tafsir, tadabbur (prefix q8d) ============
+/* ============ v3.216.0 Quran list of 200, group D (61–80): search, tafsir, tadabbur (prefix q8d) ============
    61 ↑/↓ and Enter move through the search results  62 «copy the results» with their references  63 "a phrase" in quotes is found as written
    64 -word leaves out ayat that have it  65 (the count was already live) Ctrl+F on the mushaf opens the Quran search
    66 after a jump, a small bar steps to the next / previous result  67 the last search waits in the field, selected

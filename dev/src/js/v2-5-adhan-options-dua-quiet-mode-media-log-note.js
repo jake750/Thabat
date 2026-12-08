@@ -60,11 +60,12 @@ function notesDrag(root){if(root._dg)return;root._dg=1;let D=null;
     let i=ids.length;for(const n of sortNotes(NOTES().filter(n=>!ids.includes(n.id))))n.ord=base-(i++)*1000;save();setTimeout(()=>{renderNotes();renderDayNotes($('#todayNotes'),todayKey())},0)};
   window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end)}
 /* notes masonry: no gaps, but read row by row (1 2 3 / 4 5 6) */
-function notesCols(root){const W=root.clientWidth||root.getBoundingClientRect().width||0;if(MOB.matches)return W<300?1:2;return Math.max(1,Math.min(4,Math.floor((W+14)/(230+14))))}
+function notesCols(root){const W=root._w||root.clientWidth||root.getBoundingClientRect().width||0;   /* 3.215: _w = the width its ResizeObserver saw last */
+  if(MOB.matches)return W<300?1:2;return Math.max(1,Math.min(4,Math.floor((W+14)/(230+14))))}
 function notesMasonry(root){if(!root)return;const cards=[...root.querySelectorAll('.ncard[data-note]')];if(!cards.length){root._n=0;return}
   cards.forEach((c,i)=>{if(c.dataset.i==null)c.dataset.i=i});cards.sort((a,b)=>a.dataset.i-b.dataset.i);
   const n=notesCols(root),cols=Array.from({length:n},()=>{const d=document.createElement('div');d.className='ncol';return d});cards.forEach((c,i)=>cols[i%n].append(c));root.replaceChildren(...cols);root._n=n;
-  if(!root._ro&&window.ResizeObserver){root._ro=new ResizeObserver(()=>{if(root._n&&notesCols(root)!==root._n)notesMasonry(root)});root._ro.observe(root)}}
+  if(!root._ro&&window.ResizeObserver){root._ro=new ResizeObserver(()=>{root._w=root.clientWidth;if(root._n&&notesCols(root)!==root._n)notesMasonry(root)});root._ro.observe(root)}}
 function notesDropOrder(root,d){const all=[...root.querySelectorAll('.ncard[data-note]')].sort((a,b)=>a.dataset.i-b.dataset.i).map(x=>x.dataset.note),me=d.c.dataset.note,rest=all.filter(x=>x!==me);
   const col=d.ph.parentNode,cols=[...root.querySelectorAll(':scope>.ncol')],ci=cols.indexOf(col);if(ci<0)return all;
   let r=0;for(const x of col.children){if(x===d.ph)break;if(x!==d.c&&x.matches('.ncard[data-note]'))r++}
