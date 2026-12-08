@@ -11,6 +11,7 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 - Note templates stay off until he reviews alternatives one by one.
 - Quran list (2026-11-30, `dev/lists/2026-11-30-quran-list.md`): he picked all but 31; groups A→G shipped 3.191–3.197, item 15 layout «ب» 3.198, 86 tajweed V4 fonts 3.199 (runtime only; offline copies need his Quran Foundation Developer Console account + credit).
 - Quran settings list (2026-11-30, `dev/lists/2026-11-30-quran-settings-list.md`): he picked all but 7; order A→I at its end. A (window: search, sections, preview, reset, gear, key O) shipped 3.200; B display 16–29 shipped 3.201 (`S.quran.vw`, prefix `qbv`); C mushaf bar 30–41 shipped 3.202 (`S.quran.bar`, prefix `qcb`); D ayah bar 42–57 shipped 3.203 (`S.quran.ayb`, prefix `qdb`); E wird 58–68 shipped 3.204 (prefix `qwe`); F hifz 69–81 shipped 3.205 (prefix `qhf`); G reminders 82–89 shipped 3.206 (`S.quran.rmx`, prefix `qrm`); H sync, transfer, restore 90–97 shipped 3.207 (`QKP_G`: every new Quran setting goes in it; prefix `qkp`); I 98–100 shipped 3.208 (prefix `qfq`): list complete.
+- Quran list of 200 (2026-12-08, `dev/lists/2026-12-08-quran-200-list.md`): all shipped 3.212–3.222 (prefix `q8a`…`q8j`, substitutions at the list's end, notes in the archive); `python dev/qtest.py` = Quran smoke test.
 - Untested on his devices: most of 3.125+; all Mac parts (never run on a real Mac); all Linux parts (3.186–3.187, tested only in Git Bash with fakes; GNOME/KDE top bar never run).
 
 ## Working with the owner
