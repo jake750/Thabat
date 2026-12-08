@@ -1,0 +1,33 @@
+/* 3.220.0 Quran list of 200, group H: statistics and summary (prefix q8h) */
+.q8h{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.q8hseg{display:flex;gap:4px;padding:3px;border-radius:11px;background:color-mix(in srgb,var(--text) 6%,transparent);align-self:flex-start}
+.q8hseg button{all:unset;box-sizing:border-box;padding:5px 12px;border-radius:8px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.q8hseg button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.18)}.q8hseg button:focus-visible{outline:2px solid var(--accent)}
+.q8htl{grid-template-columns:repeat(2,minmax(0,1fr))}
+.q8hln{margin:0;font-size:12.5px;color:var(--muted)}.q8hln i{font-style:normal}.q8hln i.up{color:var(--ok,#3fb27f)}.q8hln i.dn{color:var(--danger,#e5484d)}
+.q8hc{display:flex;flex-direction:column;gap:6px;min-width:0}
+.q8hc h5{margin:0;font-size:13px}
+.q8hch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.q8hcp{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;cursor:pointer;color:var(--muted)}
+.q8hcp .uic{width:13px;height:13px}.q8hcp:hover,.q8hcp:focus-visible{color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
+.q8hb{display:flex;align-items:flex-end;gap:4px;height:124px;padding-top:16px}
+.q8hb>div{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;position:relative}
+.q8hb i{display:block;width:72%;max-width:28px;height:var(--h);min-height:0;border-radius:5px 5px 2px 2px;background:var(--accent);opacity:.85}
+.q8hb small{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.q8hb em{position:absolute;top:-15px;font-style:normal;font-size:9.5px;color:var(--muted)}
+.q8hy{display:grid;grid-template-rows:repeat(7,10px);grid-auto-flow:column;grid-auto-columns:10px;gap:2px;overflow-x:auto;padding-bottom:4px;direction:ltr;scrollbar-width:none}
+.q8hy::-webkit-scrollbar{display:none}
+.q8hy i,.q8hyl i{display:block;width:10px;height:10px;border-radius:2px;background:color-mix(in srgb,var(--text) 8%,transparent)}
+.q8hy i.pad{visibility:hidden}
+.q8hy i.l1,.q8hyl i.l1{background:color-mix(in srgb,var(--accent) 30%,transparent)}.q8hy i.l2,.q8hyl i.l2{background:color-mix(in srgb,var(--accent) 52%,transparent)}
+.q8hy i.l3,.q8hyl i.l3{background:color-mix(in srgb,var(--accent) 76%,transparent)}.q8hy i.l4,.q8hyl i.l4{background:var(--accent)}
+.q8hyl{display:flex;align-items:center;gap:3px;font-size:10.5px;color:var(--muted)}
+.q8hlist{display:flex;flex-direction:column;gap:3px}.q8hlist>div{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:3px 6px;border-radius:7px}.q8hlist>div:nth-child(odd){background:color-mix(in srgb,var(--text) 5%,transparent)}
+.q8hjz{display:flex;flex-wrap:wrap;gap:5px}.q8hjz .chip{min-height:26px;padding:0 9px}
+#qCard.q8hfold .qchk,#qCard.q8hfold .qprog,#qCard.q8hfold .wqtools{display:none!important}
+#qCard h3 .q8hfb{margin-inline-start:4px}#qCard h3 .q8hfb .uic{width:14px;height:14px}
+.q8hone{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.q8hhz{display:block;font-size:11.5px;color:var(--muted)}
+#cal .cell{position:relative}
+.q8hdot{position:absolute;bottom:3px;inset-inline-start:4px;width:6px;height:6px;border-radius:50%;background:var(--accent);transform:scale(var(--s));pointer-events:none}
+.q8hdd{margin-top:8px;font-size:12.5px}.q8hdd p{margin:3px 0}
