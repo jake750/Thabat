@@ -1,0 +1,18 @@
+/* 3.219.0 Quran list of 200, group G: khatma and wird (prefix q8g) */
+.q8gnm{font-weight:400;color:var(--muted)}
+.q8gk{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.q8gst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.q8gst span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border-radius:11px;background:color-mix(in srgb,var(--text) 5%,transparent);min-width:0}
+.q8gst b{font-size:16px}.q8gst small{font-size:11px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+.q8gbt{display:flex;flex-wrap:wrap;gap:6px}.q8gbt .uic{width:13px;height:13px}
+.q8gnt{margin:0;font-size:12.5px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.q8gps{margin:0;display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--accent)}.q8gps .uic{width:14px;height:14px}
+.q8gpl{display:flex;flex-direction:column;gap:4px}
+.q8gpl>div{display:flex;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:9px;font-size:13px}.q8gpl>div:nth-child(odd){background:color-mix(in srgb,var(--text) 5%,transparent)}
+.q8gw{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:4px}
+.q8gw span{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;color:var(--muted)}.q8gw .uic{width:12px;height:12px}
+.q8gt,.q8gy{font-size:11.5px;color:var(--muted);margin-top:3px}.q8gy .link{font-size:11.5px}
+.q8gkr{position:relative}.q8gkh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.q8gdel{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;color:var(--muted);cursor:pointer}
+.q8gdel .uic{width:14px;height:14px}.q8gdel:hover,.q8gdel:focus-visible{color:var(--danger,#e5484d);background:color-mix(in srgb,var(--danger,#e5484d) 12%,transparent)}
+.q8gkr i{font-style:normal}.q8gkr i.up{color:var(--ok,#3fb27f)}.q8gkr i.dn{color:var(--danger,#e5484d)}
