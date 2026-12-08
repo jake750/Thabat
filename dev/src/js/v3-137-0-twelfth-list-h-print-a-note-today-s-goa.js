@@ -3,7 +3,7 @@
 async function nprPrint(){if(!NE)return;neRead();const n=NE,title=n.title||t('nwd.untitled'),dt=new Date(n.updated||n.at||Date.now());
   let imgs='';for(const id of (n.imgs||[]).slice(0,24)){try{const d=await nImg(id);if(d)imgs+=`<img src="${d}">`}catch(e){}}
   const fl=$('link[rel=stylesheet][href*="fonts.googleapis.com/css"]'),font=getComputedStyle(document.body).fontFamily,rtl=document.documentElement.dir==='rtl';
-  const html=`<!doctype html><html dir="${rtl?'rtl':'ltr'}" lang="${LANG}"><head><meta charset="utf-8"><title>${esc(title)}</title>${fl?`<link rel="stylesheet" href="${esc(fl.href)}">`:''}<style>
+  const html=`<!doctype html><html dir="${rtl?'rtl':'ltr'}" lang="${LANG}"><head><meta charset="utf-8"><title>${esc(title)}</title>${fl?`<link rel="stylesheet" href="${esc(fl.href)}">`:($('#thFont')?`<style>${$('#thFont').textContent}</style>`:'')}<style>
 @page{margin:18mm 16mm}*{box-sizing:border-box}body{font-family:${font};color:#111;background:#fff;font-size:12.5pt;line-height:1.75;margin:0}
 h1{font-size:21pt;margin:0 0 2mm;line-height:1.35}.npm{color:#666;font-size:10pt;border-bottom:1px solid #ccc;padding-bottom:3mm;margin-bottom:6mm}
 .nh1,.nh2,.nh3,.nh4{font-weight:700;margin:5mm 0 2mm;break-after:avoid}.nh1{font-size:17pt}.nh2{font-size:15pt}.nh3{font-size:13.5pt}.nh4{font-size:12.5pt}

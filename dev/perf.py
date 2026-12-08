@@ -4,6 +4,7 @@ start-up, every page switch and idle cost. Never touches his real helper/library
   python dev/perf.py                 # phone 411x860, CPU 4x slower, the built Thabat/Thabat.html
   python dev/perf.py --cpu 6 --pc    # PC 1536x832 (1920x1040 at 125 %)
   python dev/perf.py --file dev/src_vprev.html --tier lite --out before.json
+  python dev/perf.py --start --ab old.html Thabat/Thabat.html --runs 9   # 3.223: until the start-up screen closes, old and new in turn
 Prints a table (3.215: «lays» = page lay-outs per switch; many means code measures in the middle of drawing); --out saves JSON so two runs can be compared with --cmp a.json b.json."""
 import argparse, json, pathlib, statistics, sys
 from playwright.sync_api import sync_playwright
@@ -112,6 +113,45 @@ def show(r, label=''):
         print(f"{v:8} {x.get('switchMs', ''):>7} {x.get('scriptMs', ''):>7} {x.get('styleMs', ''):>6} {x.get('layoutMs', ''):>7} {x.get('longTaskMs', ''):>6} {x.get('p50', ''):>5} {x.get('p95', ''):>6} {x.get('max', ''):>6} {x.get('janky', ''):>5} {x.get('layouts', ''):>5}")
     print('running animations at idle:', r['idle'].get('anims'), '| errors:', r['errors'] or 'none')
 
+START_KEYS = ('read', 'screen', 'appStart', 'appEnd', 'closed', 'busyAfter')
+
+def start_runs(a, files, runs):
+    """3.223 (start list 8): the wait he feels: from opening until the start-up screen closes, run after run, the files taken in
+    turn (timings on one PC vary by ±40 %, so only medians of alternating runs say anything). Same data and CPU slowdown as run()."""
+    out = {f: [] for f in files}
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        vp = {'width': 1536, 'height': 832} if a.pc else {'width': 411, 'height': 860}
+        ctx = b.new_context(viewport=vp, device_scale_factor=1.25 if a.pc else 2.625, is_mobile=not a.pc, has_touch=not a.pc, locale='ar')
+        ctx.route('**/127.0.0.1:478*/**', lambda r: r.abort()); ctx.route('http://localhost:478*/**', lambda r: r.abort())
+        pg = ctx.new_page(); cdp = ctx.new_cdp_session(pg)
+        pg.add_init_script("window.__LT=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())__LT.push([e.startTime,e.duration])}).observe({type:'longtask',buffered:true})}catch(e){}"
+                           + ("localStorage.setItem('thabat.perf',%s);" % json.dumps(a.tier) if a.tier else ''))
+        READY = 'typeof S==="object"&&typeof showView==="function"&&document.querySelector(".view.on")'
+        for f in files:   # each file gets the same data once (file:// pages share their storage)
+            url = (ROOT / f).resolve().as_uri()
+            if a.data:
+                cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1})
+                pg.goto(url, wait_until='load'); pg.wait_for_function(READY, timeout=60000)
+                pg.evaluate('''d=>{S=deepMerge(structuredClone(DEF),JSON.parse(d));S.welcomed=true;S.setupDone=true;S.tourDone=true;save();try{flushSave()}catch(e){}}''', pathlib.Path(a.data).read_text(encoding='utf-8'))
+                pg.wait_for_timeout(2000)
+            break
+        cdp.send('Emulation.setCPUThrottlingRate', {'rate': a.cpu})
+        for i in range(runs):
+            for f in files:
+                pg.goto((ROOT / f).resolve().as_uri(), wait_until='commit')
+                pg.wait_for_function('window.__thSplT', timeout=60000, polling=50); pg.wait_for_timeout(1200)
+                x = pg.evaluate("""(()=>{const n=performance.getEntriesByType('navigation')[0],P={};for(const e of performance.getEntriesByType('paint'))P[e.name]=e.startTime;
+                  const T=window.__TH_T||{},c=window.__thSplT;return {read:n.responseEnd,screen:P['first-contentful-paint']||0,appStart:T.a,appEnd:T.b,closed:c,
+                  busyAfter:__LT.filter(x=>x[0]>=T.b-5&&x[0]<=c).reduce((s,x)=>s+x[1],0)}})()""")
+                out[f].append({k: round(v or 0) for k, v in x.items()})
+        b.close()
+    print(f"until the start-up screen closes, {runs} alternating runs, CPU {a.cpu}x, {'PC' if a.pc else 'phone'} (medians; busyAfter = long tasks between the app's end and the close)")
+    print(f"{'':12}" + ''.join(f'{k:>11}' for k in START_KEYS))
+    for f in files:
+        print(f"{pathlib.Path(f).name[:12]:12}" + ''.join(f"{round(statistics.median(r[k] for r in out[f])):>11}" for k in START_KEYS))
+    return out
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--file', default='Thabat/Thabat.html')
@@ -120,10 +160,15 @@ if __name__ == '__main__':
     ap.add_argument('--tier', default='', help='auto|full|mid|lite (thabat.perf)')
     ap.add_argument('--out'); ap.add_argument('--shot'); ap.add_argument('--novsync', action='store_true')
     ap.add_argument('--cmp', nargs=2); ap.add_argument('--nogpu', action='store_true')
+    ap.add_argument('--start', action='store_true', help='3.223: only the start-up, until the start-up screen closes')
+    ap.add_argument('--ab', nargs=2, metavar=('OLD', 'NEW'), help='3.223: two built pages measured in turn (with --start)')
+    ap.add_argument('--runs', type=int, default=7)
     ap.add_argument('--data', default=str(ROOT / 'thabat-backup-2026-10-26.json') if (ROOT / 'thabat-backup-2026-10-26.json').exists() else '', help='a backup JSON loaded before measuring (local only)')
     a = ap.parse_args()
     if a.cmp:
         for f in a.cmp: show(json.load(open(f, encoding='utf-8')), f)
         sys.exit()
+    if a.start or a.ab:
+        start_runs(a, a.ab or [a.file], a.runs); sys.exit()
     r = run(a); show(r, a.file)
     if a.out: json.dump(r, open(a.out, 'w', encoding='utf-8'), indent=1)

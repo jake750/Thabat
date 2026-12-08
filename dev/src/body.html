@@ -19,11 +19,13 @@ html.rmotion #thSplash .tsb i{animation:tsFade 1.4s ease-in-out infinite alterna
 <div id="thSplash" role="progressbar" aria-busy="true"><div class="tsl">ثبات</div><div class="tsb"><i></i></div><div class="tsc" dir="ltr">created by jake750_</div></div>
 <script>/* 3.174: the start-up screen closes once the first page is built, the browser has had a quiet moment and the font is in (each wait has a limit); it never stays longer than 12 s */
 (function(){var el=document.getElementById('thSplash'),B=window.__thBoot,done=false;try{if(B&&B.lang&&B.lang!=='ar')el.firstChild.textContent='Thabat';el.setAttribute('aria-label',B&&B.lang&&B.lang!=='ar'?'Loading':'جارٍ التحميل')}catch(e){}
-  var close=function(){if(done)return;done=true;window.__thSplT=performance.now();el.classList.add('out');setTimeout(function(){el.remove()},450)};
-  window.thSplashEnd=function(){if(done)return;var n=0,step=function(){if(++n<3)return;var f=function(){var k=false,g=function(){if(!k){k=true;close()}};try{requestAnimationFrame(function(){requestAnimationFrame(g)})}catch(e){}setTimeout(g,120)};
+  var close=function(){if(done)return;done=true;window.__thSplT=performance.now();el.classList.add('out');try{document.dispatchEvent(new Event('thsplashclosed'))}catch(e){}setTimeout(function(){el.remove()},450)};
+  window.thSplashEnd=function(){if(done)return;var n=0,step=function(){if(++n<2)return;var f=function(){var k=false,g=function(){if(!k){k=true;close()}};try{requestAnimationFrame(function(){requestAnimationFrame(g)})}catch(e){}setTimeout(g,120)};
       try{if(document.fonts&&document.fonts.status!=='loaded'){var w=false,h=function(){if(!w){w=true;f()}};document.fonts.ready.then(h,h);setTimeout(h,700)}else f()}catch(e){f()}};
-    /* (1) the work the app left for its first quiet moment (2) at least a short look at the screen so it never just blinks */
-    try{(window.requestIdleCallback||function(c){setTimeout(c,1)})(step,{timeout:500})}catch(e){step()}setTimeout(step,0);setTimeout(step,Math.max(0,280-(performance.now()-(window.__thSpl0||0))))};
+    /* (1) the app's first page is built (2) at least a short look at the screen so it never just blinks.
+       3.223 (start list 4): it no longer waits for the browser's first quiet moment (up to 0.5 s); work that can wait for the
+       screen to close listens for «thsplashclosed» (afterSplash, v3-222-0-start.js) */
+    setTimeout(step,0);setTimeout(step,Math.max(0,280-(performance.now()-(window.__thSpl0||0))))};
   window.__thSpl0=performance.now();setTimeout(close,12000)})();</script>
 <div id="aurora"><i></i><i></i><i></i></div>
 <div class="app">
