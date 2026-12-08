@@ -1,0 +1,22 @@
+/* 3.212.0 Quran list of 200, group A: the page and reading (prefix q8a) */
+.qpage .qf{position:relative}
+.qpage .q8tq{position:absolute;inset-inline-end:8px;bottom:100%;font-size:15px;line-height:1.5;color:color-mix(in srgb,currentColor 62%,transparent);white-space:nowrap}
+html.qfs.q8nocur,html.qfs.q8nocur *{cursor:none!important}
+.q8num{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9500;display:flex;align-items:baseline;gap:10px;padding:10px 16px;border-radius:16px;background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.28);animation:q8pop .28s var(--bub,ease-out)}
+.q8num b{font-size:22px;font-variant-numeric:tabular-nums}.q8num span{font-size:13px}.q8num small{font-size:11px;color:var(--muted)}
+@keyframes q8pop{from{opacity:0;transform:translateX(-50%) scale(.9)}}
+.q8slw{position:fixed;left:50%;bottom:14px;transform:translate(-50%,12px);width:min(640px,calc(100vw - 40px));z-index:9400;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s var(--apm-out,ease-out)}
+.q8slw.on,.q8slw.drag{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.q8slw input{width:100%;accent-color:var(--accent);height:28px}
+.q8slw output{font-size:13px;padding:4px 12px;border-radius:12px;background:var(--panel);color:var(--text);border:1px solid var(--line);opacity:0;transition:opacity .2s}
+.q8slw.drag output{opacity:1}
+.qpage .qh{position:relative}
+.q8bdg{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:10.5px;line-height:1;padding:3px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);white-space:nowrap}
+.q8bdg.h{background:color-mix(in srgb,#22a35a 16%,transparent);color:#22a35a}
+.q8bdg .uic{width:12px;height:12px}
+.qpage .qh>span.q8jz{cursor:pointer;border-radius:6px}.qpage .qh>span.q8jz:hover{text-decoration:underline;text-underline-offset:3px}
+.q8wp{position:absolute;top:0;inset-inline:0;height:3px;z-index:3;background:color-mix(in srgb,var(--text) 8%,transparent);border-radius:3px;overflow:hidden}
+.q8wp i{display:block;height:100%;background:var(--accent);border-radius:inherit;transition:width .5s var(--apm-out,ease-out)}
+.q8wp.full i{background:#22a35a}
+#mushaf{position:relative}
+@media (prefers-reduced-motion:reduce){.q8num,.q8slw{animation:none;transition:none}.q8wp i{transition:none}}
