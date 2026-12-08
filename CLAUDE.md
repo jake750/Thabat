@@ -1,13 +1,13 @@
 # Thabat (ثبات): guide for Claude
 
 Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HTML file (no framework, works from `file://`) + Android WebView shell + Windows helper.
-- Version: **3.214.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 47, bridge 15.
+- Version: **3.215.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 47, bridge 15.
 - History, design notes per release, finished lists and **rejected suggestions** are in `CLAUDE_ARCHIVE.md` — grep it, never load it whole.
 
 ## Active
 - Today chips, option A (time-aware strip + «المزيد N»): in the web demo only (`dev/modules/smartchips.js`); he wants it in the app later, ask before moving it.
 - Languages: Turkish shipped (3.171). The rest wait until he asks, then one release each: id, ur, fr, fa, ms, bn, de, es, it, zh, ja (ur, fa are RTL).
-- Waiting on him: font choice (Plex / Noto Kufi / Readex Pro / Tajawal / Almarai); logo idea (then items 181 icon, 183 About page); takbir wording; Quran content sources (asbab an-nuzul, mutashabihat, qira'at); Google Cloud OAuth client for two-way Google Calendar; support e-mail (`SUPPORT_EMAIL`, `store/privacy.html`).
+- Waiting on him: font choice (Plex / Noto Kufi / Readex Pro / Tajawal / Almarai); logo pick from `branding/logo-concepts/index.html` (50 ideas + top-5 kits, 2026-12-01; app logo unchanged until he picks; then items 181 icon, 183 About page); takbir wording; Quran content sources (asbab an-nuzul, mutashabihat, qira'at); Google Cloud OAuth client for two-way Google Calendar; support e-mail (`SUPPORT_EMAIL`, `store/privacy.html`).
 - Note templates stay off until he reviews alternatives one by one.
 - Quran list (2026-11-30, `dev/lists/2026-11-30-quran-list.md`): he picked all but 31; groups A→G shipped 3.191–3.197, item 15 layout «ب» 3.198, 86 tajweed V4 fonts 3.199 (runtime only; offline copies need his Quran Foundation Developer Console account + credit).
 - Quran settings list (2026-11-30, `dev/lists/2026-11-30-quran-settings-list.md`): he picked all but 7; order A→I at its end. A (window: search, sections, preview, reset, gear, key O) shipped 3.200; B display 16–29 shipped 3.201 (`S.quran.vw`, prefix `qbv`); C mushaf bar 30–41 shipped 3.202 (`S.quran.bar`, prefix `qcb`); D ayah bar 42–57 shipped 3.203 (`S.quran.ayb`, prefix `qdb`); E wird 58–68 shipped 3.204 (prefix `qwe`); F hifz 69–81 shipped 3.205 (prefix `qhf`); G reminders 82–89 shipped 3.206 (`S.quran.rmx`, prefix `qrm`); H sync, transfer, restore 90–97 shipped 3.207 (`QKP_G`: every new Quran setting goes in it; prefix `qkp`); I 98–100 shipped 3.208 (prefix `qfq`): list complete.
@@ -72,4 +72,5 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 - Scrollbars (3.209.4): never `scrollbar-width:thin`/`scrollbar-color` on a scroll area (Chrome then draws its native bar with arrows); use the global pill or `none`.
 - Writing a CSSOM rule (even the same value) rebuilds all ~8,000 rules on the next style read (3.210): passes over the app's rules use `cssSheetRules`/`cssStyleRules` and write only via `cssPut`/`cssDrop` (`v3-210-0`); new start-up passes go in `cssBatch`.
 - Never set `currentTime`/`startTime` on a CSS animation in a loop: each set forces a full restyle (3.189: glass light moved to `el.animate()` + `orbTick`).
+- Size reads (getBoundingClientRect, clientWidth, getComputedStyle) inside a render force a full layout: put them in `readSoon(key,fn)` (next frame) / `bootLater` (3.215, helpers.js); perf.py's `lays` column shows the count per page.
 - Mihrab card style puts «…» outside the card header on purpose: header measurements (overflow, two-row switch) must exclude it.

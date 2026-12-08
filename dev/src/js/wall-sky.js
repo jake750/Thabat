@@ -63,7 +63,7 @@ function placeCalSky(){const wrap=$('#calSkyWrap'),sky=$('#calSky');if(overBrick
     if(q.mp>=0)put(R,q.mp===8?12:11,k,'csm'+(q.mp===8?' full':''),moonSVG(q.mp),t('sky.tip',ds,fmtHM(tot)));
     for(let i=0;i<q.stars;i++)put(R,+(5+R()*3).toFixed(1),k,'cst',STAR_SVG,t('sky.tip',ds,fmtHM(tot)))}
   sky.innerHTML=h;$$('#calSky [data-k]').forEach(e=>e.onclick=()=>{selKey=e.dataset.k;renderCal()})}
-let calSkyRaf=0;new ResizeObserver(()=>{cancelAnimationFrame(calSkyRaf);calSkyRaf=requestAnimationFrame(placeCalSky)}).observe($('#calSkyWrap'));
+new ResizeObserver(()=>readSoon('placeCalSky',()=>placeCalSky())).observe($('#calSkyWrap'));   /* 3.215: shared frame batch */
 function badge(txt){const b=$('#gbadge');b.textContent=txt;b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
 function softNote(title,body,icon='🌙',ms=9000){const n=document.createElement('div');n.className='softnote';n.innerHTML=`<span class="ic">${icon}</span><div><b>${esc(title)}</b>${esc(body)}</div>`;n.onclick=()=>n.remove();document.body.append(n);setTimeout(()=>n.remove(),ms)}
 function celebrate(title,body,bal){$('#celT').textContent=title;$('#celP').textContent=body;$('#celB').textContent=bal||'';const c=$('#celebrate');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');chime(2);clearTimeout(celebrate._t);celebrate._t=setTimeout(()=>c.classList.remove('on'),4700)}

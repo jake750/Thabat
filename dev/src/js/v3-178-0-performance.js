@@ -37,4 +37,4 @@ setTimeout(()=>{try{perfOffscan()}catch(e){}},2500);
 
 /* (7, 9) the Today event strip measured itself (scroll width + computed direction) up to three times per Today redraw and on
        every resize: now once per frame at most, when the browser lays out anyway */
-{const _ep=evfPaint;let q=0;evfPaint=function(){if(q)return;q=requestAnimationFrame(()=>{q=0;_ep()})}}
+{const _ep=evfPaint;evfPaint=function(){readSoon('evfPaint',_ep)}}   /* 3.215: the shared frame batch (helpers.js) */

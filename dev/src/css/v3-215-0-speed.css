@@ -1,0 +1,4 @@
+/* ============ v3.215.0 his speed list 2026-12-08, item 9: the PC window in the background ============ */
+/* The three slow lights behind the glass (#aurora) cost the browser work every frame; while another window is in front nobody
+   watches them, so they wait where they are and go on when the window comes back (html.pgblur, set in v3-215-0-speed.js). */
+html.pgblur #aurora i{animation-play-state:paused!important}

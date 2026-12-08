@@ -2,6 +2,17 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 /* 3.171: the start-up picture of Today (3.170, #tdSnap) copies its classes (.grid, .stack…) without ids, so layout code that looks for «#v-today .grid>.stack» found the copy first: on a wide PC the three-column pass moved the timer and task cards into it and they went away with it. It goes as soon as the app runs; nothing is painted before the real Today is drawn. */
 try{const sn=document.getElementById('tdSnap');if(sn){sn.remove();const v=document.getElementById('v-today');if(v)v.classList.remove('m16snap')}}catch(e){}
+/* 3.215 (his speed list 2026-12-08, items 1 and 4-8): code that reads sizes (getBoundingClientRect, clientWidth, computed style)
+   in the middle of drawing makes the browser lay the whole page out again, ~40 times while the app starts. While the app script
+   runs, such reads wait in BOOTM.q and run together at its end (bootFlush in loop.js); later they wait for the next frame
+   (readSoon: one batch per frame, before it is painted, so nothing is seen in between). The same key keeps only its last call. */
+const BOOTM={on:true,q:new Map()};
+function bootLater(k,fn){if(!BOOTM.on)return false;BOOTM.q.delete(k);BOOTM.q.set(k,fn);return true}
+function bootFlush(){if(!BOOTM.on)return;BOOTM.on=false;const l=[...BOOTM.q.values()];BOOTM.q.clear();for(const f of l){try{f()}catch(e){console.error(e)}}}
+setTimeout(bootFlush,0);   /* in case a part stops the script before loop.js */
+function readSoon(k,fn){if(bootLater(k,fn))return;const R=readSoon,Q=R.q||(R.q=new Map());Q.delete(k);Q.set(k,fn);if(R.s)return;R.s=1;
+  const run=()=>{if(!R.s)return;R.s=0;const l=[...Q.values()];Q.clear();for(const f of l){try{f()}catch(e){console.error(e)}}};
+  try{requestAnimationFrame(run)}catch(e){}setTimeout(run,120)}   /* a hidden window has no frames */
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 /* hooks: code that runs before/after a function, kept in flat lists instead of wrappers stacked one inside another.
    hookFn('name',()=>name,f=>{name=f},'pre'|'post',fn). Order is the order of registration (later 'pre' hooks run first,

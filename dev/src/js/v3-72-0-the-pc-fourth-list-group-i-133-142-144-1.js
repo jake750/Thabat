@@ -40,7 +40,7 @@ ntwApply();
 
 /* 137. the window's title bar takes the page colour (Chrome/Edge app windows read theme-color) */
 function tcPaint(){let m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.append(m)}const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();if(c)m.content=barHex(c)}
-{hookFn('applyTheme',()=>applyTheme,f=>{applyTheme=f},'post',function(){try{tcPaint()}catch(e){}})}setTimeout(tcPaint,300);
+{hookFn('applyTheme',()=>applyTheme,f=>{applyTheme=f},'post',function(){try{readSoon('tcPaint',tcPaint)}catch(e){}})}   /* 3.215: not in the middle of the theme change */setTimeout(tcPaint,300);
 
 /* 138. a small month calendar as a Today card on wide PC screens */
 function mcalRender(){const g=$('#v-today .grid');if(!g)return;const wide=PC()&&innerWidth/(uiZoom()||1)>=1450&&S.settings.miniCal!==false;let c=$('#miniCal');if(!wide){if(c)c.remove();return}
