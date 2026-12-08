@@ -1,0 +1,36 @@
+/* 3.213.0 Quran list of 200, group B: indexes and «go to» (prefix q8b) */
+.q8bblk{display:flex;flex-direction:column;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.q8bin{position:relative}
+#qbNav .q8bin input{width:100%!important;min-height:40px}
+.q8bsug{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:240px;overflow:auto;scrollbar-width:none}
+.q8bs{all:unset;box-sizing:border-box;padding:8px 10px;border-radius:10px;font-size:13px;cursor:pointer;color:var(--text)}
+.q8bs:hover,.q8bs.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.q8bs:focus-visible{outline:2px solid var(--accent)}
+.q8brow{display:flex;flex-direction:column;gap:5px}.q8brow>small{color:var(--muted);font-size:11px}
+.q8brow>div{display:flex;flex-wrap:wrap;gap:6px}
+.q8bc{display:inline-flex;align-items:center;gap:4px}.q8bc .uic{width:12px;height:12px;color:var(--accent)}
+.q8bgo{display:flex;flex-wrap:wrap;gap:6px}
+.q8bgo .btn{flex:1 1 auto;min-width:0}
+.q8bfv .uic{width:14px;height:14px}.q8bfv[aria-pressed="true"] .uic{color:var(--accent);fill:currentColor}
+.q8bix{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 8px}
+.q8bix label{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.q8bix select{min-width:0}
+.q8bfl{display:flex;gap:6px}
+.qc2l.q8bstar .qc2r{position:relative}
+.q8bst{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-inline-start:-4px;border-radius:8px;color:color-mix(in srgb,var(--text) 35%,transparent);cursor:pointer;flex:none}
+.q8bst .uic{width:15px;height:15px}.q8bst.on{color:var(--accent)}.q8bst.on .uic{fill:currentColor}
+.q8bst:hover{background:color-mix(in srgb,var(--text) 8%,transparent)}
+.q8bmm,.q8bok{display:inline-flex;margin-inline-start:6px;vertical-align:-2px}.q8bmm .uic,.q8bok .uic{width:14px;height:14px}
+.q8bmm{color:#22a35a}.q8bok{color:var(--accent)}
+.q8bjn{font-size:15px}
+.q8brw{font-size:17px;font-weight:400;line-height:1.7}
+.q8bemp{padding:6px 2px;font-size:12.5px}
+.q8bqp{min-width:240px;max-height:min(70vh,520px);overflow:auto}
+.q8bqh{display:block;padding:8px 10px 2px;color:var(--muted);font-size:11px}
+.q8bqr{display:flex;align-items:center;gap:2px}
+.q8bqr .q8bqg{flex:1;min-width:0;text-align:start}
+.q8bqx{all:unset;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;cursor:pointer;color:var(--muted);flex:none}
+.q8bqx:hover{background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}
+.q8bqx[aria-pressed="true"]{color:var(--accent)}.q8bqx .uic{width:14px;height:14px}
+.q8bqx:focus-visible{outline:2px solid var(--accent)}
+.q8bqc{color:var(--muted)!important;font-size:12px!important}
