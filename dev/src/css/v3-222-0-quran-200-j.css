@@ -1,0 +1,12 @@
+/* 3.222.0 Quran list of 200, group J: data, performance, quality (prefix q8j) */
+.q8j h4{margin:16px 0 6px;font-size:13.5px}
+.q8jcnt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.q8jcnt .chip{min-height:26px;padding:0 10px;font-size:12px}
+.q8jrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.q8jrow .btn .uic{width:14px;height:14px}
+.q8jsm{margin:4px 0;font-size:12.5px}
+.q8jlist{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto;scrollbar-width:none}
+.q8jlist::-webkit-scrollbar{display:none}
+.q8jr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:9px;background:color-mix(in srgb,var(--text) 5%,transparent);min-width:0}
+.q8jr>span{display:flex;flex-direction:column;min-width:0;font-size:12.5px}.q8jr>span small{color:var(--muted);font-size:11px}
+.q8jr>span,.q8jr>span b{overflow-wrap:anywhere}
+.q8jr i{font-style:normal;font-size:11.5px;white-space:nowrap}
+.q8jalt{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:14px}.q8jalt small{opacity:.8}
