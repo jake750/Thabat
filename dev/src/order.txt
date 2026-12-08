@@ -240,6 +240,7 @@ css/v3-210-1-search-word-highlight.css
 css/v3-210-3-theme-reveal.css
 css/v3-212-0-quran-200-a.css
 css/v3-213-0-quran-200-b.css
+css/v3-214-0-quran-200-c.css
 body.html
 js/core.js
 js/helpers.js
@@ -567,5 +568,6 @@ js/v3-210-2-qalun-pictures-mark-the-ayah.js
 js/v3-210-3-theme-reveal.js
 js/v3-212-0-quran-200-a.js
 js/v3-213-0-quran-200-b.js
+js/v3-214-0-quran-200-c.js
 js/loop.js
 tail.html

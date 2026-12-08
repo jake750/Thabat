@@ -1,0 +1,31 @@
+/* 3.214.0 Quran list of 200, group C: bookmarks, tags, links, sections, highlighter (prefix q8c) */
+.q8ctabs{display:flex;gap:4px;padding:3px;margin:0 0 10px;border-radius:12px;background:color-mix(in srgb,var(--text) 6%,transparent);overflow-x:auto;scrollbar-width:none}
+.q8ctabs::-webkit-scrollbar{display:none}
+.q8ctabs button{all:unset;box-sizing:border-box;flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 10px;border-radius:9px;font-size:12.5px;cursor:pointer;color:var(--muted);white-space:nowrap;transition:background-color .2s,color .2s}
+.q8ctabs button .uic{width:14px;height:14px}
+.q8ctabs button em{font-style:normal;font-size:10.5px;min-width:16px;padding:1px 5px;border-radius:99px;background:color-mix(in srgb,var(--text) 10%,transparent);text-align:center}
+.q8ctabs button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.q8ctabs button.on em{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
+.q8ctabs button:focus-visible{outline:2px solid var(--accent)}
+.q8cbar{display:flex;gap:8px;margin:8px 0}
+.q8cbar input{flex:1;min-width:0}.q8cbar select{flex:none;max-width:45%}
+.q8cno{display:none!important}
+.q8cnote{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:normal}
+.q8ccn{font-style:normal;font-size:10.5px;opacity:.75}
+.q8ctg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 10px;padding:8px;border-radius:12px;border:1px dashed var(--line)}
+.q8cmg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.q8ccol{display:inline-flex;gap:5px;align-items:center}
+.q8ccol button{all:unset;box-sizing:border-box;width:20px;height:20px;border-radius:50%;background:var(--c);cursor:pointer;border:2px solid transparent}
+.q8ccol button.on{border-color:var(--text)}
+.q8ccol .q8cc0{background:transparent;border:2px dashed var(--line)}.q8ccol .q8cc0.on{border-style:solid;border-color:var(--text)}
+.q8ccol button:focus-visible{outline:2px solid var(--accent)}
+.chip.q8ctc{border-color:var(--q8tc)!important;box-shadow:inset 3px 0 0 var(--q8tc)}
+[dir=rtl] .chip.q8ctc{box-shadow:inset -3px 0 0 var(--q8tc)}
+.chip.q8ctc.on{background:color-mix(in srgb,var(--q8tc) 22%,transparent)!important}
+.q8clt{display:inline-flex;align-items:center;gap:3px}.q8clt.on{color:var(--accent)}.q8clt small{font-size:10px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q8cq{width:100%;margin:4px 0 8px}
+.q8csh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 6px;font-size:14px}
+.q8csa{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.q8chl{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9300;display:flex;gap:6px;padding:6px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.28);animation:q8pop .3s var(--bub,ease-out)}
+@media (prefers-reduced-motion:reduce){.q8chl{animation:none}.q8ctabs button{transition:none}}
+@media (max-width:520px){.q8ctabs button{padding:0 6px;gap:4px;font-size:12px}.q8ctabs button .uic{display:none}}
