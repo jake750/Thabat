@@ -8494,6 +8494,7 @@
   "rdx.up": "{0}. sayfanın gücü artık: {1}",
   "rdx.sur": "{0} suresinin tamamını okudunuz: {1} kez tekrarlandı",
   "rdx.opt": "Zamanlayıcının okundu saydığı sayfa bir tekrar sayılır (her 3 tekrar gücünü artırır; tamamı okunan sure bir tekrar sayılır)",
+  "chg.32241": "Kuran istatistikleri: «okumanın bir yılı» haritası artık en son günlerde, bulunduğunuz yerde açılıyor; kaydırmanız gerekmiyor.",
   "chg.3224": "Tam ekranda okumak artık tekrar sayılıyor: zamanlayıcı bir sayfayı okundu saydığında o sayfanın tekrarına 1 eklenir. Sayfa ezberlenmişse her 3 okuma gücünü bir seviye artırır (kayıp → zayıf → orta → sağlam). Bir surenin bütün sayfaları zamanlayıcıyla okunduğunda, farklı günlerde bile, surenin tamamının tekrarına 1 eklenir. Hıfz ayarlarından kapatılabilir.",
   "chg.32232": "Mushaf tam ekran: sayfa numarası artık üst çubukta tekrarlanmıyor (sayfanın altında), küçük «kaydedildi» notu tam ekranda görünmüyor ve sayfa numarasını kapatmıyor.",
   "chg.32231": "Mushaf düzeltmeleri: tam ekranın altındaki kaydırıcı ve üstteki bir sonraki namaza kalan süre kaldırıldı; üst çubuk artık tek ve düzenli bir satır (çıkış, sonra sayfa ve süreler, sonra düğmeler), hiçbir şey üst üste binmiyor. «Bugünkü virdin sonu» işareti artık virdinizin son sayfasından önce gelmiyor. Tekrar kutusu her dokunuşta oturum kaydı bildiriminin üstüne sıçramıyor; +1, −1 ve «Buraya ulaştım» dokunuşları kaybolmuyor.",

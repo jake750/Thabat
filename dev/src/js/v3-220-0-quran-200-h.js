@@ -60,11 +60,14 @@ function q8hHtml(){const ALL=q8hKeys(),Q=S.quran,tk=todayKey(),per=q8hPer(),R=q8
     <section class="q8hc"><h5>${esc(t('q8h.year'))}</h5><div class="q8hy" style="--lead:${lead}">${'<i class="pad"></i>'.repeat(lead)}${cells.join('')}</div><div class="q8hyl"><span>${esc(t('q8h.less'))}</span>${[0,1,2,3,4].map(l=>`<i class="l${l}"></i>`).join('')}<span>${esc(t('q8h.more'))}</span></div></section>
     <section class="q8hc"><h5>${esc(t('q8h.top'))}</h5>${top.length?`<div class="q8hlist">${top.map(([i,v])=>`<div><span>${esc(LANG==='ar'?QS[i][0]:QS[i][1])}</span><b>${esc(t('q8h.pg',v))}</b></div>`).join('')}</div>`:`<p class="muted">${esc(t('q8h.noPg'))}</p>`}</section>
     <section class="q8hc"><h5>${esc(t('q8h.miss'))}</h5>${miss.length===30?`<p class="muted">${esc(t('q8h.noPg'))}</p>`:miss.length?`<div class="q8hjz">${miss.map(j=>`<button type="button" class="chip" data-q8j="${j}">${j}</button>`).join('')}</div>`:`<p class="muted">${esc(t('q8h.allJ'))}</p>`}</section></div>`}
-function q8hBind(box){box.querySelectorAll('[data-q8p]').forEach(b=>b.onclick=()=>{q8O().stp=b.dataset.q8p;save();qlyStats()});
+function q8hBind(box){q8hYearEnd(box);box.querySelectorAll('[data-q8p]').forEach(b=>b.onclick=()=>{q8O().stp=b.dataset.q8p;save();qlyStats()});
   box.querySelectorAll('[data-q8cp]').forEach(b=>b.onclick=()=>q8hCopy(b.dataset.q8cp));
   box.querySelectorAll('[data-q8j]').forEach(b=>b.onclick=()=>{const j=+b.dataset.q8j;qShow(QJ[j-1])})}
 hookFn('qlyStats',()=>qlyStats,f=>{qlyStats=f},'post',function(){try{const box=$('#qlySt');if(!box||box.querySelector('.q8h'))return;box.insertAdjacentHTML('beforeend',q8hHtml());q8hBind(box)}catch(e){console.error(e)}});
 
+/* 3.224.1: the year map opens at the latest days (today is at its right end), not at the oldest */
+function q8hYearEnd(box){box.querySelectorAll('.q8hy').forEach(g=>{if(g.dataset.end)return;g.dataset.end=1;const go=()=>{g.scrollLeft=g.scrollWidth};
+  if(typeof IntersectionObserver==='function'){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){go();io.disconnect()}});io.observe(g)}else readSoon('q8hy',go)})}
 /* ---- 156 157 158 the Quran card on Today ---- */
 Q8OPT.push({sec:'mushaf',h:'q8h.hT',k:'qcFold',ic:'arrowsV',lb:'q8h.fold',def:false,get:()=>!!q8O().qcFold,set:on=>{if(on)q8O().qcFold=1;else delete q8O().qcFold;try{renderQCard()}catch(e){}}});
 hookFn('renderQCard',()=>renderQCard,f=>{renderQCard=f},'post',function(){try{const c=$('#qCard');if(!c)return;const Q=S.quran,p=Q.page,fold=!!q8O().qcFold;c.classList.toggle('q8hfold',fold);
