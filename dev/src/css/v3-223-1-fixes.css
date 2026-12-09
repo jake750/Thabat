@@ -1,8 +1,11 @@
-/* 3.223.1: full-screen top bar on the phone in one tidy row: exit, then page and times together, then the buttons; nothing wraps or overlaps */
+/* 3.223.1: full-screen top bar in one tidy row: exit, then the times together, then the buttons; nothing wraps or overlaps.
+   The page number is already under the page, so it is not repeated at the top. */
 html.qfs .qfsui{gap:6px}
-html.qfs .qfsui [hidden]{display:none!important}
+html.qfs .qfsui [hidden],html.qfs .qfsui #qFsPg{display:none!important}
 html.qfs .qfsui .qfspg{white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:4px}
-html.qfs .qfsui #qFsPg{margin-inline-start:auto}
-html.qfs .qfsui #qFsPg~.btn{margin-inline-start:auto}
-html.qfs .qfsui #qFsPg~.btn~.btn{margin-inline-start:0}
+html.qfs .qfsui #qFsX{margin-inline-end:auto}
+html.qfs .qfsui #qFsDark,html.qfs .qfsui #qFsHl:not([hidden]){margin-inline-start:auto}
+html.qfs .qfsui #qFsHl:not([hidden])~#qFsDark{margin-inline-start:0}
 html.qfs .qfsui .qfspg~.qfspg{opacity:.85}
+/* the small «saved ✓» covered the page number under the page in full screen; the page buttons already show the change */
+html.qfs .svdpill{display:none!important}
