@@ -588,5 +588,6 @@ js/v3-221-0-quran-200-i.js
 js/v3-222-0-quran-200-j.js
 js/v3-223-0-start.js
 js/v3-224-0-read-reps.js
+js/v3-224-2-backup-guard.js
 js/loop.js
 tail.html
