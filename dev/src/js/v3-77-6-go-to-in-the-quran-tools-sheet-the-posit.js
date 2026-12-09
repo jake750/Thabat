@@ -5,7 +5,7 @@
 /* the grace pill sits in the page flow under the juz' bar on the phone's Quran page (fixed, it covered the bottom of the mushaf page) */
 {hookFn('qfgPaint',()=>qfgPaint,f=>{qfgPaint=f},'post',function(){try{const el=$('#qfgPill');if(!el)return;
   const inQ=MOB.matches&&curView()==='quran',at=$('#qjBar')||$('.qbar');
-  if(inQ&&at){el.classList.add('qfgin');if(el.previousElementSibling!==at)at.after(el)}
+  if(inQ&&at){el.classList.add('qfgin');if(el.previousElementSibling!==at)at.after(el);const bx=$('#qrpBox');if(bx&&bx.parentElement===at.parentElement&&el.nextElementSibling!==bx&&bx.previousElementSibling===at)el.after(bx)}
   else if(el.parentElement!==document.body){el.classList.remove('qfgin');document.body.append(el)}}catch(e){}})}
 {hookFn('showView',()=>showView,f=>{showView=f},'post',function(){try{if($('#qfgPill'))qfgPaint()}catch(e){}})}
 

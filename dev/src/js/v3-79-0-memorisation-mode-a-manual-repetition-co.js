@@ -24,7 +24,8 @@ function qrpEnsureBtn(){if($('#qrpBtn'))return;const h=$('#qHideBtn');if(!h)retu
 function qrpPaint(keep){let el=$('#qrpBox');const show=qrpOn()&&curView()==='quran';if(!show){if(el)el.remove();return}
   const fs=document.documentElement.classList.contains('qfs'),at=$('#qjBar')||$('.qbar');
   if(!el){el=document.createElement('div');el.id='qrpBox';el.className='qrpbox card';el.addEventListener('click',qrpClick);el.addEventListener('change',qrpChange)}
-  if(fs){if(el.parentElement!==document.body)document.body.append(el)}else if(at&&el.previousElementSibling!==at)at.after(el);
+  const anc=(at&&at.nextElementSibling&&at.nextElementSibling.id==='qfgPill')?at.nextElementSibling:at;
+  if(fs){if(el.parentElement!==document.body)document.body.append(el)}else if(anc&&el.previousElementSibling!==anc)anc.after(el);
   el.classList.toggle('qrpfs',fs);
   const Q=S.quran,u=qrpUnit(),T=qrpTot(),D=qrpDayO(),Ss=Q.rpS,n=(Ss[u.k]||{})[u.id]||0,all=T[u.k][u.id]||0,today=D[u.k][u.id]||0,g=qrpGoal(),ps=qVisPages(),s=qrpSurah(),ss=qrpSurahsOn(qrpPage()),sN=T.s[s]||0,sS=(Ss.s||{})[s]||0;
   const seg=u.k==='r'?qrpSeg():null;

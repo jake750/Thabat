@@ -78,17 +78,9 @@ window.addEventListener('keydown',e=>{if(!q8aKeyOk(e))return;const k=e.key,rtl=t
 document.addEventListener('mousemove',()=>{const h=document.documentElement;if(!h.classList.contains('qfs'))return;h.classList.remove('q8nocur');clearTimeout(Q8A.curT);
   Q8A.curT=setTimeout(()=>{if(h.classList.contains('qfs')&&!$('#q8Sl:active'))h.classList.add('q8nocur')},2000);q8aSlShow()},{passive:true});
 
-/* ---- 12 the page slider in full screen ---- */
-function q8aSl(){let w=$('#q8SlW');if(!document.documentElement.classList.contains('qfs')||curView()!=='quran'){if(w)w.remove();return}
-  if(!w){w=document.createElement('div');w.id='q8SlW';w.className='q8slw';w.innerHTML=`<output id="q8SlO"></output><input type="range" id="q8Sl" min="1" max="604" step="1" aria-label="${esc(t('q8a.sl'))}">`;document.body.append(w);
-    const i=w.querySelector('#q8Sl'),o=w.querySelector('#q8SlO');
-    i.oninput=()=>{o.textContent=q8aWhere(+i.value);w.classList.add('drag');q8aSlShow()};
-    i.onchange=()=>{w.classList.remove('drag');q8aGo(+i.value)};
-    ['pointerdown','touchstart'].forEach(ev=>i.addEventListener(ev,()=>{o.textContent=q8aWhere(+i.value);w.classList.add('drag')},{passive:true}));
-    ['pointerup','touchend'].forEach(ev=>i.addEventListener(ev,()=>w.classList.remove('drag'),{passive:true}))}
-  const i=w.querySelector('#q8Sl');if(document.activeElement!==i)i.value=q8aCur()}
-function q8aSlShow(){const w=$('#q8SlW');if(!w)return;w.classList.add('on');clearTimeout(Q8A.slT);Q8A.slT=setTimeout(()=>{if(!w.classList.contains('drag'))w.classList.remove('on')},2600)}
-{const m=$('#mushaf');if(m)m.addEventListener('touchstart',()=>{if(document.documentElement.classList.contains('qfs'))q8aSlShow()},{passive:true})}
+/* ---- 12 the page slider in full screen: removed in 3.223.1 at his request ---- */
+function q8aSl(){const w=$('#q8SlW');if(w)w.remove()}
+function q8aSlShow(){}
 try{hookFn('qFs',()=>qFs,f=>{qFs=f},'post',function(on){try{q8aSl();if(!on)document.documentElement.classList.remove('q8nocur')}catch(e){}})}catch(e){}
 
 /* ---- 7, 8, 9, 11, 13, 19 after each render ---- */

@@ -1,0 +1,8 @@
+/* 3.223.1: full-screen top bar on the phone in one tidy row: exit, then page and times together, then the buttons; nothing wraps or overlaps */
+html.qfs .qfsui{gap:6px}
+html.qfs .qfsui [hidden]{display:none!important}
+html.qfs .qfsui .qfspg{white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:4px}
+html.qfs .qfsui #qFsPg{margin-inline-start:auto}
+html.qfs .qfsui #qFsPg~.btn{margin-inline-start:auto}
+html.qfs .qfsui #qFsPg~.btn~.btn{margin-inline-start:0}
+html.qfs .qfsui .qfspg~.qfspg{opacity:.85}

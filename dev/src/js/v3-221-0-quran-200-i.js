@@ -58,13 +58,8 @@ document.addEventListener('auxclick',e=>{if(e.button!==1)return;const b=e.target
 /* 177: an optional light vibration on «I reached here» and on memorised marks */
 {const _sp=qSetPage;qSetPage=function(np){const old=S.quran.page;const r=_sp.apply(this,arguments);try{if(q8O().vib&&S.quran.page!==old)vib(14)}catch(e){}return r}}
 {const _sm=qSetMem;qSetMem=function(pages,on){const r=_sm.apply(this,arguments);try{if(q8O().vib)vib(on?[12,50,12]:10)}catch(e){}return r}}
-/* 178: in full screen, the time left to the next prayer next to the page number */
-function q8iNp(){let el=$('#q8iNp');const fu=$('#qFsUi');if(!fu)return;if(!el){const tm=$('#qFsTm')||$('#qFsPg');if(!tm)return;tm.insertAdjacentHTML('afterend','<span class="qfspg q8inp" id="q8iNp" hidden></span>');el=$('#q8iNp')}
-  const on=document.documentElement.classList.contains('qfs')&&q8O().fsNp!==0;let nx=null;try{nx=on?nextPrayer():null}catch(e){}
-  el.hidden=!nx;if(!nx){clearInterval(Q8I.np);Q8I.np=0;return}const m=Math.max(0,Math.ceil((nx.t-Date.now())/6e4));
-  el.innerHTML=uicSvg('clock','')+esc(t('next.in',t('pr.'+nx.k),m>=60?t('dur.hm',Math.floor(m/60),m%60):minW(m)).replace(/<[^>]+>/g,''));
-  if(!Q8I.np)Q8I.np=setInterval(()=>{try{q8iNp()}catch(e){}},30000)}
-try{hookFn('qFs',()=>qFs,f=>{qFs=f},'post',function(){try{q8iNp()}catch(e){}})}catch(e){}
+/* 178 (time to the next prayer in full screen): removed in 3.223.1 at his request */
+function q8iNp(){const el=$('#q8iNp');if(el)el.remove();clearInterval(Q8I.np);Q8I.np=0}
 /* 168: Enter in the tools search opens the first tool it shows */
 function q8iTsEnter(){const inp=$('#qaTSearch');if(!inp||inp.dataset.q8i)return;inp.dataset.q8i=1;inp.setAttribute('enterkeyhint','go');
   inp.addEventListener('keydown',e=>{if(e.key!=='Enter'||!inp.value.trim())return;const b=$('#qbTools .qbshb>button.qahit');if(b){e.preventDefault();b.click()}})}
@@ -75,5 +70,4 @@ try{hookFn('qbLayout',()=>qbLayout,f=>{qbLayout=f},'post',function(){try{const t
 /* options in the settings window */
 try{Q8OPT.push({sec:'mushaf',h:'q8i.h',k:'hc',ic:'eye',lb:'q8i.hc',def:false,get:()=>!!qbvV().hc,set:on=>{q8Vw('hc',on);q8iView()}},
   {sec:'mushaf',h:'q8i.h',k:'nosh',ic:'moon',lb:'q8i.nosh',def:false,get:()=>!!qbvV().nosh,set:on=>{q8Vw('nosh',on);q8iView()}},
-  {sec:'mushaf',h:'q8i.h',k:'vib',ic:'phone',lb:'q8i.vib',def:false,get:()=>!!q8O().vib,set:on=>{if(on){q8O().vib=1;vib(14)}else delete q8O().vib}},
-  {sec:'mushaf',h:'q8i.h',k:'fsNp',ic:'clock',lb:'q8i.fsNp',def:true,get:()=>q8O().fsNp!==0,set:on=>{if(on)delete q8O().fsNp;else q8O().fsNp=0;q8iNp()}})}catch(e){}
+  {sec:'mushaf',h:'q8i.h',k:'vib',ic:'phone',lb:'q8i.vib',def:false,get:()=>!!q8O().vib,set:on=>{if(on){q8O().vib=1;vib(14)}else delete q8O().vib}})}catch(e){}

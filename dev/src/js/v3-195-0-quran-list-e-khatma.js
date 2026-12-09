@@ -23,7 +23,7 @@ function kheStops(){if(KHE.st&&KHE.stR===S.quran.riwaya+S.quran.div)return KHE.s
   KHE.st=s;KHE.stR=S.quran.riwaya+S.quran.div;return s}
 function kheStopLabel(p){for(let i=0;i<114;i++)if(QS[i][2]===p+1)return t('khe.stS',LANG==='ar'?QS[i-1<0?0:i-1][0]:QS[i-1<0?0:i-1][1]);return S.quran.div==='hizb'?t('khe.stT'):t('khe.stR')}
 function kheNatural(target){if(S.quran.wStop===false)return target;const S_=kheStops(),w=Math.max(2,Math.round((+S.quran.wird||5)*.3));let best=null;
-  for(let d=0;d<=w;d++){for(const p of [target+d,target-d]){if(p<1||p>604)continue;if(S_.has(p)){best=p;break}}if(best)break}return best||target}
+  for(let d=0;d<=w;d++){for(const p of [target+d]){if(p<1||p>604)continue;if(S_.has(p)){best=p;break}}if(best)break}return best||target}
 /* today's portion: from the next page to a natural stop */
 function kheToday(){const Q=S.quran,q=qDay(todayKey());if(qCovered(Q.page)>=604)return null;const left=Math.max(0,(+Q.wird||5)-(+q.read||0));if(!left)return null;
   const c0=qCovered(Q.page),from=qNextPage(Q.page),raw=khePg(Math.min(604,c0+left)),to=kheNatural(raw);return{from,to,raw,stop:to!==raw||kheStops().has(to)}}
