@@ -29,10 +29,45 @@ if exist "%LOCALAPPDATA%\Thabat\win.txt" for /f "usebackq tokens=1-5" %%a in ("%
   if "%%e"=="1" (set "WIN=--start-maximized --window-position=%%a,%%b") else (set "WIN=--window-position=%%a,%%b --window-size=%%c,%%d")
 )
 
+rem 3.224.2: always open in the same browser profile. Without this, Chrome opens the app in the
+rem profile of the last browser window used, where Thabat's data does not exist (the app looked empty).
+rem The profile is chosen once (the one holding the most Thabat data) and kept in profile.txt;
+rem delete that file to choose again.
+set "UD="
+if defined B if /i not "%B:\Microsoft\Edge\=%"=="%B%" set "UD=%LOCALAPPDATA%\Microsoft\Edge\User Data"
+if defined B if /i not "%B:\Google\Chrome\=%"=="%B%" set "UD=%LOCALAPPDATA%\Google\Chrome\User Data"
+if defined B if /i not "%B:\BraveSoftware\=%"=="%B%" set "UD=%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data"
+set "PF=%LOCALAPPDATA%\Thabat\profile.txt"
+set "PROF="
+if defined UD if exist "%PF%" set /p PROF=<"%PF%"
+if defined PROF if not exist "%UD%\%PROF%\" (
+  set "PROF="
+  del "%PF%" >nul 2>&1
+)
+set "BEST=0"
+if defined UD if not defined PROF if exist "%UD%\" for /d %%D in ("%UD%\*") do if exist "%%~D\IndexedDB\file__0.indexeddb.leveldb\" call :thbsize "%%~D"
+if defined PROF if not exist "%PF%" (
+  if not exist "%LOCALAPPDATA%\Thabat\" mkdir "%LOCALAPPDATA%\Thabat"
+  > "%PF%" echo %PROF%
+)
+set "PFLAG="
+if defined PROF set PFLAG=--profile-directory="%PROF%"
+
 if defined B (
-  start "" "%B%" --app="%APP%" %WIN% --autoplay-policy=no-user-gesture-required
+  start "" "%B%" %PFLAG% --app="%APP%" %WIN% --autoplay-policy=no-user-gesture-required
 ) else (
   rem No Edge/Chrome found: open with the default browser
   start "" "%APP%"
 )
 endlocal
+exit /b
+
+rem Adds up the size of one profile's Thabat database (file:// IndexedDB) and keeps the largest
+:thbsize
+set /a S=0
+for %%f in ("%~1\IndexedDB\file__0.indexeddb.leveldb\*") do set /a S+=%%~zf
+if %S% GTR %BEST% (
+  set "BEST=%S%"
+  set "PROF=%~nx1"
+)
+exit /b

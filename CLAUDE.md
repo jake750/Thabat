@@ -31,7 +31,7 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 - Repo: `C:\Users\foura\Documents\Thabat Dev`, remote github.com/jake750/Thabat (public, `main`). Owner pushes directly; collaborators need PRs.
 - `python` 3.14, `node`. gh: `export PATH="/c/Program Files/GitHub CLI:$PATH"`.
 - Android SDK `%LOCALAPPDATA%\Android\Sdk` (build-tools 35.0.1, apktool, bundletool); JDK `C:\Users\foura\.jdks\temurin-24.0.2` by full path (Java 8 is first on PATH).
-- His PC has no Edge: the app runs in Chrome app mode.
+- His PC has no Edge: the app runs in Chrome app mode. His data lives in Chrome profile `Default`; «my data is gone» = the app opened in another profile (empty, and it writes empty backups). `Thabat.bat` pins the profile via `%LOCALAPPDATA%\Thabat\profile.txt` (since 2026-12-09).
 
 ## Code layout
 - Source of truth: `dev/src/` (parts joined by `order.txt`). `dev/src.html` is generated; never edit it or `Thabat/Thabat.html`.
