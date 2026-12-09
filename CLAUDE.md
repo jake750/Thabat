@@ -50,6 +50,7 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 
 ## Test
 - `python dev/build.py`, then `preview_start` name `thabat`, open `http://localhost:8765/Thabat.html?v=<new>`.
+- Old servers from other sessions often hold 8765 and serve an older build (the `thabat` config's args pin 8765, so the preview fails quietly): check `curl -s 127.0.0.1:8765/Thabat.html | grep -o "APP_VER='[0-9.]*'"`; if stale, add a local config on another port with `--directory Thabat` and don't commit it.
 - Close overlays first; test 411×860 and 1920×1040 @125 %, Arabic/English, dark/light.
 - Hidden pane: no rAF, animations stuck (`document.getAnimations().forEach(a=>a.finish())`), stub `prompt`.
 - Fake test values go into `S` + the render function, not the DOM: a re-render wipes DOM edits before the screenshot.
@@ -58,6 +59,7 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 ## Release
 1. `git fetch`; `origin/main` must be an ancestor of HEAD. Never hide push errors.
 2. `THABAT_KS_PASS=… python dev/release.py`; read its WARNING lines. No password given: `python dev/release.py --no-apk` (PC copies now), full release when it arrives. GitHub's «bypass» notice on push is normal for the owner. A fresh worktree first needs the last release's zips (`gh release download`) and `android/base.apk` + keystore copied from the main checkout.
+2b. Two releases in a row: wait until the last `gh release create` lists all 5 assets (`gh release view vX --json assets -q '.assets|length'`) before running release.py again; it overwrites those files mid-upload.
 3. Update the version line here (one Edit) and add the release's notes to `CLAUDE_ARCHIVE.md`.
 4. Commit (Co-Authored-By line), push, `gh release create vX.Y.Z Thabat.apk Thabat-Windows.zip Thabat-Mac.zip Thabat-Linux.zip Thabat-Setup.exe --target main`.
 5. Send him the three files from the checkout where release.py ran.
