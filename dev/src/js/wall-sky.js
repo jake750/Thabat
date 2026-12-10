@@ -11,11 +11,11 @@ function wallRows(g){const total=Math.max(1,Math.round(g/BRICK)),rows=[];let use
   while(used<total){const rem=Math.min(4,total-used),off=r%2===1;rows.push(off?[.5,...Array(rem-1).fill(1),.5]:Array(rem).fill(1));used+=rem;r++}return rows}
 let wallLast=null;
 function overBricks(){return!!S.settings.overBricks}
-function wallHTML(k,g){const segs=timeline(k),g0=g;{const T_=segs.reduce((a,x)=>a+x.ms,0);if(overBricks()&&T_>g)g=Math.ceil(T_/BRICK)*BRICK}const rows=wallRows(g),dir=document.documentElement.dir==='rtl'?'left':'right';
+function wallHTML(k,g){const segs=wallSegs(k),g0=g;{const T_=segs.reduce((a,x)=>a+x.ms,0);if(overBricks()&&T_>g)g=Math.ceil(T_/BRICK)*BRICK}const rows=wallRows(g),dir=document.documentElement.dir==='rtl'?'left':'right';
   let pos=0,idx=0,fullN=0;const out=[];
   rows.forEach(pcs=>{let h='';pcs.forEach(w=>{const a=pos*BRICK,b=(pos+w)*BRICK,len=b-a;pos+=w;let cum=0;const stops=[],tip=[];
       for(const sg of segs){const s0=cum,s1=cum+sg.ms;cum=s1;const x0=Math.max(a,s0),x1=Math.min(b,s1);
-        if(x1>x0){const c=catOf(sg.cat);stops.push(`${c.color} ${((x0-a)/len*100).toFixed(2)}% ${((x1-a)/len*100).toFixed(2)}%`);tip.push(catName(c)+' '+clk(sg.t0+(x0-s0))+'–'+clk(sg.t0+(x1-s0)))}}
+        if(x1>x0){const c=catOf(sg.cat);stops.push(`${c.color} ${((x0-a)/len*100).toFixed(2)}% ${((x1-a)/len*100).toFixed(2)}%`);tip.push(catName(c)+' '+clk(sg.t0+(x0-s0))+'–'+clk(sg.t0+(x1-s0))+(sg.cutS&&x0===s0?' · '+sg.cutS:'')+(sg.cutE&&x1===s1?' · '+sg.cutE:''))}}
       const f=Math.max(0,Math.min(1,(cum-a)/len));if(stops.length&&f<1)stops.push(`transparent ${(f*100).toFixed(2)}%`);
       const cls=f>=.9999?'full':f>0?'cur':'';if(cls==='full')fullN=idx+1;
       h+=`<i class="brick ${cls}${w<1?' half':''}${a>=g0?' xb':''}" data-i="${idx}" style="${stops.length?`background-image:linear-gradient(to ${dir},${stops.join(',')})`:''}" title="${esc(tip.length?tip.join('\n'):t('wall.empty',fmtHM(len)))}"></i>`;idx++});

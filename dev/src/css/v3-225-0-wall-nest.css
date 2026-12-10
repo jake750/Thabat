@@ -1,0 +1,4 @@
+/* 3.225.0: a session inside another, under it in the timer's list */
+#sessLog li.wsxin{padding-inline-start:18px;position:relative}
+#sessLog li.wsxin::before{content:"";position:absolute;inset-inline-start:6px;top:-2px;height:55%;width:7px;border-inline-start:1px solid var(--line);border-bottom:1px solid var(--line);border-end-start-radius:4px}
+#sessLog li .wsxl{font-size:11px;color:var(--muted);padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent)}
