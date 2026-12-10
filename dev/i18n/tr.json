@@ -8503,6 +8503,7 @@
   "bkz.rs": "O kopyayı geri yükle",
   "bkz.keep": "Yine de üzerine yaz",
   "bkz.keepQ": "Klasördeki kopyalar bu penceredeki çok daha az veriyle değiştirilecek. Devam edilsin mi?",
+  "chg.32243": "Mushaf: sağ/sol sayfa işareti artık sayfanın bütün kenarı boyunca uygulama renginde iki ince, soluk çizgi (tek sayfalar sağda, çift sayfalar solda); kısa ve kalın iki çizginin yerine.",
   "chg.32242": "Yedek klasörü korunuyor: neredeyse boş bir pencere (örneğin tarayıcının başka bir profilinde açılan Thabat) artık klasördeki büyük yedeğin üzerine yazmıyor; bir uyarı o kopyayı geri yüklemeyi önerir. Windows başlatıcısı Thabat’ı her zaman aynı tarayıcı profilinde açar."
  },
  "extra": {

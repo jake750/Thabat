@@ -250,6 +250,7 @@ css/v3-220-0-quran-200-h.css
 css/v3-221-0-quran-200-i.css
 css/v3-222-0-quran-200-j.css
 css/v3-223-1-fixes.css
+css/v3-224-3-edge.css
 body.html
 js/core.js
 js/helpers.js

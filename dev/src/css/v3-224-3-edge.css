@@ -1,0 +1,4 @@
+/* 3.224.3: odd/even edge marks as two thin, faint lines along the whole page edge, in the theme colour (were short and thick) */
+.qedge{top:3%;bottom:3%;height:auto;width:4px;background:linear-gradient(90deg,var(--qe) 0 1px,transparent 1px 3px,var(--qe) 3px 4px);opacity:.28;--qe:var(--accent)}
+.qedge.r{right:3px}.qedge.l{left:3px}
+#mushaf.dark .qedge{opacity:.32}
