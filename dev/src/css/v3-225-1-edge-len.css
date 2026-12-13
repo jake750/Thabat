@@ -1,0 +1,3 @@
+/* 3.225.1: the reading-timer bar under the page is gone (the timer still counts); the odd/even edge lines run from just above the page header to just below the page buttons (top/bottom set by qedgeFit), not the whole screen */
+.qrdbar{display:none!important}
+.qedge{top:var(--qe-t,3%);bottom:var(--qe-b,3%)}
