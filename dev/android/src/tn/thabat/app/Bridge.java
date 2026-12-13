@@ -17,7 +17,11 @@ public class Bridge {
     Bridge(MainActivity a) { this.a = a; }
 
     @JavascriptInterface
-    public String version() { return "15"; }
+    public String version() { return "16"; }
+
+    /* 3.227: the launcher icon in the theme colour (switched when the app goes to the background, IconSw) */
+    @JavascriptInterface
+    public void appIcon(String k) { IconSw.want(a.getApplicationContext(), k); }
 
     /* 3.167: the «tasks of this period» widget, «snooze everything an hour», the reader's own screen brightness, PDFs shared to Thabat */
     @JavascriptInterface

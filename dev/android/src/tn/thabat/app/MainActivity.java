@@ -451,6 +451,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        IconSw.apply(getApplicationContext());   /* 3.227: launcher icon colour, only while the app is out of sight */
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         live = this;
