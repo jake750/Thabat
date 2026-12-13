@@ -1,3 +1,5 @@
 /* 3.225.1: the reading-timer bar under the page is gone (the timer still counts); the odd/even edge lines run from just above the page header to just below the page buttons (top/bottom set by qedgeFit), not the whole screen */
 .qrdbar{display:none!important}
 .qedge{top:var(--qe-t,3%);bottom:var(--qe-b,3%)}
+/* 3.225.2: the lines sit 3–7 px from the edge; on narrow pages (phone 10 px, full screen 6 px) text reached them, so the page keeps 12 px on both sides */
+#mushaf:not(.qfr-orn):not(.qbv-nomarg) .spread.one .qpage:has(>.qedge){padding-left:12px;padding-right:12px}
