@@ -594,5 +594,6 @@ js/v3-224-0-read-reps.js
 js/v3-225-0-wall-nest.js
 js/v3-224-2-backup-guard.js
 js/v3-225-1-edge-len.js
+js/v3-226-0-theme-icon.js
 js/loop.js
 tail.html
