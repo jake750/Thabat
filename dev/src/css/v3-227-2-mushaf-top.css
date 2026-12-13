@@ -1,0 +1,22 @@
+/* 3.227.2: the current-page ribbon and the bookmark ribbons hang inside the header row (--qh-t/--qh-h from qrbFit), never over the text, not from the top of the page under the camera */
+#spread .qpage .ribbon{top:var(--qh-t,0px);height:var(--qh-h,24px);width:14px}
+#spread .qpage .fdvrib{top:var(--qh-t,0px);height:var(--qh-h,24px);width:13px}
+#spread .qpage .fdvrib:hover,#spread .qpage .fdvrib:focus-visible{height:var(--qh-h,24px);filter:brightness(1.15) drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+/* the surah and juz labels keep clear of the ribbons in the middle */
+#spread .qpage:has(>.ribbon,>.fdvrib)>.qh>span{max-width:calc(50% - 34px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the wird bar slides even in the light performance tier (which turns transitions off): one 3 px bar */
+html.lite .q8wp i{transition-duration:.5s!important}
+/* «وصلت هنا» / «محفوظة»: the new state's fill grows in, the old one shrinks away */
+#spread .qbtn{position:relative;isolation:isolate}
+#spread .qbtn.qjust,#spread .qbtn.qjoff{background:transparent!important;border-color:transparent}
+#spread .qbtn.qjust::before,#spread .qbtn.qjoff::before{content:"";position:absolute;inset:-1px;border-radius:inherit;z-index:-1;background:#1f1a10}
+.mushaf.dark #spread .qbtn.qjust::before,.mushaf.dark #spread .qbtn.qjoff::before{background:var(--accent)}
+#spread .qbtn.qjust::before{animation:qjIn .42s var(--bub,cubic-bezier(.34,1.56,.64,1)) both}
+#spread .qbtn.qjoff::before{animation:qjOut .3s var(--apm-out,ease-out) both}
+#spread .qbtn.qjust{animation:qjPop .42s var(--bub,cubic-bezier(.34,1.56,.64,1))}
+@keyframes qjIn{from{transform:scale(.35);opacity:0}to{transform:none;opacity:1}}
+@keyframes qjOut{from{transform:none;opacity:1}to{transform:scale(.5);opacity:0}}
+@keyframes qjPop{from{transform:scale(.92)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#spread .qbtn.qjust::before,#spread .qbtn.qjoff::before,#spread .qbtn.qjust{animation-duration:.001ms}}
+/* with the current-page ribbon in the middle, the bookmark ribbons line up beside it (never on it) */
+#spread .qpage:has(>.ribbon) .fdvrib{left:calc(50% + 11px + var(--i,0) * 17px)}

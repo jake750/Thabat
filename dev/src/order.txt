@@ -253,6 +253,7 @@ css/v3-223-1-fixes.css
 css/v3-224-3-edge.css
 css/v3-225-0-wall-nest.css
 css/v3-225-1-edge-len.css
+css/v3-227-2-mushaf-top.css
 body.html
 js/core.js
 js/helpers.js
@@ -596,5 +597,6 @@ js/v3-224-2-backup-guard.js
 js/v3-225-1-edge-len.js
 js/v3-226-0-theme-icon.js
 js/v3-227-0-app-icon.js
+js/v3-227-2-mushaf-top.js
 js/loop.js
 tail.html
