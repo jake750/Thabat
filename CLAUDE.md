@@ -1,7 +1,7 @@
 # Thabat (ثبات): guide for Claude
 
 Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HTML file (no framework, works from `file://`) + Android WebView shell + Windows helper.
-- Version: **3.227.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 48, bridge 16 (launcher icon = 9 `Ic_<colour>` aliases, `IconSw.java`, `dev/android/mkicons.py`).
+- Version: **3.227.1** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 48, bridge 16 (launcher icon = 9 `Ic_<colour>` aliases, `IconSw.java`, `dev/android/mkicons.py`).
 - History, design notes per release, finished lists and **rejected suggestions** are in `CLAUDE_ARCHIVE.md` — grep it, never load it whole.
 
 ## Active
@@ -77,3 +77,4 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 - Never set `currentTime`/`startTime` on a CSS animation in a loop: each set forces a full restyle (3.189: glass light moved to `el.animate()` + `orbTick`).
 - Size reads (getBoundingClientRect, clientWidth, getComputedStyle) inside a render force a full layout: put them in `readSoon(key,fn)` (next frame) / `bootLater` (3.215, helpers.js); perf.py's `lays` column shows the count per page.
 - Mihrab card style puts «…» outside the card header on purpose: header measurements (overflow, two-row switch) must exclude it.
+- Never use `document.startViewTransition` with the glass style on: Chrome 158 crashes the page (STATUS_BREAKPOINT) after 2–3 theme changes (3.227.1, `themeSwap` skips it for glass). Reproduce real-Chrome crashes over CDP with a throwaway profile + a copy of his `Default\IndexedDB\file__0.*` (notes in the archive).

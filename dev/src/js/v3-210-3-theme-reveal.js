@@ -11,7 +11,11 @@ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;c
 function themeSwap(fn){const de=document.documentElement,id=++THS.n;let r;
   const done=()=>{if(THS.n!==id)return;void document.body.offsetWidth;de.removeAttribute('data-theme-switch')};
   de.setAttribute('data-theme-switch','');
-  const calm=de.classList.contains('rmotion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 3.227.1: no View Transition with the glass style (before or after the change): Chrome 158 crashes the page («Aw, Snap!» STATUS_BREAKPOINT)
+     after 2-3 colour changes while the glass cards are on screen (reproduced with his data over CDP; a plain swap never crashed, the minimal style
+     with the circle never crashed). Glass switches instantly. */
+  const glass=de.classList.contains('st-glass')||(S.settings&&S.settings.style==='glass');
+  const calm=glass||de.classList.contains('rmotion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!document.startViewTransition||calm||document.hidden){r=fn();setTimeout(done,60);return r}
   const p=THS.p&&Date.now()-THS.p.t<1500?THS.p:{x:innerWidth/2,y:innerHeight/2},R=Math.ceil(Math.hypot(Math.max(p.x,innerWidth-p.x),Math.max(p.y,innerHeight-p.y)));
   let tr;try{tr=document.startViewTransition(()=>{r=fn()})}catch(e){r=fn();setTimeout(done,60);return r}
