@@ -24,3 +24,5 @@ dev/src.html
 /Thabat-Setup.exe
 !dev/android/src/tn/thabat/
 /LICENSE-itshover.txt
+# pictures from dev/navtest.py
+dev/_navtest/

@@ -8506,6 +8506,7 @@
   "wsx.cut": "bölen: {0}",
   "wsx.in": "içinde",
   "chg.3225": "Günün duvarı saati izliyor: daha uzun bir oturumun içindeki oturum (ev dışı etkinliklerin ortasındaki 15 dakikalık Kuran gibi) kendi yerinde çizilir ve uzun oturumu böler, uzun oturum ondan sonra devam eder. Her oturum tam süresini korur; çakışan süre eskisi gibi iki kez sayılır. Tuğlanın ipucu onu neyin böldüğünü söyler; zamanlayıcının altındaki oturum listesinde içteki oturum, onu içeren oturumun altında girintili ve «içinde» işaretiyle görünür.",
+  "chg.3228": "Telefon: aşağı kaydırınca alt çubuk, geçerli sayfayı gösteren küçük bir kapsüle dönüşür; yukarı kaydırınca veya kapsüle dokununca yumuşak bir yaylanmayla yeniden açılır. Sayfa artık çubuğun arkasından ekranın altına kadar uzanır; seçili düğmenin vurgusu bir düğmeden diğerine esneyerek geçer.",
   "chg.32272": "Mushaf: sağ sayfa çizgileri artık sol sayfadakiler kadar uzun. Sayfa şeridi ve yer imi şeritleri ekranın üstünden, telefon kamerasının altından değil, sure ve cüz satırından sarkıyor. Günlük vird çubuğu akıcı ilerliyor; «Buradayım» ve «Ezberlendi» yumuşak bir hareketle doluyor ve boşalıyor.",
   "chg.32271": "Düzeltme: cam stilinde tema rengini veya modunu değiştirmek artık pencereyi çökertmiyor («Aw, Snap!»). Cam stilinde renk artık daire olmadan hemen değişiyor.",
   "chg.32270": "Telefon: ana ekrandaki Thabat simgesi artık tema rengini alıyor. Rengi değiştirdikten sonra uygulamadan çıktığınızda değişir; bazı telefonlar değişirken simgeyi taşır veya ana ekrandan kaldırır, uygulama listesinden geri ekleyin.",

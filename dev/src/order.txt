@@ -254,6 +254,7 @@ css/v3-224-3-edge.css
 css/v3-225-0-wall-nest.css
 css/v3-225-1-edge-len.css
 css/v3-227-2-mushaf-top.css
+css/v3-228-0-nav-morph.css
 body.html
 js/core.js
 js/helpers.js
@@ -598,5 +599,6 @@ js/v3-225-1-edge-len.js
 js/v3-226-0-theme-icon.js
 js/v3-227-0-app-icon.js
 js/v3-227-2-mushaf-top.js
+js/v3-228-0-nav-morph.js
 js/loop.js
 tail.html

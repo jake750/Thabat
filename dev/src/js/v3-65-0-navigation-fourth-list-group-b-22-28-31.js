@@ -1,9 +1,16 @@
 /* ============ v3.65.0 navigation (fourth list, group B: 22 28 31 32 33 36) ============ */
 /* 22. phones: the bottom bar slides away while scrolling down and returns when scrolling up */
-{const m=$('main');let y0=0,acc=0;if(m)m.addEventListener('scroll',()=>{if(!MOB.matches||S.settings.navStay){document.documentElement.classList.remove('navhide');return}const y=m.scrollTop,dy=y-y0;y0=y;
-  if(y<60){acc=0;document.documentElement.classList.remove('navhide');return}acc=(Math.sign(acc)===Math.sign(dy))?acc+dy:dy;
-  if(acc>40)document.documentElement.classList.add('navhide');else if(acc<-24)document.documentElement.classList.remove('navhide')},{passive:true});
-  {const _sv=showView;showView=function(...a){document.documentElement.classList.remove('navhide');return _sv(...a)}}}
+/* 3.228: the bar shrinks into a pill instead (nvcSet); sliding away is left for the edge-to-edge and clear bars */
+function navHid(h){if(typeof nvcOk==='function'&&nvcOk()){nvcSet(h);h=false}else if(typeof NVC==='object'&&NVC&&NVC.m)nvcLeave();document.documentElement.classList.toggle('navhide',h)}
+{const m=$('main');let y0=0,acc=0,inp=0,run=0;
+  /* 3.228: only the finger or the wheel closes it: a page that scrolls itself (the calendar goes to today) or a card that loads above and pushes the page does not.
+     run = the last scroll event that belongs to the finger, so a fling keeps counting after it is lifted */
+  if(m)['touchstart','touchmove','wheel','keydown'].forEach(k=>m.addEventListener(k,()=>{inp=performance.now()},{passive:true}));
+  if(m)m.addEventListener('scroll',()=>{if(!MOB.matches||S.settings.navStay){navHid(false);return}const y=m.scrollTop,dy=y-y0;y0=y;
+  if(y<60){acc=0;navHid(false);return}const now=performance.now(),mine=now-inp<700||now-run<200;if(mine)run=now;else if(dy>0){acc=0;return}
+  acc=(Math.sign(acc)===Math.sign(dy))?acc+dy:dy;
+  if(acc>40)navHid(true);else if(acc<-24)navHid(false)},{passive:true});
+  {const _sv=showView;showView=function(...a){inp=run=0;navHid(false);return _sv(...a)}}}
 
 /* 28. phones: a swipe in from the screen edge goes back inside the library, a notes folder or a settings group */
 function nvbSub(){const v=curView();if($('.modal.on')||$('#ppPop')||$('#bkReader.on')||$('#libPlayer.on'))return false;

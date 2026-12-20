@@ -1,0 +1,110 @@
+# 3.228: the phone's bottom bar (js/v3-228-0-nav-morph.js) in a real Chromium at full frame rate.
+#   python dev/navtest.py [case ...]     cases: motion views en light lite rm edge pc (default: all, three at a time in separate processes: more starves the frames)
+# Writes pictures to --out (default dev/_navtest, not committed) and prints one line per check; exit code 1 when a check fails.
+import json, pathlib, subprocess, sys
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ALL = ['motion', 'views', 'en', 'light', 'lite', 'rm', 'edge', 'pc']
+args = sys.argv[1:]
+OUT = pathlib.Path(args[args.index('--out') + 1]) if '--out' in args else ROOT / 'dev/_navtest'
+cases = [a for a in args if a in ALL] or ALL
+if len(cases) > 1:
+    OUT.mkdir(parents=True, exist_ok=True)
+    from concurrent.futures import ThreadPoolExecutor
+    one = lambda c: (c, subprocess.run([sys.executable, __file__, c, '--out', str(OUT)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', timeout=170))
+    bad = 0
+    with ThreadPoolExecutor(3) as ex:
+        for c, p in ex.map(one, cases): print(f'== {c}\n{p.stdout.rstrip()}' + ('\nFAIL the case stopped before its end' if 'Traceback' in p.stdout else '')); bad |= p.returncode
+    sys.exit(1 if bad else 0)
+from playwright.sync_api import sync_playwright
+sys.stdout.reconfigure(encoding='utf-8')
+CASE = cases[0]; OUT.mkdir(parents=True, exist_ok=True); fails = 0
+def ck(name, ok, info=''):
+    global fails
+    fails += not ok; print(('ok   ' if ok else 'FAIL ') + name, info)
+JS = r'''window.WMAX=0;(function w(){if(document.scrollingElement)WMAX=Math.max(WMAX,document.scrollingElement.scrollWidth,innerWidth);requestAnimationFrame(w)})();window.NT={bar(){return NVC.m?document.querySelector('.nvcbg'):document.querySelector('.navpill')},sl:ms=>new Promise(r=>setTimeout(r,ms)),
+ snap(){const r=e=>{if(!e)return null;const b=e.getBoundingClientRect();return[b.x,b.y,b.width,b.height].map(v=>Math.round(v*10)/10)};const p=document.querySelector('.navpill');
+  return{pill:r(p),set:r(document.querySelector('.navset')),ind:r(document.querySelector('#l15Nav')),btn:[...p.querySelectorAll('.navbtn')].map(r),sty:[p,document.querySelector('nav.side'),document.querySelector('.navset'),...p.querySelectorAll('.navbtn')].map(e=>e.getAttribute('style')||'').join('')}},
+ go(y){const m=document.querySelector('main'),a=m.scrollTop;let i=0;const f=()=>{m.dispatchEvent(new Event('wheel'));m.scrollTop=a+(y-a)*++i/6;if(i<6)setTimeout(f,16)};f()},
+ idle(){return!NVC.an&&!NVI.an&&!document.getAnimations().some(a=>a.playState==='running'&&a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('nav.side'))},
+ curve(on){const o=[];nvcSet(on);const p=NT.bar(),A=NVC.an;if(!A){const b=p.getBoundingClientRect();return[[0,b.width,b.height,b.left+b.width/2,0,0,b.bottom]]}A.forEach(a=>a.pause());for(let i=0;i<NVC.path.length;i++){A.forEach(a=>{a.currentTime=i*1000/60});const b=p.getBoundingClientRect();o.push([i/60*1000,b.width,b.height,b.left+b.width/2,0,0,b.bottom])}A.forEach(a=>a.finish());return o},
+ rec(ms,fn){return new Promise(res=>{const o=[],t0=performance.now(),i=document.querySelector('#l15Nav');fn();const f=()=>{const t=performance.now()-t0,b=NT.bar().getBoundingClientRect(),d=i.getBoundingClientRect();o.push([+t.toFixed(1),+b.width.toFixed(1),+b.height.toFixed(1),+(b.left+b.width/2).toFixed(1),+d.left.toFixed(1),+d.right.toFixed(1),+b.bottom.toFixed(1)]);t<ms?requestAnimationFrame(f):res(o)};requestAnimationFrame(f)})}};'''
+with sync_playwright() as pw:
+    b = pw.chromium.launch(args=['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'])
+    pc = CASE == 'pc'
+    ctx = b.new_context(viewport={'width': 1536, 'height': 832} if pc else {'width': 411, 'height': 860}, device_scale_factor=1.25 if pc else 2, is_mobile=not pc, has_touch=not pc, locale='ar')
+    ctx.route('**/127.0.0.1:478*/**', lambda r: r.abort()); ctx.route('http://localhost:478*/**', lambda r: r.abort())
+    pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
+    pg.add_init_script(JS + "localStorage.setItem('thabat.perf','%s');" % ('full' if CASE == 'motion' else 'lite' if CASE == 'lite' else 'auto'))
+    pg.goto((ROOT / 'Thabat/Thabat.html').as_uri() + '?navtest=1', wait_until='load')
+    pg.wait_for_function('typeof S==="object"&&typeof showView==="function"&&document.querySelector(".view.on")', timeout=60000); pg.wait_for_timeout(2500)
+    pg.evaluate("S.welcomed=S.setupDone=S.tourDone=true;S.settings.lang='%s';S.settings.mode='%s';LANG=S.settings.lang;applyI18n();renderAll();try{applyTheme()}catch(e){};document.querySelectorAll('.modal.on').forEach(e=>e.classList.remove('on'))" % ('en' if CASE == 'en' else 'ar', 'light' if CASE == 'light' else 'dark'))
+    pg.add_style_tag(content='body>:not(.app):not(#aurora):not(.fab):not(#l15Nav){display:none!important}')   # welcome windows and tours open by themselves and catch the taps
+    if CASE == 'rm': pg.evaluate("document.documentElement.classList.add('rmotion')")
+    if CASE == 'edge': pg.evaluate("document.documentElement.classList.add('nvs-edge')")
+    pg.wait_for_timeout(900)
+    shot = lambda n: pg.screenshot(path=str(OUT / f'{CASE}-{n}.png'))
+    def settle(more='true'):
+        pg.wait_for_timeout(250)
+        try: pg.wait_for_function(f'({more})&&NT.idle()', timeout=6000)
+        except Exception: ck('settles: ' + more, False, pg.evaluate("({on:NVC.on,m:NVC.m,x:NVC.x,an2:[!!NVC.an,!!NVI.an],top:document.querySelector('main').scrollTop,an:document.getAnimations().filter(a=>a.playState==='running'&&a.effect.target&&a.effect.target.closest('nav.side')).map(a=>a.effect.target.className+'|'+(a.animationName||a.transitionProperty||a.id)+'|'+a.currentTime)})"))
+        return pg.evaluate('NT.snap()')
+    rest = pg.evaluate('NT.snap()')
+    if CASE == 'pc':
+        pg.evaluate("NT.go(500)"); pg.wait_for_timeout(700); s = pg.evaluate('NT.snap()')
+        ck('PC rail does not move on scroll', s['pill'] == rest['pill'] and not pg.evaluate('NVC.m'), s['pill'])
+        ck('PC main keeps its padding', pg.evaluate("getComputedStyle(document.querySelector('main')).paddingBottom") == '24px')
+        pg.evaluate("showView('cal')"); pg.wait_for_timeout(1200); s = pg.evaluate('NT.snap()'); on = pg.evaluate("[...document.querySelectorAll('.navpill .navbtn')].findIndex(b=>b.classList.contains('on'))")
+        ck('PC highlight sits on the new page', all(abs(a - c) < 1.5 for a, c in zip(s['ind'], s['btn'][on])), (s['ind'], s['btn'][on])); shot('rail')
+        pg.set_viewport_size({'width': 600, 'height': 832}); pg.wait_for_timeout(500); pg.evaluate("showView('today')"); pg.wait_for_timeout(900); pg.evaluate("NT.go(600)"); pg.wait_for_timeout(1200); n = pg.evaluate('NVC.on')
+        pg.set_viewport_size({'width': 1536, 'height': 832}); pg.wait_for_timeout(700); s = pg.evaluate('NT.snap()')
+        ck('a narrow PC window gets the pill, a wide one gets its rail back', n and s['pill'] == rest['pill'] and not s['sty'] and pg.evaluate("getComputedStyle(document.querySelector('.nvcbg')).display") == 'none', (n, s['pill'], s['sty'][:200]))
+    elif CASE == 'edge':
+        pg.evaluate("NT.go(500)"); pg.wait_for_timeout(700)
+        ck('edge bar still slides away', pg.evaluate("document.documentElement.classList.contains('navhide')&&!NVC.m")); shot('hidden')
+        pg.evaluate("NT.go(440)"); pg.wait_for_timeout(700)
+        ck('edge bar returns', pg.evaluate("!document.documentElement.classList.contains('navhide')") and pg.evaluate('NT.snap()')['pill'] == rest['pill']); shot('back')
+    else:
+        shot('0-open')
+        rest = settle(); pg.evaluate("NT.go(500)"); settle('NVC.on'); pg.evaluate('nvcLeave()')
+        c = pg.evaluate('NT.curve(true)'); shot('1-pill')
+        W = [x[1] for x in c]; full, end = rest['pill'][2], W[-1]; d = full - end
+        ck('closes to a pill in the middle', end < 90 and abs(c[-1][3] - 205.5) < 1, f'{full} -> {end} x {c[-1][2]}, centre {c[-1][3]}')
+        if CASE != 'rm':
+            under = (end - min(W)) / d; t50 = next(x[0] for x in c if x[1] < full - d * .5)
+            ck('undershoot about 8 %', .05 < under < .11, f'{under:.3f}'); ck('half way after about 85 ms', 45 < t50 < 130, f'{t50:.0f} ms')
+            ck('taller while it closes fast', max(x[2] for x in c) > rest['pill'][3] + 3, max(x[2] for x in c))
+        else: ck('reduced motion: no frames between', len({round(w) for w in W}) <= 2, sorted({round(w) for w in W}))
+        ck('bottom edge stays put', max(abs(x[6] - rest['pill'][1] - rest['pill'][3]) for x in c) < 1)
+        ck('others cannot be pressed', pg.evaluate("[...document.querySelectorAll('.navpill .navbtn')].filter(b=>getComputedStyle(b).visibility!=='hidden').length") == 1)
+        o = pg.evaluate('NT.curve(false)'); s = settle()
+        ck('opens back to exactly the bar it was', s == rest, {k: (s[k], rest[k]) for k in s if s[k] != rest[k]} or ''); shot('2-back')
+        if CASE != 'rm': ck('overshoot while opening', max(x[1] for x in o) > full + d * .04, max(x[1] for x in o))
+        # turned round in the middle of the way
+        pg.evaluate("(async()=>{const m=document.querySelector('main');NT.go(700);await NT.sl(130);NT.go(640);await NT.sl(90);NT.go(720);await NT.sl(60);NT.go(650)})()"); s = settle('!NVC.m')
+        ck('turning round half way ends clean', s == rest)
+        pg.evaluate("NT.go(900)"); settle('NVC.on'); pg.touchscreen.tap(205, 825); s = settle('!NVC.m')
+        ck('a tap on the pill opens it, same page, same place', s == rest and pg.evaluate("curView()==='today'&&document.querySelector('main').scrollTop>=890"))
+        pg.wait_for_timeout(800); pg.evaluate("document.querySelector('main').scrollTop=1300"); pg.wait_for_timeout(500); ck('a page that scrolls itself does not close it', not pg.evaluate('NVC.on'))
+        pg.evaluate("NT.go(1500)"); settle('NVC.on')
+        pg.evaluate("showView('cal')"); pg.wait_for_timeout(1000); s = settle(); on = pg.evaluate("[...document.querySelectorAll('.navpill .navbtn')].findIndex(b=>b.classList.contains('on'))")
+        ck('another page opens the bar, highlight on it', s['pill'] == rest['pill'] and all(abs(a - x) < 1.5 for a, x in zip(s['ind'], s['btn'][on])), (s['ind'], s['btn'][on]))
+        n = pg.evaluate("(()=>{const i=document.querySelector('#l15Nav'),o=[];document.querySelectorAll('.navpill .navbtn').forEach(b=>b.classList.toggle('on',b.dataset.v==='today'));l15NavPaint();const A=NVI.an;if(!A){const d=i.getBoundingClientRect();return[[0,0,0,0,d.left,d.right]]}A.forEach(a=>a.pause());for(let k=0;k<NVI.path.length;k++){A[0].currentTime=k*1000/60;const d=i.getBoundingClientRect();o.push([0,0,0,0,d.left,d.right])}A[0].finish();return o})()"); w = [x[5] - x[4] for x in n]; pg.evaluate("showView('today')"); pg.wait_for_timeout(1000); settle()
+        if CASE != 'rm': ck('the highlight stretches on its way', max(w) > w[-1] * 1.2, f'{max(w):.0f} from {w[-1]:.0f}')
+        pg.evaluate("NT.go(document.querySelector('main').scrollTop+400)"); settle('NVC.on'); pg.set_viewport_size({'width': 380, 'height': 800}); pg.wait_for_timeout(600)
+        ck('a new window size starts again from the whole bar', pg.evaluate('!NVC.m') and pg.evaluate('NT.snap()')['pill'][2] == round(rest['pill'][2] - 31, 1), pg.evaluate('NT.snap()')['pill'])
+        pg.set_viewport_size({'width': 411, 'height': 860}); pg.wait_for_timeout(500)
+        if CASE == 'views':
+            for v in ['quran', 'cal', 'brief', 'boards', 'lib', 'set']:
+                pg.evaluate("v=>{showView(v);document.querySelectorAll('.modal.on').forEach(e=>e.classList.remove('on'))}", v); pg.wait_for_timeout(1000); shot(f'v-{v}-top')
+                r = pg.evaluate("(async()=>{const m=document.querySelector('main');NT.go(m.scrollHeight);await NT.sl(800);m.scrollTop=1e6;await NT.sl(150);const l=m.scrollTop,kids=[...document.querySelector('.view.on').children].filter(e=>e.offsetHeight&&getComputedStyle(e).position!=='fixed'&&getComputedStyle(e).position!=='absolute');return{top:l,on:NVC.on,end:Math.max(0,...kids.map(e=>e.getBoundingClientRect().bottom)),sw:m.scrollWidth-m.clientWidth}})()"); shot(f'v-{v}-end')
+                ck(f'{v}: the last card ends above the bar', r['end'] <= 791, r)
+        if CASE in ('motion', 'lite'):     # pictures of the way, stepped by hand
+            pg.evaluate("showView('today')"); pg.wait_for_timeout(900)
+            for nm, sc, tos in (('close', "NT.go(520);nvcSet(true)", 1), ('open', "nvcSet(false)", 0)):
+                pg.evaluate("()=>{%s;window.AN=NVC.an;AN.forEach(a=>a.pause())}" % sc)
+                for k in range(9):
+                    pg.evaluate("k=>AN.forEach(a=>{a.currentTime=Math.min(a.effect.getTiming().duration-1,(k+1)*2000/60)})", k); pg.screenshot(path=str(OUT / f'{CASE}-{nm}{k}.png'), clip={'x': 0, 'y': 770, 'width': 411, 'height': 90})
+                pg.evaluate("AN.forEach(a=>a.finish())"); pg.wait_for_timeout(300)
+    ck('the page never got wider than the screen', pg.evaluate('window.WMAX') <= (1536 if pc else 411), pg.evaluate('[window.WMAX,visualViewport.scale]'))
+    ck('no script errors', not errs, errs[:3]); b.close()
+sys.exit(1 if fails else 0)

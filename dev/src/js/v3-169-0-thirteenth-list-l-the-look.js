@@ -99,10 +99,10 @@ function l15UR(){const u=$('#wbUndo'),r=$('#wbRedo');if(!u||!r)return;
 setTimeout(()=>{try{l15UR()}catch(e){}},1200);
 
 /* his request 2026-11-04: moving between the main pages feels smoother — the highlight slides from the old page's button to the new one */
-function l15NavPaint(){const pill=$('.navpill');if(!pill)return;const on=pill.querySelector('.navbtn.on');let ind=$('#l15Nav');
+function l15NavPaint(){if(typeof NVC==='object'&&NVC&&NVC.m)return;const pill=$('.navpill');if(!pill)return;const on=pill.querySelector('.navbtn.on');let ind=$('#l15Nav');
   if(!on||!on.offsetWidth){if(ind)ind.style.opacity='0';return}
   if(!ind){ind=document.createElement('i');ind.id='l15Nav';ind.setAttribute('aria-hidden','true');pill.prepend(ind);document.documentElement.classList.add('l15nav');ind.style.transition='none';requestAnimationFrame(()=>{ind.style.transition=''})}
-  ind.style.opacity='1';ind.style.width=on.offsetWidth+'px';ind.style.height=on.offsetHeight+'px';ind.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`}
+  ind.style.opacity='1';if(MOB.matches&&typeof NVI==='object'&&NVI){nviGo(on,ind);return}if(typeof NVI==='object'&&NVI)NVI.ok=false;ind.style.width=on.offsetWidth+'px';ind.style.height=on.offsetHeight+'px';ind.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`}
 /* 3.189: measured once in the next frame (it ran right after the redraw and again for each class change, each time forcing layout) */
 function l15Soon(){if(l15Soon.p)return;l15Soon.p=requestAnimationFrame(()=>{l15Soon.p=0;try{l15NavPaint()}catch(e){}})}
 {hookFn('showView',()=>showView,f=>{showView=f},'post',function(){l15Soon()})}

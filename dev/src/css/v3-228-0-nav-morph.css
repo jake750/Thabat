@@ -1,0 +1,23 @@
+/* v3.228.0 the phone's bottom bar shrinks into a pill (js part: v3-228-0-nav-morph.js) */
+nav.side>.nvcbg{display:none}
+@media(max-width:700px){
+ /* the page runs behind the floating bar (it used to end above it, so a smaller bar would have left an empty strip) */
+ html:not(.nvs-edge):not(.nvs-clear) .app{grid-template-rows:minmax(0,1fr)}
+ html:not(.nvs-edge):not(.nvs-clear) .app>main{grid-area:1/1;padding-bottom:calc(22px + var(--nvh,75px));scroll-padding-bottom:var(--nvh,75px)}
+ html:not(.nvs-edge):not(.nvs-clear) .app>nav.side.flt{grid-area:1/1;align-self:end;pointer-events:none}
+ /* the overshoot must not count as page width: the phone would zoom the whole page out to fit it */
+ .app>nav.side.flt{overflow-x:clip;overflow-y:visible}
+ nav.side.flt>.navpill,nav.side.flt>.navset{pointer-events:auto}
+ html.l15nav #l15Nav{transition:opacity .2s,background-color .25s}
+ /* while it moves and while it is a pill: the buttons keep their places and are only shifted; the glass is .nvcbg, the bar's own is switched off */
+ nav.side.flt>.nvcbg{position:absolute;left:0;margin:0;padding:0;min-width:0;min-height:0;box-sizing:border-box;border-radius:30px!important;pointer-events:auto;z-index:0;transition:none!important;animation:none!important}
+ nav.side.flt.nvcm>.nvcbg{display:block}
+ nav.side.flt.nvcm>.navpill,nav.side.flt.nvcm>.navset{z-index:1;transition:none!important}
+ html nav.side.flt.nvcm>.navpill.card{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none}
+ html nav.side.flt.nvcm>.navpill.card::before,html nav.side.flt.nvcm>.navpill.card::after{display:none!important}
+ nav.side.flt.nvcm>.navpill>.navbtn{transition:none!important;pointer-events:auto}
+ nav.side.flt.nvcm #l15Nav{transition:none}
+ /* a tap on the pill left the first button with the mouse-over colour after the bar opened */
+ @media(hover:none){nav.side.flt .navpill .navbtn:not(.on):hover{background:transparent;color:var(--muted)}}
+ nav.side.flt.nvcp>.nvcbg{cursor:pointer}
+}
