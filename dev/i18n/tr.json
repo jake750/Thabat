@@ -8592,5 +8592,6 @@
  "nlp.theme": "Açık/koyu mod",
  "nlp.areas": "Thabat bölümleri",
  "nlp.sync": "Şimdi eşitle",
- "chg.3229": "Telefon: alt çubuktaki herhangi bir düğmeye basılı tutun, sayfasının kısayolları açılır: zamanlayıcıyı başlat, yeni görev, şimdiki namazı kaydet, okumaya devam et, yeni etkinlik, yeni not ve daha fazlası. Parmağınızı bir kısayola kaydırıp kaldırarak çalıştırın ya da başka bir yerde kaldırıp istediğinize dokunun."
+ "chg.3229": "Telefon: alt çubuktaki herhangi bir düğmeye basılı tutun, sayfasının kısayolları açılır: zamanlayıcıyı başlat, yeni görev, şimdiki namazı kaydet, okumaya devam et, yeni etkinlik, yeni not ve daha fazlası. Parmağınızı bir kısayola kaydırıp kaldırarak çalıştırın ya da başka bir yerde kaldırıp istediğinize dokunun.",
+ "chg.32291": "Açık mod: sarı artık soluk zeytin rengi değil, temiz bir sarı. Düğmeler, + düğmesi ve rozetler koyu yazılı parlak sarı; sarı yazılar ve çizgiler beyaz üzerinde okunan koyu kehribar rengi (Apple'ın sarı değerlerine göre). Koyu mod değişmedi."
 }

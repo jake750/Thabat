@@ -50,7 +50,7 @@ html.qland .qapins{flex-direction:column}
 .qaopt .uic{width:17px;height:17px}
 .qaopt>i{width:28px;height:16px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}
 .qaopt>i::after{content:'';position:absolute;inset-block:2px;inset-inline-start:2px;width:12px;border-radius:50%;background:#fff;transition:transform .25s var(--bub,cubic-bezier(.3,1.4,.5,1))}
-.qaopt.on>i{background:var(--accent)}.qaopt.on>i::after{transform:translateX(12px)}
+.qaopt.on>i{background:var(--accF)}.qaopt.on>i::after{transform:translateX(12px)}
 [dir=rtl] .qaopt.on>i::after{transform:translateX(-12px)}
 .qaosel select{padding:3px 8px;min-height:0;font-size:12.5px}
 .qaopts.qtboff{display:none}

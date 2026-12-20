@@ -12,7 +12,7 @@ html.mode-light .lshfcv{background:linear-gradient(135deg,hsl(var(--fh) 55% 72%)
 .lshfcov{position:absolute;inset-inline:0;bottom:0;padding:34px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;display:flex;flex-direction:column;gap:3px}
 .lshfcov b{font-size:17px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 .lshfcov small{font-size:12px;opacity:.85}
-.lshfcbar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.22);margin-top:4px;overflow:hidden}.lshfcbar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.lshfcbar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.22);margin-top:4px;overflow:hidden}.lshfcbar i{display:block;height:100%;background:var(--accF);border-radius:4px}
 .lshfcb{position:absolute;top:8px;inset-inline-end:8px;width:34px;height:34px;border-radius:10px;border:none;background:rgba(0,0,0,.45);color:#fff;font-size:15px;cursor:pointer;opacity:0;transition:opacity .15s}
 .lshfc:hover .lshfcb{opacity:1}
 @media(hover:none){.lshfcb{opacity:.85}}

@@ -4,7 +4,7 @@
 .nfseg{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 10px;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--muted);font:inherit;font-size:13.5px;cursor:pointer;max-width:220px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nfseg.on{color:var(--text);font-weight:600}
 button.nfseg:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
-.nfseg.nfover,.nfcard.nfover{outline:2px dashed var(--accent);outline-offset:2px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.nfseg.nfover,.nfcard.nfover{outline:2px dashed var(--accent);outline-offset:2px;background:color-mix(in srgb,var(--accF) 14%,transparent)}
 .nfsep{color:var(--muted);opacity:.6;font-size:13px}
 html[dir=rtl] .nfsep{transform:scaleX(-1)}
 .nfsp{flex:0 0 0}
@@ -36,7 +36,7 @@ html[dir=rtl] .nfsep{transform:scaleX(-1)}
 .nfpr span[dir]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nfpr small{color:var(--muted);font-size:12px}
 .nfpr:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
-.nfpr.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.nfpr.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accF) 10%,transparent)}
 .nfbkl{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);margin:0 0 10px;min-width:0}
 .nfbkl .in{width:100%;box-sizing:border-box;min-width:0}
 /* editor */
@@ -51,7 +51,7 @@ html[dir=rtl] .nfsep{transform:scaleX(-1)}
 .ntoch small{color:var(--muted)}
 .ntocl{display:flex;flex-direction:column;gap:1px;padding:2px 4px 6px;max-height:40vh;overflow:auto}
 .ntocl button{background:transparent;border:0;color:var(--text);font:inherit;font-size:13px;text-align:start;padding:6px 8px;border-radius:8px;cursor:pointer;min-height:32px;overflow-wrap:anywhere;line-height:1.5}
-.ntocl button:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.ntocl button:hover{background:color-mix(in srgb,var(--accF) 12%,transparent)}
 .ntocl .lv2{padding-inline-start:20px;font-size:12.5px}
 .ntocl .lv3{padding-inline-start:32px;font-size:12px;color:var(--muted)}
 .notebox.nte-side{width:min(1060px,96vw);padding-inline-start:262px!important;position:relative}
@@ -59,7 +59,7 @@ html[dir=rtl] .nfsep{transform:scaleX(-1)}
 .netoc.side .ntoch{cursor:default}
 .ntflash{animation:ntflash 1.2s ease}
 .notebox>*{flex-shrink:0}
-@keyframes ntflash{0%,40%{background:color-mix(in srgb,var(--accent) 28%,transparent)}100%{background:transparent}}
+@keyframes ntflash{0%,40%{background:color-mix(in srgb,var(--accF) 28%,transparent)}100%{background:transparent}}
 mark.nhl{background:#f5d76e;color:#1b1b1b;border-radius:3px;padding:0 2px}
 mark.nhl-g{background:#8fd9a8}mark.nhl-b{background:#8cc0f5}mark.nhl-r{background:#f39a9a}mark.nhl-p{background:#c9a7f2}
 html:not(.mode-light) mark.nhl{background:#e9c95a}html:not(.mode-light) mark.nhl-g{background:#79c995}html:not(.mode-light) mark.nhl-b{background:#7aaee6}html:not(.mode-light) mark.nhl-r{background:#e48a8a}html:not(.mode-light) mark.nhl-p{background:#b996e4}

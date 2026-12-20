@@ -3,13 +3,13 @@
 .pdl{display:flex;flex-direction:column}
 .pdl-pre{font-size:12px;color:var(--muted);margin:-6px 0 8px}
 .pdl-s{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;border-radius:12px;padding:0 4px;transition:background .15s}
-.pdl-s.dropon{background:color-mix(in srgb,var(--accent) 12%,transparent);outline:1px dashed var(--accent)}
+.pdl-s.dropon{background:color-mix(in srgb,var(--accF) 12%,transparent);outline:1px dashed var(--accent)}
 .pdl-m{position:relative;display:flex;justify-content:center}
 .pdl-m:before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--line)}
 .pdl-s:first-child .pdl-m:before{top:12px}.pdl-s:last-child .pdl-m:before{bottom:calc(100% - 14px)}
 .pdl-m i{position:relative;margin-top:8px;width:10px;height:10px;border-radius:50%;background:var(--panel);border:2px solid var(--muted);flex:none}
 .pdl-s.s-past .pdl-m i{background:var(--muted);border-color:var(--muted)}
-.pdl-s.s-now .pdl-m i{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+.pdl-s.s-now .pdl-m i{background:var(--accF);border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
 .pdl-b{min-width:0;padding:4px 0 10px}
 .pdl-h{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13px;min-height:24px}
 .pdl-h[data-tog]{cursor:pointer}
@@ -30,7 +30,7 @@
 .pdl-tk li.drag,.pdl-chip.drag{opacity:.4}
 .pdl-tk .ck{width:18px;height:18px;border-radius:6px;border:1.5px solid var(--muted);display:grid;place-items:center;flex:none;padding:0;background:none;color:transparent}
 .pdl-tk .ck svg{width:12px;height:12px}
-.pdl-tk li.done .ck{background:var(--accent);border-color:var(--accent);color:#111}
+.pdl-tk li.done .ck{background:var(--accF);border-color:var(--accent);color:#111}
 .pdl-tk li.done .tx{text-decoration:line-through;color:var(--muted)}
 .pdl-tk .tx{flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer}
 .pdl-ev{font-size:12.5px;color:var(--muted);margin-top:4px;cursor:pointer}
@@ -48,11 +48,11 @@
 @media(max-width:700px){.pdl-tk li{padding:6px;font-size:14px}.pdl-tk .ck{width:22px;height:22px}.pdl-add{font-size:13px;padding:6px 0 2px}}
 /* settings found from Ctrl+K */
 .field.cmdflash{animation:cmdflash 1.6s ease}
-@keyframes cmdflash{0%,40%{background:color-mix(in srgb,var(--accent) 22%,transparent)}100%{background:transparent}}
+@keyframes cmdflash{0%,40%{background:color-mix(in srgb,var(--accF) 22%,transparent)}100%{background:transparent}}
 /* swipe hint */
 .swphint{position:fixed;top:50%;z-index:80;padding:8px 14px;border-radius:20px;background:var(--panel);border:1px solid var(--line);color:var(--text);font-size:13px;pointer-events:none;opacity:0;transform:translateY(-50%) scale(calc(.85 + .15*var(--p,0)));transition:opacity .12s;box-shadow:0 6px 18px #0005}
 .swphint.on{opacity:calc(.35 + .65*var(--p,0))}
-.swphint.go{background:var(--accent);color:#111;border-color:var(--accent)}
+.swphint.go{background:var(--accF);color:#111;border-color:var(--accent)}
 /* compact Today (preview) */
 html.tdc #v-today .tipbar{display:none!important}
 @media(max-width:700px){

@@ -10,7 +10,7 @@
 .n15tr[hidden]{display:none!important}
 .n15tt{width:26px;height:30px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px}.n15tt:disabled{cursor:default}
 .n15tg{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:none;color:var(--text);font:inherit;padding:5px 8px;border-radius:9px;cursor:pointer;text-align:start}
-.n15tg:hover{background:color-mix(in srgb,var(--accent) 9%,transparent)}.n15tg small{color:var(--muted);font-variant-numeric:tabular-nums}
+.n15tg:hover{background:color-mix(in srgb,var(--accF) 9%,transparent)}.n15tg small{color:var(--muted);font-variant-numeric:tabular-nums}
 .n15ed .nnpr>span{display:flex;flex-direction:column;min-width:0;flex:1}.n15ed .nnpr>span small{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .n15ck{display:flex;flex-direction:column;gap:4px;margin:10px 0;max-height:50vh;overflow:auto}
 .n15cr{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:9px;background:color-mix(in srgb,var(--line) 30%,transparent);overflow-wrap:anywhere}

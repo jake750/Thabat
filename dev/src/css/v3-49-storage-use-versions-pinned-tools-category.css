@@ -29,5 +29,5 @@
 .catig{display:grid;grid-template-columns:repeat(6,38px);gap:4px;padding:6px 8px}
 .catig button{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--text);cursor:pointer;padding:0}
 .catig button svg{width:20px;height:20px}
-.catig button.on,.catig button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.catig button.on,.catig button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accF) 12%,transparent)}
 

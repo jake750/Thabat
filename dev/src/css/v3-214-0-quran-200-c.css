@@ -5,7 +5,7 @@
 .q8ctabs button .uic{width:14px;height:14px}
 .q8ctabs button em{font-style:normal;font-size:10.5px;min-width:16px;padding:1px 5px;border-radius:99px;background:color-mix(in srgb,var(--text) 10%,transparent);text-align:center}
 .q8ctabs button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.q8ctabs button.on em{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
+.q8ctabs button.on em{background:color-mix(in srgb,var(--accF) 22%,transparent);color:var(--accent)}
 .q8ctabs button:focus-visible{outline:2px solid var(--accent)}
 .q8cbar{display:flex;gap:8px;margin:8px 0}
 .q8cbar input{flex:1;min-width:0}.q8cbar select{flex:none;max-width:45%}

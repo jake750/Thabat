@@ -31,7 +31,7 @@ nav.side.flt .navset.on{color:var(--accent)}
 #v-today .tdpr .prayers{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px;background:color-mix(in srgb,var(--text) 5%,transparent);border-radius:14px;padding:5px 4px}
 html #v-today .tdpr .pr,html.st-glass #v-today .tdpr .pr,html.st-glass.mode-light #v-today .tdpr .pr,html.lite.st-glass #v-today .tdpr .pr,html.lite.st-glass.mode-light #v-today .tdpr .pr{background:transparent!important;border:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;min-width:0;padding:6px 2px;text-align:center;border-radius:10px}
 html #v-today .tdpr .pr::after{display:none!important}
-html #v-today .tdpr .pr.next,html.st-glass #v-today .tdpr .pr.next,html.st-glass.mode-light #v-today .tdpr .pr.next,html.lite.st-glass #v-today .tdpr .pr.next,html.lite.st-glass.mode-light #v-today .tdpr .pr.next{background:color-mix(in srgb,var(--accent) 16%,transparent)!important}
+html #v-today .tdpr .pr.next,html.st-glass #v-today .tdpr .pr.next,html.st-glass.mode-light #v-today .tdpr .pr.next,html.lite.st-glass #v-today .tdpr .pr.next,html.lite.st-glass.mode-light #v-today .tdpr .pr.next{background:color-mix(in srgb,var(--accF) 16%,transparent)!important}
 #v-today .tdpr .pr.next b,#v-today .tdpr .pr.next span{color:var(--accent)}
 #v-today .aydbox.card{grid-area:ayd;justify-self:stretch!important;align-self:stretch!important;width:auto!important;max-width:none!important;margin:0!important;padding:14px 22px!important}
 #v-today .aydbox.card[hidden]{display:none!important}

@@ -17,8 +17,8 @@
 .qtjbar.qdbrng .qtjh{display:block}.qtjbar.qdbrng .qtjh small{opacity:.8;font-variant-numeric:tabular-nums}
 @media (max-width:480px){.qtjbar.qdbrng,.qtjbar.qdbln{flex-wrap:wrap;justify-content:center}.qtjbar.qdbrng .qtjh,.qtjbar.qdbln .qtjh{flex-basis:100%;text-align:center;padding:2px 8px 4px}}
 #spread span.qdbpick{animation:qdbPick 1.1s ease-in-out infinite alternate}
-@keyframes qdbPick{to{background:color-mix(in srgb,var(--accent) 22%,transparent)}}
-html.rmotion #spread span.qdbpick{animation:none;background:color-mix(in srgb,var(--accent) 18%,transparent)}
+@keyframes qdbPick{to{background:color-mix(in srgb,var(--accF) 22%,transparent)}}
+html.rmotion #spread span.qdbpick{animation:none;background:color-mix(in srgb,var(--accF) 18%,transparent)}
 /* 55 line marks on the scanned pages */
 .qtjbar.qdbln .qtjh{display:block}
 .qdblnmk{position:absolute;pointer-events:none;z-index:1;overflow:visible}

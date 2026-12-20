@@ -9,7 +9,7 @@ function qhsSet(pages,v){const H=S.quran.hstr=S.quran.hstr||{};pages.forEach(p=>
     sb.querySelectorAll('[data-qhs]').forEach(b=>b.onclick=()=>{const L_=[...qSel];if(!L_.length)return;qhsSet(L_,+b.dataset.qhs);toast(t('qhs.done',L_.length,t('qhs.v'+b.dataset.qhs)));renderQMap()})}
   hm.classList.toggle('hmstr',on);if(!on)return;
   hm.querySelectorAll('.hc[data-p]').forEach(c=>{const v=qhsGet(+c.dataset.p);if(v){c.dataset.hs=v;c.title+=' · '+t('qhs.v'+v)}else delete c.dataset.hs});
-  const lg=box.querySelector('.hlegend');if(lg)lg.innerHTML=[3,2,1].map(v=>`<span><i class="qhsk" data-hs="${v}"></i>${esc(t('qhs.v'+v))}</span>`).join('')+`<span><i style="background:var(--accent)"></i>${esc(t('qhs.unset'))}</span>`}catch(e){console.error(e)}})}
+  const lg=box.querySelector('.hlegend');if(lg)lg.innerHTML=[3,2,1].map(v=>`<span><i class="qhsk" data-hs="${v}"></i>${esc(t('qhs.v'+v))}</span>`).join('')+`<span><i style="background:var(--accF)"></i>${esc(t('qhs.unset'))}</span>`}catch(e){console.error(e)}})}
 /* the strength of the page(s) on screen, from the Quran «⋯» sheet */
 function qhsOpen(){const ps=(typeof qVisPages==='function'?qVisPages():[S.quran.view||1]).filter(Boolean);
   openInfo(t('qhs.t'),`<div class="qhsw">${ps.map(p=>`<div class="qhsr"><b>${esc(t('q.pageS'))} ${p}</b><span>${[3,2,1,0].map(v=>`<button class="btn sm ${qhsGet(p)===v?'pri':'ghost'}" data-qp="${p}" data-qv="${v}">${v?`<i class="qhsk" data-hs="${v}"></i>`:''}${esc(t(v?'qhs.v'+v:'qhs.none'))}</button>`).join('')}</span></div>`).join('')}<p class="muted">${esc(t('qhs.sub'))}</p></div>`);

@@ -5,7 +5,7 @@
 .qrpsp{flex:1}
 .qrpseg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:color-mix(in srgb,var(--text) 7%,transparent)}
 .qrpseg .btn{border:0;background:transparent;min-height:30px;padding:4px 10px}
-.qrpseg .btn.on{background:var(--accent);color:var(--bg)}
+.qrpseg .btn.on{background:var(--accF);color:var(--onAccent)}
 .qrpsl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qrped{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .qrped label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
@@ -20,7 +20,7 @@
 .qrpl1 .qrpg{font-size:15px;color:var(--text)}
 .qrpl2{font-size:12.5px;color:var(--muted)}
 .qrpbar{height:5px;border-radius:3px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden}
-.qrpbar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.qrpbar i{display:block;height:100%;background:var(--accF);transition:width .25s}
 .qrpbar.ok i{background:#22c55e}
 .qrpmin{flex:none}
 .qrpr3{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}

@@ -9,9 +9,9 @@ html.k14dz .k14dz{display:block}
 .k14tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--line) 55%,transparent)}
 .k14tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 8px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
 .k14tabs button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 4px #0003}
-.k14bar{height:5px;border-radius:5px;background:var(--line);overflow:hidden}.k14bar i{display:block;height:100%;background:var(--accent);border-radius:5px;transition:width .3s}
+.k14bar{height:5px;border-radius:5px;background:var(--line);overflow:hidden}.k14bar i{display:block;height:100%;background:var(--accF);border-radius:5px;transition:width .3s}
 .k14st{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
-.k14st.done{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.k14st.done{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accF) 7%,transparent)}
 .k14st.done .k14stl b{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 50%,transparent)}
 .k14stl{display:flex;align-items:center;gap:10px;cursor:pointer}.k14stl input{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0}
 .k14stb{padding-inline-start:30px;display:flex;flex-direction:column;gap:4px;min-width:0}.k14stb small{color:var(--muted);line-height:1.6}

@@ -17,9 +17,9 @@
 .khecw{display:flex;flex-direction:column;gap:4px}.khech{width:100%;max-width:460px;height:auto}
 .khegx{stroke:var(--line);stroke-width:1}.khech .khepl{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:4 3}.khech .kheac{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .khelg{display:flex;gap:14px;font-size:11.5px;color:var(--muted)}.khelg i{display:inline-block;width:16px;height:0;vertical-align:middle;margin-inline-end:5px;border-top:2px solid var(--accent)}.khelg i.khepl{border-top:2px dashed var(--muted)}
-.khebx{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line))}
+.khebx{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;background:color-mix(in srgb,var(--accF) 8%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line))}
 .khebx>.uic{width:20px;height:20px;flex:none;color:var(--accent)}.khebx p{margin:3px 0 8px}
 .khedone{text-align:center;padding:8px 0}.khedn{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:600;color:var(--gold,#c9a227);
   box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gold,#c9a227) 55%,transparent);background:radial-gradient(circle,color-mix(in srgb,var(--gold,#c9a227) 14%,transparent) 60%,transparent 62%);animation:hzdIn .6s var(--bub,ease-out)}
-.khehygs{display:flex;flex-direction:column;gap:8px}.khehygs>div{display:flex;flex-direction:column;gap:3px}.khehygs i{height:7px;border-radius:99px;background:var(--line);overflow:hidden}.khehygs i b{display:block;height:100%;background:var(--accent)}
+.khehygs{display:flex;flex-direction:column;gap:8px}.khehygs>div{display:flex;flex-direction:column;gap:3px}.khehygs i{height:7px;border-radius:99px;background:var(--line);overflow:hidden}.khehygs i b{display:block;height:100%;background:var(--accF)}
 @media (prefers-reduced-motion:reduce){.khedn{animation:none}}

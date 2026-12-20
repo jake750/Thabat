@@ -13,10 +13,10 @@
 .qsanav{position:sticky;top:48px;display:flex;flex-direction:column;gap:2px}
 .qsanav button{display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-size:13.5px;text-align:start;cursor:pointer;position:relative;transition:background .15s}
 .qsanav button .uic{width:17px;height:17px;color:var(--muted);flex:none}
-.qsanav button:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
-.qsanav button.on{background:color-mix(in srgb,var(--accent) 15%,transparent);font-weight:600}.qsanav button.on .uic{color:var(--accent)}
+.qsanav button:hover{background:color-mix(in srgb,var(--accF) 8%,transparent)}
+.qsanav button.on{background:color-mix(in srgb,var(--accF) 15%,transparent);font-weight:600}.qsanav button.on .uic{color:var(--accent)}
 .qsanav button[data-qsn="adv"]{margin-top:8px;color:var(--muted)}
-.qsand{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-inline-start:auto}
+.qsand{width:7px;height:7px;border-radius:50%;background:var(--accF);margin-inline-start:auto}
 .qpdset.qsawide:not(.qsasrch) .qsabody section:not(.qsaon){display:none}
 /* phones: folding sections */
 .qpdset.qsanar .qsabody section{border:1px solid var(--line);border-radius:14px;padding:10px 12px;gap:8px}
@@ -33,7 +33,7 @@
 .qsasub{margin:0;font-size:12.5px}
 /* 9 changed / reset, 10 new */
 .qsamod,.qsanew{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:600;line-height:1.5;vertical-align:middle}
-.qsamod{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.qsamod{background:color-mix(in srgb,var(--accF) 14%,transparent);color:var(--accent)}
 .qsanew{background:color-mix(in srgb,#e0a800 22%,transparent);color:color-mix(in srgb,#b07f00 85%,var(--text))}
 .qsarst{display:inline-grid;place-items:center;width:24px;height:24px;margin-inline-start:4px;padding:0;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;vertical-align:middle;transition:transform .2s var(--bub,ease)}
 .qsarst .uic{width:13px;height:13px}.qsarst:hover{color:var(--accent);border-color:var(--accent)}.qsarst:active{transform:scale(.88)}

@@ -1,7 +1,7 @@
 /* v3.162.0 thirteenth list G1: board */
 .wb16anc{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:40}
 .wb16anc i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--panel);border:2px solid var(--accent);box-sizing:border-box}
-.wb16anc i.on{background:var(--accent);width:14px;height:14px}
+.wb16anc i.on{background:var(--accF);width:14px;height:14px}
 .bel.wb16fl{outline:3px solid var(--accent);outline-offset:4px;transition:outline-color .8s}
 .wb16ms{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:45}
 .wb16ms path{stroke:#f43f5e;fill:none}.wb16ms path.wb16msg{stroke-opacity:.7}

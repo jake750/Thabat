@@ -8,6 +8,6 @@ html[dir=rtl] .wbcolg{background:repeating-linear-gradient(to left,rgba(236,72,1
 .wbfph{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}.wbfph b{font-size:13.5px}
 .wbfpl{overflow-y:auto;padding:6px;display:grid;gap:4px}.wbfpl p{margin:6px;font-size:12.5px}
 .wbfpr{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;border:1px solid transparent;background:none;color:var(--text);font:inherit;font-size:13px;cursor:pointer;text-align:start;min-width:0}
-.wbfpr:hover{border-color:var(--line)}.wbfpr.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.wbfpr:hover{border-color:var(--line)}.wbfpr.on{border-color:var(--accent);background:color-mix(in srgb,var(--accF) 12%,transparent)}
 .wbfpr small{color:var(--muted);font-variant-numeric:tabular-nums;min-width:1.4em}.wbfpr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:700px){.wbfp{width:min(240px,70vw);top:auto;bottom:80px;max-height:45vh}}

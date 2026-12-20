@@ -9,21 +9,21 @@
 .qb2d{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;height:34px;align-items:end;margin:4px 0 10px;direction:ltr}
 [dir=rtl] .qb2d{direction:rtl}
 .qb2d button{height:100%;padding:0;border:0;background:transparent;display:flex;align-items:flex-end;cursor:pointer;min-width:0}
-.qb2d button i{display:block;width:100%;height:calc(var(--h,0)*100%);min-height:2px;border-radius:3px 3px 1px 1px;background:color-mix(in srgb,var(--accent) 55%,transparent);transition:background .2s,transform .25s var(--bub,ease-out);transform-origin:bottom}
+.qb2d button i{display:block;width:100%;height:calc(var(--h,0)*100%);min-height:2px;border-radius:3px 3px 1px 1px;background:color-mix(in srgb,var(--accF) 55%,transparent);transition:background .2s,transform .25s var(--bub,ease-out);transform-origin:bottom}
 .qb2d button.z{cursor:default}.qb2d button.z i{background:var(--line);min-height:2px}
-.qb2d button:not(.z):hover i{background:var(--accent)}.qb2d button.on i{background:var(--accent);transform:scaleX(1.25)}
+.qb2d button:not(.z):hover i{background:var(--accF)}.qb2d button.on i{background:var(--accF);transform:scaleX(1.25)}
 .qb2d button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:3px}
 .qb2g{margin:0 0 6px}
 .qsres>.qb2g,.qsres>.qb2d,.qsres>.qb2mine,.qsres>.qb2rt{flex:none}
 .qb2gl{display:flex;flex-direction:column;gap:6px;padding-top:6px}
-.qb2gh{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:0;border-radius:9px;background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--text);font:inherit;font-size:13px;cursor:pointer;position:sticky;top:0;z-index:1;backdrop-filter:blur(6px)}
+.qb2gh{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:0;border-radius:9px;background:color-mix(in srgb,var(--accF) 8%,transparent);color:var(--text);font:inherit;font-size:13px;cursor:pointer;position:sticky;top:0;z-index:1;backdrop-filter:blur(6px)}
 .qb2gh span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
 .qb2gh::after{content:'';width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-inline-start:auto;transition:transform .25s var(--apm-out,ease-out)}
 .qb2gh b{font-weight:600}.qb2gh span{order:2}
 .qb2g.shut .qb2gh::after{transform:rotate(-45deg)}[dir=rtl] .qb2g.shut .qb2gh::after{transform:rotate(135deg)}
 .qb2g.shut .qb2gl{display:none}
 .qb2mo{font-size:12px;color:var(--muted);padding:4px 10px}
-.qsres mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.qsres mark{background:color-mix(in srgb,var(--accF) 28%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 .qb2rt{margin:0 0 8px}.qb2rt .uic{width:16px;height:16px}
 /* 20 your own things */
 .qb2mine{border:1px solid var(--line);border-radius:12px;padding:6px;margin:0 0 10px;display:flex;flex-direction:column;gap:2px}
@@ -37,7 +37,7 @@
 @keyframes qb2In{from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.9)}}
 .qb2back button{border:0;background:transparent;color:var(--text);font:inherit;font-size:13.5px;cursor:pointer;border-radius:999px;display:inline-flex;align-items:center;gap:7px}
 .qb2bk{padding:7px 14px}.qb2bk .uic{width:17px;height:17px}.qb2bx{width:30px;height:30px;justify-content:center;color:var(--muted)!important;font-size:12px!important}
-.qb2back button:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.qb2back button:hover{background:color-mix(in srgb,var(--accF) 12%,transparent)}
 .qb2back button:active{transform:scale(.95)}
 @media (max-width:700px){.qb2back{bottom:calc(78px + env(safe-area-inset-bottom,0px))}}
 html.qfs .qb2back{bottom:calc(14px + env(safe-area-inset-bottom,0px))}

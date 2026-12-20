@@ -1,14 +1,14 @@
 /* v3.172.0 thirteenth list N: Hijri letter dates, a year ago today, the simple countdown, hidden achievements, my year */
 .n17tmb{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);display:inline-grid;place-items:center;cursor:pointer;margin-inline-start:6px;vertical-align:middle;padding:0}
 .n17tmb:hover{color:var(--text);border-color:var(--accent)}
-.n17tmb.on{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.n17tmb.on{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accF) 12%,transparent)}
 .n17tmb svg.uic{width:17px;height:17px}
 .n17tmp .n17tms{display:block;margin:-2px 0 8px;font-size:12px}
 .n17tmo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px}
 .n17tmp .btn{width:100%}
 .n17pill{position:fixed;z-index:68;inset-inline-end:16px;bottom:16px;display:flex;align-items:center;gap:4px;padding:6px 6px 6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 26px rgba(0,0,0,.28);font-variant-numeric:tabular-nums;overflow:hidden}
 html[dir=rtl] .n17pill{padding:6px 12px 6px 6px}
-.n17pill::before{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--n17p,0))}
+.n17pill::before{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:var(--accF);transform-origin:0 50%;transform:scaleX(var(--n17p,0))}
 html[dir=rtl] .n17pill::before{transform-origin:100% 50%}
 .n17pill.pz b{opacity:.55}
 .n17pill .n17pi{color:var(--accent);display:inline-grid}

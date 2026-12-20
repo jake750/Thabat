@@ -6,7 +6,7 @@
   .card>h3.wallh{flex-wrap:wrap;justify-content:flex-start!important;row-gap:10px;column-gap:8px}
   .card>h3.wallh>span:first-child{white-space:nowrap;order:0}
   #goalLbl{order:1;white-space:nowrap;margin:0!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  #goalLbl:not(:empty){font-size:12px;font-weight:700;color:var(--accent);padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+  #goalLbl:not(:empty){font-size:12px;font-weight:700;color:var(--accent);padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--accF) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
   .card>h3.wallh>.uxcm{order:2;margin-inline-start:auto!important}
   .card>h3.wallh::after{content:'';order:3;flex-basis:100%;height:0}
   .card>h3.wallh>.btn{order:4;margin-inline-start:0}

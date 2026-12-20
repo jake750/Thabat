@@ -1,6 +1,6 @@
 /* v2.9 notes */
 .ntags{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.ntags:empty{display:none}
-.ntags .chip.on{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
+.ntags .chip.on{background:var(--accF);color:var(--onAccent);border-color:var(--accent)}
 .netools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 6px}
 .netools .seg button{padding:5px 10px;font-size:12px}
 .netb{display:flex;gap:4px;flex-wrap:wrap}.netb .btn{padding:4px 9px;font-size:12px;min-width:30px}

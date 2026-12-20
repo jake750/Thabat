@@ -15,13 +15,13 @@
 .mlbox{width:min(720px,100%)}
 .mlsum{font-size:12px;color:var(--muted);flex:1}
 .mlrow{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.mlrow .mic{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.mlrow .mic{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--accF) 14%,transparent);color:var(--accent)}
 .mlrow .mic svg{width:18px;height:18px}
 .mlt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .mlt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mlt small{color:var(--muted);font-size:11.5px}
 .mlbar{height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
-.mlbar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.mlbar i{display:block;height:100%;background:var(--accF);border-radius:9px}
 .mlact{display:flex;gap:6px;flex:none}
 @media (max-width:700px){.mlrow{flex-wrap:wrap}.mlact{width:100%;justify-content:flex-end}}
 .ncard{position:relative}
@@ -31,7 +31,7 @@
 .ncard.ndrag{opacity:.92;box-shadow:0 14px 34px rgba(0,0,0,.45);transform:rotate(-1.2deg)}
 .ncard.nph{border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:transparent;min-height:80px}
 .xbby{display:flex;flex-wrap:wrap;gap:8px}.xbby span{display:inline-flex;align-items:center;gap:4px}.xbby i{width:9px;height:9px;border-radius:3px;display:inline-block}
-.bkupd{font-size:10.5px;padding:1px 7px;border-radius:9px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.bkupd{font-size:10.5px;padding:1px 7px;border-radius:9px;background:color-mix(in srgb,var(--accF) 18%,transparent);color:var(--accent)}
 .neimgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;overflow-x:hidden;overflow-y:auto;max-height:min(300px,38vh);padding:2px 4px 2px 2px;overscroll-behavior:contain}
 .neimgs .neimg{width:auto;height:100px;min-height:100px}
 @media (max-width:700px){.neimgs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.neimgs .neimg{height:84px;min-height:84px}}

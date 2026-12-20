@@ -13,6 +13,6 @@
 .nbkc{display:flex!important;gap:10px;align-items:center;padding:8px!important;cursor:pointer;max-width:360px}.nbkcv{width:44px;height:58px;border-radius:5px;background:color-mix(in srgb,var(--text) 8%,transparent);overflow:hidden;flex:0 0 auto}.nbkcv img{width:100%;height:100%;object-fit:cover}
 .nbkc b{display:block;font-size:13px}.nbkc small{color:var(--muted);font-size:11.5px}
 .ndate{display:inline-block;padding:0 7px;border-radius:7px;background:color-mix(in srgb,var(--water) 16%,transparent);color:var(--text);text-decoration:none;cursor:pointer;font-size:.94em;white-space:nowrap}
-.ndate.tdy{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.ndate.tdy{background:color-mix(in srgb,var(--accF) 22%,transparent)}
 @media (max-width:700px){.nlci{flex-basis:86px}.nmap .nmapm{height:180px}}
 

@@ -2,7 +2,7 @@
 .dkpill{position:fixed;z-index:80;left:50%;transform:translateX(-50%);bottom:24px;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:8px 10px 8px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:13px}
 .dkpill #dkTx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .dkpill i{flex:none;width:70px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--text) 12%,transparent);overflow:hidden}
-.dkpill i b{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.dkpill i b{display:block;height:100%;width:0;background:var(--accF);transition:width .4s}
 @media (max-width:700px){.dkpill{bottom:calc(96px + var(--andnav,0px))}}
 .dkb{margin-inline-start:6px;font-size:12px;opacity:.85;flex:none}
 .dkc{margin-inline-start:6px;font-size:12px;opacity:.7}

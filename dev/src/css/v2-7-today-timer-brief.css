@@ -20,11 +20,11 @@
 .wdgoals label{display:flex;flex-direction:column;align-items:center;font-size:10.5px;color:var(--muted);gap:3px}.wdgoals input{width:52px;text-align:center;padding:5px 4px}
 .subf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;font-size:12px;color:var(--muted)}.subf input{width:64px}.subf input[type=time]{width:110px}
 .hrs{display:flex;align-items:flex-end;gap:2px;height:110px;margin:8px 0 4px}
-.hrs i{flex:1;background:color-mix(in srgb,var(--accent) 35%,var(--panel2));border-radius:3px 3px 0 0;min-height:2px;position:relative}
-.hrs i.top{background:var(--accent)}
+.hrs i{flex:1;background:color-mix(in srgb,var(--accF) 35%,var(--panel2));border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.hrs i.top{background:var(--accF)}
 .hrx{display:flex;gap:2px;font-size:9px;color:var(--muted)}.hrx span{flex:1;text-align:center}
 .bhstat{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}.bhstat b{color:var(--text)}
 .bpcorr{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7}.bpcorr b{color:var(--text)}
 /* adhkar groups */
-.adxg .chip.on{background:var(--accent);color:var(--onAccent);border-color:var(--accent);font-weight:600}
+.adxg .chip.on{background:var(--accF);color:var(--onAccent);border-color:var(--accent);font-weight:600}
 .adxg{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;width:100%;padding-bottom:2px;scrollbar-width:none}.adxg[hidden]{display:none}.adxg .chip{flex:none}

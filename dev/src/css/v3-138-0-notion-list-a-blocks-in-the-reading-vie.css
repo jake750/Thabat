@@ -23,6 +23,6 @@ html[dir=rtl] .ntgl>summary::before{transform:scaleX(-1)}html .ntgl[open]>summar
 @media (hover:none){#nePrev .ndh{opacity:.35}}
 #nePrev{padding-inline-start:20px}
 #nePrev li[data-l]>.ndh{inset-inline-start:-34px}
-.ndhsrc{opacity:.45}.ndhline{position:fixed;height:2px;background:var(--accent);z-index:90;pointer-events:none;border-radius:2px}
+.ndhsrc{opacity:.45}.ndhline{position:fixed;height:2px;background:var(--accF);z-index:90;pointer-events:none;border-radius:2px}
 .qwrap>.qmapw{grid-column:1/-1}
 

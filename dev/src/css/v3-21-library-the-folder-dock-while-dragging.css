@@ -3,7 +3,7 @@
 .lddock>small{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
 .lddock>div{display:flex;flex-wrap:wrap;gap:6px}
 .lddi{padding:8px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lddi.ldover{outline:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 25%,transparent)}
+.lddi.ldover{outline:2px dashed var(--accent);background:color-mix(in srgb,var(--accF) 25%,transparent)}
 @media (max-width:700px){.lddock{bottom:96px}}
 #v-lib .lbf.ldable{cursor:grab}
 #v-lib .lxfs .lshm{flex:none}

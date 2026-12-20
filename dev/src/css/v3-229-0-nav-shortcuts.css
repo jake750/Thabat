@@ -5,8 +5,8 @@
 .nlp .nlpit>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nlp .nlpit>small{flex:0 1 auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
 .nlp .nlpit>.uic{width:20px;height:20px;flex:none;color:var(--accent)}
-.nlp .nlpit.hi,.nlp .nlpit:focus-visible{background:color-mix(in srgb,var(--accent) 16%,transparent);outline:none}
-@media(hover:hover){.nlp .nlpit:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}}
-.nlp .nlpit:active{background:color-mix(in srgb,var(--accent) 20%,transparent)}
+.nlp .nlpit.hi,.nlp .nlpit:focus-visible{background:color-mix(in srgb,var(--accF) 16%,transparent);outline:none}
+@media(hover:hover){.nlp .nlpit:hover{background:color-mix(in srgb,var(--accF) 10%,transparent)}}
+.nlp .nlpit:active{background:color-mix(in srgb,var(--accF) 20%,transparent)}
 /* the phone must not select the label or open its own menu under a held finger */
 @media(max-width:700px){nav.side.flt .navbtn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}

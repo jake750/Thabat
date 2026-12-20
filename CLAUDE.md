@@ -1,7 +1,7 @@
 # Thabat (ثبات): guide for Claude
 
 Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HTML file (no framework, works from `file://`) + Android WebView shell + Windows helper.
-- Version: **3.229.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 48, bridge 16 (launcher icon = 9 `Ic_<colour>` aliases, `IconSw.java`, `dev/android/mkicons.py`).
+- Version: **3.229.1** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 48, bridge 16 (launcher icon = 9 `Ic_<colour>` aliases, `IconSw.java`, `dev/android/mkicons.py`).
 - History, design notes per release, finished lists and **rejected suggestions** are in `CLAUDE_ARCHIVE.md` — grep it, never load it whole.
 
 ## Active
@@ -12,7 +12,7 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 - Quran list (2026-11-30, `dev/lists/2026-11-30-quran-list.md`): he picked all but 31; groups A→G shipped 3.191–3.197, item 15 layout «ب» 3.198, 86 tajweed V4 fonts 3.199 (runtime only; offline copies need his Quran Foundation Developer Console account + credit).
 - Quran settings list (2026-11-30, `dev/lists/2026-11-30-quran-settings-list.md`): he picked all but 7; order A→I at its end. A (window: search, sections, preview, reset, gear, key O) shipped 3.200; B display 16–29 shipped 3.201 (`S.quran.vw`, prefix `qbv`); C mushaf bar 30–41 shipped 3.202 (`S.quran.bar`, prefix `qcb`); D ayah bar 42–57 shipped 3.203 (`S.quran.ayb`, prefix `qdb`); E wird 58–68 shipped 3.204 (prefix `qwe`); F hifz 69–81 shipped 3.205 (prefix `qhf`); G reminders 82–89 shipped 3.206 (`S.quran.rmx`, prefix `qrm`); H sync, transfer, restore 90–97 shipped 3.207 (`QKP_G`: every new Quran setting goes in it; prefix `qkp`); I 98–100 shipped 3.208 (prefix `qfq`): list complete.
 - Quran list of 200 (2026-12-08, `dev/lists/2026-12-08-quran-200-list.md`): all shipped 3.212–3.222 (prefix `q8a`…`q8j`, substitutions at the list's end, notes in the archive); `python dev/qtest.py` = Quran smoke test.
-- 3.228.0 + 3.229.0: only his PC copies have them (`--no-apk`, local commits); the APK, push and GitHub release wait for the keystore password. Untested on his devices: most of 3.125+; all Mac parts (never run on a real Mac); all Linux parts (3.186–3.187, tested only in Git Bash with fakes; GNOME/KDE top bar never run).
+- 3.228.0–3.229.1: only his PC copies have them (`--no-apk`, local commits); the APK, push and GitHub release wait for the keystore password. Untested on his devices: most of 3.125+; all Mac parts (never run on a real Mac); all Linux parts (3.186–3.187, tested only in Git Bash with fakes; GNOME/KDE top bar never run).
 
 ## Working with the owner
 - Reply in فصحى or English, never Franco-Arabic. Dates: Hijri first, Gregorian under it, Maghrebi month names.
@@ -67,7 +67,7 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 ## Pitfalls (short)
 - Interface zoom: divide screen rects by `uiZoom()`, heights by `--uiz`.
 - `position:fixed` inside `.view` breaks (transform): append to `body`. Glass `.card` needs `!important` for fixed.
-- Grids holding user text: `minmax(0,1fr)` + `min-width:0`.
+- Grids holding user text: `minmax(0,1fr)` + `min-width:0`. Colours (3.229.1): backgrounds and tints take `var(--accF)` (the fill; light-mode yellow `#ffcc00`), text/lines/borders `var(--accent)` (light yellow = amber `#a16a00`), text on a fill `var(--onAccent)`.
 - Motion (3.173 g210 + 3.176 bubbly, his pick «ج · قوية»): use `var(--apm-smooth|snappy|out|sheet)` and `var(--bub)`/`var(--bub-out)` for things that appear/leave (the springs bounce since 3.176), transform/opacity only; never animate opacity/filter on `.view` or any ancestor of glass cards (breaks their blur, flicker); `apmRetime` retimes older rules at idle; tab rows animate generically (`apmTabGo`). Phone bar (3.228, `v3-228-0-nav-morph.js`): the page runs behind it (`--nvh`); never animate or restyle `.navpill` itself (its `::after` inherits: 13 ms of style a frame), move `.nvcbg` and the buttons' transforms; test with `python dev/navtest.py` (3.229 long-press shortcuts `nlp`: cases `short shortlt`, real CDP touches).
 - PowerShell: variable names ignore case; commas inside method calls split arguments.
 - Never fabricate Quran text or religious data; use only verified sources he approves.

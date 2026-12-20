@@ -19,7 +19,7 @@ html.mode-light{--pOn:#16a34a;--pLate:#d97706;--pMiss:#dc2626}
 .ux3ok{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--pOn);color:#fff;font-style:normal;font-size:12px;font-weight:800;flex:none}
 @keyframes ux3in{from{opacity:0;transform:translateY(-4px)}}
 /* 23 */
-.ux3ring{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none;background:conic-gradient(var(--accent) var(--f,0%),color-mix(in srgb,var(--text) 14%,transparent) 0)}
+.ux3ring{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none;background:conic-gradient(var(--accF) var(--f,0%),color-mix(in srgb,var(--text) 14%,transparent) 0)}
 .ux3ring::before{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--panel)}
 .ux3ring>svg{position:relative;width:16px!important;height:16px!important}
 .ux3ring.full{background:conic-gradient(var(--gold) 100%,transparent 0)}

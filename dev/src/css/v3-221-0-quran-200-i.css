@@ -24,7 +24,7 @@
   #v-quran .qwrap.q8ihide>.stack{display:none}
   #v-quran .q8ih{display:block;position:absolute;top:0;bottom:0;inset-inline-end:calc(var(--q8iw,350px) + 4px);width:10px;cursor:col-resize;z-index:3;border-radius:5px}
   #v-quran .q8ih::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:4px;width:2px;border-radius:1px;background:transparent;transition:background .15s}
-  #v-quran .q8ih:hover::before,#v-quran .q8ih.on::before{background:color-mix(in srgb,var(--accent) 55%,transparent)}
+  #v-quran .q8ih:hover::before,#v-quran .q8ih.on::before{background:color-mix(in srgb,var(--accF) 55%,transparent)}
   #v-quran .qwrap.q8ihide .q8ih{inset-inline-end:-14px;cursor:default}
   #v-quran .qwrap.q8ihide .q8ih::before{display:none}
   .q8isb{all:unset;box-sizing:border-box;position:absolute;top:8px;inset-inline-start:-8px;width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);background:var(--panel);border:1px solid var(--line);opacity:0;transition:opacity .15s}

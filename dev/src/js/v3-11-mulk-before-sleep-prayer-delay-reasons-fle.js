@@ -61,7 +61,7 @@ function periodFocus(keys){const tot={};PDL_P.forEach(p=>tot[p]=0);keys.forEach(
 {const _rb=renderBrief;renderBrief=function(...a){const r=_rb(...a);try{let box=$('#bPeriods');if(!box){const pr=$('#bPray');if(!pr)return r;box=document.createElement('div');box.className='card';box.id='bPeriods';box.style.marginBottom='18px';pr.after(box)}
   const tot=periodFocus(periodKeys(bMode,bAnchor).filter(k=>k<=todayKey())),mx=Math.max(...Object.values(tot)),all=Object.values(tot).reduce((x,y)=>x+y,0);
   if(all<6e4){box.innerHTML=`<h3>${t('pf.t')}</h3><div class="empty">${t('pf.none')}</div>`;return r}const best=PDL_P.find(p=>tot[p]===mx);
-  box.innerHTML=`<h3>${t('pf.t')}</h3><p class="pfb">${t('pf.best',tpaLabel(best),Math.round(mx/all*100))}</p>${PDL_P.map(p=>`<div class="catrow ${p===best?'met':''}"><span>${esc(tpaLabel(p))}</span><div class="bar"><i style="width:${mx?tot[p]/mx*100:0}%;background:var(--accent)"></i></div><em>${fmtHM(tot[p])}</em></div>`).join('')}`}catch(e){console.error(e)}return r}}
+  box.innerHTML=`<h3>${t('pf.t')}</h3><p class="pfb">${t('pf.best',tpaLabel(best),Math.round(mx/all*100))}</p>${PDL_P.map(p=>`<div class="catrow ${p===best?'met':''}"><span>${esc(tpaLabel(p))}</span><div class="bar"><i style="width:${mx?tot[p]/mx*100:0}%;background:var(--accF)"></i></div><em>${fmtHM(tot[p])}</em></div>`).join('')}`}catch(e){console.error(e)}return r}}
 
 /* ---- what goes with good days: Fajr on time ---- */
 {const _c=corr;corr=function(){const out=_c();try{const tk=todayKey(),A=[],B=[];for(let i=1;i<=60;i++){const k=dKey(addDays(keyToDate(tk),-i));if(!S.days[k])continue;const s=plStatus(k,'fajr'),w=totals(k).tot/36e5;if(s==='on'||s==='auto')A.push(w);else if(s==='late'||s==='miss')B.push(w)}

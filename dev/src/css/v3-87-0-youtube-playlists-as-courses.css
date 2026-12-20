@@ -4,12 +4,12 @@
 @media(max-width:700px){.ytcg{grid-template-columns:minmax(0,1fr)}}
 .ytcc{display:flex;flex-direction:column;gap:5px;text-align:start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--text);cursor:pointer;font:inherit;min-width:0}
 .ytcc b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ytcc small{color:var(--muted);font-size:12px}
-.ytcbar{display:block;height:5px;border-radius:3px;background:color-mix(in srgb,var(--muted) 22%,transparent);overflow:hidden}.ytcbar>i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.ytcbar{display:block;height:5px;border-radius:3px;background:color-mix(in srgb,var(--muted) 22%,transparent);overflow:hidden}.ytcbar>i{display:block;height:100%;background:var(--accF);border-radius:3px}
 #infoBox.ytcbox{max-width:620px}
 .ytcf{display:flex;flex-direction:column;gap:10px}.ytcf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}.ytcf .in{min-width:0}
 .ytcmodes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}@media(max-width:700px){.ytcmodes{grid-template-columns:minmax(0,1fr)}}
 .ytcmode{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;color:var(--text)!important}
-.ytcmode:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}.ytcmode.off{opacity:.55;cursor:default}
+.ytcmode:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accF) 10%,transparent)}.ytcmode.off{opacity:.55;cursor:default}
 .ytcmode span{display:flex;flex-direction:column;gap:3px}.ytcmode b{font-size:13.5px}.ytcmode small{font-size:12px;color:var(--muted);line-height:1.5}
 .ytcst{min-height:18px;font-size:13px}
 .ytchd{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}.ytchd>span:nth-child(2){flex:1}.ytcmd{color:var(--text)}

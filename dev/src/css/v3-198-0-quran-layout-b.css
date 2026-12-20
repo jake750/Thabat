@@ -22,9 +22,9 @@
 .qlysec{margin-bottom:12px}
 .qlysh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;margin-bottom:6px}.qlysh span{color:var(--muted)}.qlysh b{font-weight:600;font-variant-numeric:tabular-nums}
 .qlybars{display:flex;align-items:flex-end;gap:2px;height:46px;padding:0 1px;border-bottom:1px solid var(--line)}
-.qlybars i{flex:1;min-width:0;height:var(--h);min-height:2px;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--accent) 55%,transparent);transform-origin:bottom;animation:qlyBar .45s var(--bub,ease-out) both}
+.qlybars i{flex:1;min-width:0;height:var(--h);min-height:2px;border-radius:3px 3px 0 0;background:color-mix(in srgb,var(--accF) 55%,transparent);transform-origin:bottom;animation:qlyBar .45s var(--bub,ease-out) both}
 .qlybars i[style*="--h:0%"]{background:var(--line)}
-.qlybars i.now{background:var(--accent)}
+.qlybars i.now{background:var(--accF)}
 @keyframes qlyBar{from{transform:scaleY(0)}to{transform:none}}
 .qlystr{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px;background:var(--panel2)}
 .qlystr i{display:block;min-width:4px}

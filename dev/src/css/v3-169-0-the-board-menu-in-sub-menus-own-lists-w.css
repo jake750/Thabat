@@ -4,7 +4,7 @@
 .wbsm .wbsmrow>span{flex:1 1 auto;min-width:0;text-align:start}
 .wbsm .wbsmrow em{font-style:normal;font-size:11.5px;color:var(--muted);min-width:18px;text-align:center;padding:1px 6px;border-radius:99px;background:color-mix(in srgb,var(--text) 7%,transparent)}
 .wbsm .wbsmrow .wbsmar{font-style:normal;color:var(--muted);order:3}
-.wbsm .wbsmrow.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.wbsm .wbsmrow.on{background:color-mix(in srgb,var(--accF) 14%,transparent)}
 .wbsmsub{position:absolute;z-index:2;min-width:220px;max-width:min(340px,calc(100vw / var(--uiz,1) - 16px));overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:1px;padding:6px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.38);animation:wbsmIn .14s ease-out}
 .wbsmsub::-webkit-scrollbar{display:none}
 .wbsmsub>button{text-align:start}

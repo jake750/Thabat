@@ -38,9 +38,9 @@ html.rmotion .modal.uxsheet>.box{animation:none}
 #tasks .task.tdrag{position:relative;z-index:5;background:var(--panel);box-shadow:0 8px 22px #0006;transition:none}
 #tasks .task.dropb{box-shadow:0 -2px 0 var(--accent)}
 #tasks .task.dropa{box-shadow:0 2px 0 var(--accent)}
-#tasks .task.uxs{background:color-mix(in srgb,var(--accent) 16%,transparent);outline:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:10px}
+#tasks .task.uxs{background:color-mix(in srgb,var(--accF) 16%,transparent);outline:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:10px}
 .uxselm #tasks .task{cursor:pointer}
-.uxsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;margin:6px 0 8px;border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));font-size:13px}
+.uxsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;margin:6px 0 8px;border-radius:12px;background:color-mix(in srgb,var(--accF) 10%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));font-size:13px}
 .uxtmall{display:block;margin:8px 0 0;margin-inline-start:auto;font-size:12.5px}.uxtmall[hidden]{display:none!important}
 .pppop .uxmsep{height:1px;background:var(--line);margin:4px 6px}
 /* recap card */

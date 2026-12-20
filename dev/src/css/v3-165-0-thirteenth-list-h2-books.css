@@ -7,13 +7,13 @@
 .bh2exp{font-weight:600;color:var(--accent)}
 .bh2fin{margin:8px 0 12px}.bh2fr{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
 .bh2fb{flex:0 0 auto;width:104px;display:flex;flex-direction:column;gap:4px;border:0;background:none;padding:0;color:var(--text);font:inherit;cursor:pointer;text-align:center}
-.bh2fc{position:relative;display:flex;align-items:flex-end;width:104px;height:146px;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 35%,var(--panel)),var(--panel));box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.bh2fc{position:relative;display:flex;align-items:flex-end;width:104px;height:146px;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--accF) 35%,var(--panel)),var(--panel));box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .bh2fc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bh2fc b{position:relative;padding:6px;font-size:11.5px;line-height:1.3;text-align:start}.bh2fc img~b{display:none}
 .bh2fb small{color:var(--muted);font-size:11.5px}
 .bh2st{color:var(--gold);letter-spacing:1px;font-size:12px}.bh2cs{display:block;font-size:11px}
 .bh2rs{display:flex;gap:4px;justify-content:center;margin:6px 0 12px}.bh2r{width:42px;height:42px;border:0;background:none;font-size:30px;line-height:1;color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:pointer;transition:transform .12s}.bh2r.on{color:var(--gold)}.bh2r:hover{transform:scale(1.12)}
 .bh2sh{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 8px 8px}.bh2sh>small{color:var(--muted);font-size:12px}.bh2sh .chip{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bh2shx{width:26px;height:26px;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer}
-.bh2nm{position:absolute;top:8px;inset-inline-end:8px;z-index:3;display:inline-flex;align-items:center;gap:3px;min-width:34px;height:30px;padding:0 8px;border:0;border-radius:99px;background:var(--accent);color:#000;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.bh2nm{position:absolute;top:8px;inset-inline-end:8px;z-index:3;display:inline-flex;align-items:center;gap:3px;min-width:34px;height:30px;padding:0 8px;border:0;border-radius:99px;background:var(--accF);color:#000;font:inherit;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .bh2nm svg{width:15px;height:15px}
 

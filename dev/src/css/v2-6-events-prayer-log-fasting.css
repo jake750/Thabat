@@ -2,8 +2,8 @@
 .tdev{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:flex-end}
 .tdev:empty{display:none}
 .evchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);max-width:100%;cursor:pointer}
-.evchip i{width:8px;height:8px;border-radius:3px;background:var(--c,var(--accent));flex:none}
-.evchip.big{font-weight:700;font-size:13px;border-color:color-mix(in srgb,var(--c,var(--accent)) 60%,var(--line));background:color-mix(in srgb,var(--c,var(--accent)) 14%,var(--panel))}
+.evchip i{width:8px;height:8px;border-radius:3px;background:var(--c,var(--accF));flex:none}
+.evchip.big{font-weight:700;font-size:13px;border-color:color-mix(in srgb,var(--c,var(--accent)) 60%,var(--line));background:color-mix(in srgb,var(--c,var(--accF)) 14%,var(--panel))}
 .evchip.fast{border-color:color-mix(in srgb,var(--gold) 50%,var(--line))}
 .evchip .btn{padding:2px 8px;font-size:11px}
 .cevs{display:flex;flex-direction:column;gap:2px;min-width:0;margin-top:2px}
@@ -33,7 +33,7 @@
 .plbox{width:min(460px,94vw)}
 .plrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .plrow b{flex:1;text-align:start}.plrow small{color:var(--muted)}
-.plrow .btn.on{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
+.plrow .btn.on{background:var(--accF);color:var(--onAccent);border-color:var(--accent)}
 .pr{position:relative}.plm{position:absolute;top:2px;inset-inline-end:4px;font-size:9px;font-style:normal;line-height:1}
 .plm.s-on,.plm.s-auto{color:#4ade80}.plm.s-auto{opacity:.55}.plm.s-late{color:#fbbf24}.plm.s-miss{color:#f87171}.plm.s-q{color:var(--muted)}
 .pr.past[data-pk]{cursor:pointer}

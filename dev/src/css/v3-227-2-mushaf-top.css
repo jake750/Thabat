@@ -10,7 +10,7 @@ html.lite .q8wp i{transition-duration:.5s!important}
 #spread .qbtn{position:relative;isolation:isolate}
 #spread .qbtn.qjust,#spread .qbtn.qjoff{background:transparent!important;border-color:transparent}
 #spread .qbtn.qjust::before,#spread .qbtn.qjoff::before{content:"";position:absolute;inset:-1px;border-radius:inherit;z-index:-1;background:#1f1a10}
-.mushaf.dark #spread .qbtn.qjust::before,.mushaf.dark #spread .qbtn.qjoff::before{background:var(--accent)}
+.mushaf.dark #spread .qbtn.qjust::before,.mushaf.dark #spread .qbtn.qjoff::before{background:var(--accF)}
 #spread .qbtn.qjust::before{animation:qjIn .42s var(--bub,cubic-bezier(.34,1.56,.64,1)) both}
 #spread .qbtn.qjoff::before{animation:qjOut .3s var(--apm-out,ease-out) both}
 #spread .qbtn.qjust{animation:qjPop .42s var(--bub,cubic-bezier(.34,1.56,.64,1))}

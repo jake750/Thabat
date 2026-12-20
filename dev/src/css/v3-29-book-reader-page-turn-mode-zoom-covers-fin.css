@@ -26,6 +26,6 @@
 .bkacts{display:flex;gap:4px;z-index:1}
 .bk2fs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .bk2f{border:1px solid var(--line);background:none;color:var(--text);border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer;min-height:32px}
-.bk2f.on{background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.bk2f.on{background:color-mix(in srgb,var(--accF) 22%,transparent);border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 .lshmenu .dng{color:#e5484d}
 

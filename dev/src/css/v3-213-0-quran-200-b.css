@@ -4,7 +4,7 @@
 #qbNav .q8bin input{width:100%!important;min-height:40px}
 .q8bsug{display:flex;flex-direction:column;gap:2px;margin-top:6px;max-height:240px;overflow:auto;scrollbar-width:none}
 .q8bs{all:unset;box-sizing:border-box;padding:8px 10px;border-radius:10px;font-size:13px;cursor:pointer;color:var(--text)}
-.q8bs:hover,.q8bs.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.q8bs:hover,.q8bs.on{background:color-mix(in srgb,var(--accF) 14%,transparent)}
 .q8bs:focus-visible{outline:2px solid var(--accent)}
 .q8brow{display:flex;flex-direction:column;gap:5px}.q8brow>small{color:var(--muted);font-size:11px}
 .q8brow>div{display:flex;flex-wrap:wrap;gap:6px}

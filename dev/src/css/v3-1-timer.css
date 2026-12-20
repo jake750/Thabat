@@ -2,11 +2,11 @@
 .field[hidden],.brktip[hidden],.dpdone[hidden],.fgbox[hidden]{display:none!important}
 .tproj{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:-4px 0 12px;font-size:13px}
 .tproj select{padding:4px 8px;font-size:13px;max-width:200px}.tproj .pjm{font-size:12px;color:var(--muted)}.tproj .pjm:hover{color:var(--accent)}
-.ttask{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--text);border-radius:999px;padding:3px 6px 3px 12px;max-width:100%}
+.ttask{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--accF) 12%,transparent);color:var(--text);border-radius:999px;padding:3px 6px 3px 12px;max-width:100%}
 .ttask b{font-weight:600;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ttask .link{color:var(--muted);font-size:12px;padding:0 4px}
 .ttools{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:10px}
 .ttools .tt{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 11px;transition:.15s}
-.ttools .tt:hover{color:var(--text);border-color:var(--muted)}.ttools .tt.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.ttools .tt:hover{color:var(--text);border-color:var(--muted)}.ttools .tt.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accF) 10%,transparent)}
 .brktip{text-align:center;font-size:13px;color:var(--text);background:color-mix(in srgb,var(--ok) 10%,transparent);border:1px dashed color-mix(in srgb,var(--ok) 40%,transparent);border-radius:12px;padding:8px 12px;margin:-2px auto 12px;max-width:440px}
 .task .tplay,.task .test{opacity:0;color:var(--muted);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:12px}
 .task:hover .tplay,.task:hover .test{opacity:1}.task .tplay:hover,.task .test:hover{color:var(--accent);background:var(--panel2)}
@@ -15,7 +15,7 @@
 @media (hover:none){.task .tplay,.task .test{opacity:1}}
 .tmeta.tm2{display:flex;gap:10px;flex-wrap:wrap}.tmeta .tpr{cursor:pointer;color:color-mix(in srgb,var(--ok) 80%,var(--text))}.tmeta .tes.over{color:var(--danger)}
 .btn.tpbtn{padding-inline:10px;white-space:nowrap}.btn.tpbtn.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
-.estg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:2px 6px}.estg button{padding:8px 4px;border-radius:8px;font-size:13px;background:var(--panel2)}.estg button.on,.estg button:hover{color:#111;background:var(--accent)}
+.estg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:2px 6px}.estg button{padding:8px 4px;border-radius:8px;font-size:13px;background:var(--panel2)}.estg button.on,.estg button:hover{color:#111;background:var(--accF)}
 .aymenu>button.on{color:var(--accent)}
 #sessLog .slp,#sessLog .slf{font-size:12px;color:var(--muted);margin-inline-start:6px}#sessLog .slf{font-size:14px}
 .toast.rate .rts{display:flex;gap:2px}.toast.rate .rts button{font-size:20px;padding:2px 4px;border-radius:8px;transition:transform .15s}.toast.rate .rts button:hover{transform:scale(1.25);background:var(--panel2)}

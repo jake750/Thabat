@@ -10,7 +10,7 @@ html.lite .qhlbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:v
 .qhlcs{display:flex;gap:7px}
 .qhlc{width:24px;height:24px;border-radius:50%;background:var(--hc);border:2px solid transparent;cursor:pointer;padding:0;flex:none}
 .qhlc.on{border-color:var(--text);box-shadow:inset 0 0 0 2px var(--panel)}
-#qHlBtn.on,#qFsHl.on{background:var(--accent);color:var(--onAccent);border-color:var(--accent)}
+#qHlBtn.on,#qFsHl.on{background:var(--accF);color:var(--onAccent);border-color:var(--accent)}
 .qrdst{font-variant-numeric:tabular-nums}.qrdst.ok{color:#22c55e}
 .qrdl{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
 

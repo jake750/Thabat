@@ -19,7 +19,7 @@ html.rmotion .ux6nc{animation:none}
 @media(max-width:700px){.ux6nc{inset-inline:8px;bottom:8px;max-width:none;flex-wrap:wrap;padding:10px}.ux6nct{flex-basis:calc(100% - 64px)}.ux6nc .btn{flex:1}}
 /* 76 page bar under the cover */
 .bkcv{position:relative}
-.ux6bb{position:absolute;inset-inline:0;bottom:0;height:4px;background:rgba(0,0,0,.35);z-index:2}.ux6bb i{display:block;height:100%;background:var(--accent);border-radius:0 2px 2px 0}
+.ux6bb{position:absolute;inset-inline:0;bottom:0;height:4px;background:rgba(0,0,0,.35);z-index:2}.ux6bb i{display:block;height:100%;background:var(--accF);border-radius:0 2px 2px 0}
 .bkc.ux6bk>.lbpb{display:none}
 .bkc.bkdone .ux6bb i{background:var(--gold)}
 /* 72 pages left in the chapter */

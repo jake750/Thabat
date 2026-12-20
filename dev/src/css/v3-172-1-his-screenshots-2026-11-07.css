@@ -40,5 +40,5 @@ html[dir=rtl] .ncard .nbody>b{padding-left:20px}html[dir=ltr] .ncard .nbody>b{pa
 html.qfs #nclBtn{display:none!important}
 
 /* «half of the wird» reads on the paper page too */
-.qc2half{color:inherit;font-weight:600;background:color-mix(in srgb,var(--accent) 32%,transparent);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent)}
+.qc2half{color:inherit;font-weight:600;background:color-mix(in srgb,var(--accF) 32%,transparent);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent)}
 .mushaf:not(.dark) .qpage .qc2half{color:#3a2d16}

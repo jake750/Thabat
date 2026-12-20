@@ -43,6 +43,6 @@ function learnStats(keys){const C={},B={},t0=keyToDate(keys[0]).getTime(),t1=key
   if(!card){media.closest('.card').insertAdjacentHTML('afterend',`<div class="card" id="bLearn" style="margin-bottom:18px"></div>`);card=$('#bLearn')}
   const L=learnStats(periodKeys(bMode,bAnchor)),all=[...L.courses,...L.books],mx=Math.max(1,...all.map(x=>x.min)),tot=all.reduce((s,x)=>s+x.min,0);
   if(!all.length){card.innerHTML=`<h3>📚 ${t('ls.t')}</h3><div class="empty">${t('ls.none')}</div>`;return r}
-  const row=(x,ic)=>`<div class="brow lsr"><span class="nm" dir="auto">${ic} ${esc(x.n)}</span><span class="bar"><i style="width:${x.min/mx*100}%;background:var(--accent)"></i></span><span class="tm">${fmtHM(x.min*6e4)}</span><span class="pc">${x.done?t('ls.done',x.done):''}</span></div>`;
+  const row=(x,ic)=>`<div class="brow lsr"><span class="nm" dir="auto">${ic} ${esc(x.n)}</span><span class="bar"><i style="width:${x.min/mx*100}%;background:var(--accF)"></i></span><span class="tm">${fmtHM(x.min*6e4)}</span><span class="pc">${x.done?t('ls.done',x.done):''}</span></div>`;
   card.innerHTML=`<h3><span>📚 ${t('ls.t')}</span><span style="font-size:12px;color:var(--muted)">${fmtHM(tot*6e4)}</span></h3>${L.courses.length?`<div class="lsh">${t('ls.courses')}</div>${L.courses.map(x=>row(x,'🎬')).join('')}`:''}${L.books.length?`<div class="lsh">${t('ls.books')}</div>${L.books.map(x=>row(x,'📖')).join('')}`:''}`}catch(e){console.error(e)}return r}}
 

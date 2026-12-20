@@ -5,7 +5,7 @@
 .wbshp.wbxg{grid-template-columns:repeat(6,38px)}
 .wbxsym{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .wbxsym button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font-family:"Amiri","Noto Naskh Arabic",serif;font-size:22px;cursor:pointer;line-height:1}
-.wbxsym button:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.wbxsym button:hover{background:color-mix(in srgb,var(--accF) 12%,transparent)}
 #infoBox.wbxbox{width:min(720px,96vw)}
 .wbxcw{position:relative;display:block;max-width:100%;margin:0 auto;user-select:none;touch-action:none;line-height:0;width:fit-content}
 .wbxcw img{display:block;max-width:100%;max-height:58vh;object-fit:contain}

@@ -15,7 +15,9 @@ function isLite(){return perfTier()==='lite'}
 function applyTheme(){const st=S.settings,C=COLORS[st.color]||COLORS.yellow,sf=surfaces(st.mode,C.sh),r=document.documentElement.style;
   for(const k in sf)r.setProperty('--'+k,sf[k]);
   const acc=st.accent||themeAccent(),wat=(typeof st.water==='string'&&st.water)||themeAccent();r.setProperty('--accent',acc);r.setProperty('--water',wat);
-  r.setProperty('--onAccent',lum(acc)>0.33?'#0b0e13':'#ffffff');
+  /* 3.229.1 fills (buttons, the + button, tints) take --accF: in light mode the yellow stays bright there and only its text and lines go dark amber */
+  const fil=!st.accent&&st.mode==='light'&&C.lf||acc;r.setProperty('--accF',fil);
+  r.setProperty('--onAccent',lum(fil)>0.33?'#0b0e13':'#ffffff');
   document.documentElement.classList.toggle('st-glass',st.style==='glass');document.documentElement.classList.toggle('lite',isLite());document.documentElement.classList.toggle('pmid',perfTier()==='mid');document.documentElement.classList.toggle('mode-light',st.mode==='light');
   document.body.style.colorScheme=st.mode==='light'?'light':'dark';}
 

@@ -9,7 +9,7 @@ html:not(.mode-light) .cell.gold .msb.l3,html:not(.mode-light) .cell.fl .msb.l3{
 /* day panel: tasks */
 .dtask .dtck{width:22px;height:22px;flex:none;border-radius:7px;border:1.6px solid var(--line);display:grid;place-items:center;color:transparent;background:transparent;align-self:center}
 .dtask .dtck svg{width:14px;height:14px}
-.dtask .dtck.on{background:var(--accent);border-color:var(--accent);color:#111}
+.dtask .dtck.on{background:var(--accF);border-color:var(--accent);color:#111}
 .dtask .dtck:hover{border-color:var(--accent)}
 @media(max-width:700px){.dtask .dtck{position:relative}.dtask .dtck::after{content:"";position:absolute;inset:-8px}}
 /* day panel: Quran */

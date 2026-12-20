@@ -20,7 +20,7 @@ html.ux4fb #cal .cell.fl .hd,html.ux4fb #cal .cell.fl .pc,html.ux4fb #cal .cell.
 .ux4occ em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:700px){.ux4occ em{display:none}}
 /* 50. log on empty past days, only on hover or once chosen */
-.ux4log{display:none;position:absolute;inset-inline:3px;bottom:3px;font-size:10px;line-height:1.3;padding:2px 3px;border-radius:6px;background:color-mix(in srgb,var(--accent) 16%,var(--panel));color:var(--accent);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3;cursor:pointer}
+.ux4log{display:none;position:absolute;inset-inline:3px;bottom:3px;font-size:10px;line-height:1.3;padding:2px 3px;border-radius:6px;background:color-mix(in srgb,var(--accF) 16%,var(--panel));color:var(--accent);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3;cursor:pointer}
 @media (hover:hover){#cal .cell.ux4emp:hover .ux4log{display:block}}
 #cal .cell.ux4emp.sel .ux4log{display:block}
 /* 44 */
@@ -40,7 +40,7 @@ html.ux4fb #cal .cell.fl .hd,html.ux4fb #cal .cell.fl .pc,html.ux4fb #cal .cell.
 @keyframes ux4hc{from{opacity:0;transform:translateY(3px)}}
 html.rmotion .ux4hc{animation:none}
 /* 51 */
-.ux4top{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 8%,transparent);font-size:14px;line-height:1.6}
+.ux4top{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--accF) 8%,transparent);font-size:14px;line-height:1.6}
 .ux4top.ux4e{background:none;padding:0 2px;justify-content:flex-end}
 .ux4tx{flex:1;min-width:0}.ux4tx .up{color:var(--pOn,#22c55e)}.ux4tx .dn{color:var(--pLate,#f59e0b)}
 .ux4cd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:4px;vertical-align:0}

@@ -38,7 +38,7 @@ function lkApply(){const L_=LK(),h=document.documentElement,r=h.style;
   h.classList.toggle('lkstrike',L_.strike);h.classList.toggle('au-acc',L_.auC==='accent');h.classList.toggle('au-off',L_.auC==='off');h.classList.toggle('au-slow',L_.auS==='slow');h.classList.toggle('au-still',L_.auS==='still');
   h.classList.toggle('nvs-edge',L_.navS==='edge');h.classList.toggle('nvs-clear',L_.navS==='clear');h.classList.toggle('hdlogo',L_.hdLogo);
   /* 53 calm: a less saturated accent and water */
-  if(L_.calm){const a=getComputedStyle(h).getPropertyValue('--accent').trim();if(a&&!/color-mix/.test(a)){r.setProperty('--accent',`color-mix(in oklab,${a} 62%,#8a8a8a)`);const w=getComputedStyle(h).getPropertyValue('--water').trim();if(w)r.setProperty('--water',`color-mix(in oklab,${w} 62%,#8a8a8a)`)}}
+  if(L_.calm){const a=getComputedStyle(h).getPropertyValue('--accent').trim();if(a&&!/color-mix/.test(a)){r.setProperty('--accent',`color-mix(in oklab,${a} 62%,#8a8a8a)`);const fa=getComputedStyle(h).getPropertyValue('--accF').trim();if(fa&&!/color-mix/.test(fa))r.setProperty('--accF',`color-mix(in oklab,${fa} 62%,#8a8a8a)`);const w=getComputedStyle(h).getPropertyValue('--water').trim();if(w)r.setProperty('--water',`color-mix(in oklab,${w} 62%,#8a8a8a)`)}}
   h.classList.toggle('calm',L_.calm);try{lkPass()}catch(e){console.error(e)}lkLogo()}
 {hookFn('applyTheme',()=>applyTheme,f=>{applyTheme=f},'post',function(){try{lkApply()}catch(e){console.error(e)}})}
 /* 3.210: all the rule passes at the start of applyTheme, in this layer so they run where lkPass ran (inside the light/dark view transition of v3-74); cssBatch is in v3-210-0 */
@@ -110,7 +110,7 @@ function lkOpen(){const st=S.settings,P={color:st.color||'yellow',mode:st.mode||
   $('#lkCancel').onclick=()=>{document.querySelectorAll('.modal.on').forEach(m=>{if(m.querySelector('#lkPv'))m.classList.remove('on')})};
   $('#lkReset').onclick=()=>{P.lk=Object.assign({},LK_D);delete st.lk;lkOpen()};pv()}
 function lkPreview(P){const el=$('#lkPv');if(!el)return;const C=COLORS[P.color]||COLORS.yellow;const ss=S.settings.color;S.settings.color=P.color;const sf=surfaces(P.mode,C.sh);S.settings.color=ss;
-  for(const k in sf)el.style.setProperty('--'+k,sf[k]);let acc=P.mode==='light'?C.l:C.d;if(P.lk.calm)acc=`color-mix(in oklab,${acc} 62%,#8a8a8a)`;el.style.setProperty('--accent',acc);el.style.setProperty('--onAccent',lum(P.mode==='light'?C.l:C.d)>0.33?'#0b0e13':'#ffffff');
+  for(const k in sf)el.style.setProperty('--'+k,sf[k]);let acc=P.mode==='light'?C.l:C.d;if(P.lk.calm)acc=`color-mix(in oklab,${acc} 62%,#8a8a8a)`;el.style.setProperty('--accent',acc);const fil=P.mode==='light'&&C.lf||(P.mode==='light'?C.l:C.d);el.style.setProperty('--accF',P.lk.calm?`color-mix(in oklab,${fil} 62%,#8a8a8a)`:fil);el.style.setProperty('--onAccent',lum(fil)>0.33?'#0b0e13':'#ffffff');
   el.style.setProperty('--icw',P.lk.icw);el.style.setProperty('--gB',Math.round(6+P.lk.glass*.4)+'px');
   el.className='lkpv cs-'+(P.lk.shape||'def')+(P.style==='glass'?' pv-glass':'')+' dv-'+P.lk.div+(P.mode==='light'?' pv-light':'');
   el.querySelector('.lkpvn b').style.fontSize=P.lk.tscale?'21px':'22px'}

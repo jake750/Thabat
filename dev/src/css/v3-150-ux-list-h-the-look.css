@@ -1,7 +1,7 @@
 /* v3.150 UX list H, the look */
 /* 91 one filled button per window */
 html .btn.pri.ux8sec,html.st-glass .btn.pri.ux8sec{background:transparent;color:var(--text);border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:none;font-weight:600}
-html .btn.pri.ux8sec:hover{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+html .btn.pri.ux8sec:hover{background:color-mix(in srgb,var(--accF) 12%,transparent)}
 /* 93 card titles in one style */
 .view .card>h3{font-size:14px;font-weight:650;color:var(--text);letter-spacing:0;line-height:1.35;margin-bottom:12px}
 .view .card>h3>svg.uic:first-child,.view .card>h3>span:first-child>svg.uic:first-child{color:var(--accent);opacity:.9}

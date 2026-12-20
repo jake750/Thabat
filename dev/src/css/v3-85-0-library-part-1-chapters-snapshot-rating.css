@@ -18,7 +18,7 @@ html[dir=ltr] .lxch .lxchx{padding:5px 2px 5px 8px}
 .lxrb{flex:none;font-size:12px;color:var(--gold,#d8b35a);margin-inline-start:4px;white-space:nowrap}
 .lxnh{margin-top:14px}.lxnh h4{margin:0 0 6px;font-size:14px}
 .lxnr{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:start;background:none;border:0;border-bottom:1px dashed var(--line);padding:8px 4px;color:var(--text);cursor:pointer;font:inherit}
-.lxnr:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.lxnr:hover{background:color-mix(in srgb,var(--accF) 8%,transparent)}
 .lxnr i{font-style:normal;flex:none;font-variant-numeric:tabular-nums;color:var(--accent);font-size:13px;padding-top:1px}
 .lxnr span{display:flex;flex-direction:column;gap:2px;min-width:0}.lxnr b{font-weight:500;overflow-wrap:anywhere}.lxnr small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 .lxp{color:var(--muted)}

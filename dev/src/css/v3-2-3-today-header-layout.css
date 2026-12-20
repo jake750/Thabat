@@ -3,7 +3,7 @@
 #v-today .tdhd{grid-area:hd;align-self:start}
 #v-today .tdpr{grid-area:pr;align-self:start;display:flex;flex-direction:column;align-items:center}
 #v-today .tdpr .nextline{text-align:center}
-#v-today .aydbox{grid-area:ayd;justify-self:center;align-self:center;width:fit-content;max-width:min(100%,620px);margin:0;padding:10px 22px 9px;text-align:center;align-items:center;gap:2px;border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 7%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--accent) 22%,var(--line));transition:border-color .15s}
+#v-today .aydbox{grid-area:ayd;justify-self:center;align-self:center;width:fit-content;max-width:min(100%,620px);margin:0;padding:10px 22px 9px;text-align:center;align-items:center;gap:2px;border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--accF) 7%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--accent) 22%,var(--line));transition:border-color .15s}
 #v-today .aydbox:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
 #v-today .aydbox[hidden]{display:none}
 .aydl{font-style:normal;font-size:10.5px;letter-spacing:.3px;color:var(--muted)}

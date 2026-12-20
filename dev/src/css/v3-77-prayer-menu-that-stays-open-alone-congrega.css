@@ -7,7 +7,7 @@
 .prxseg{display:flex;gap:4px}
 .prxseg button,.prxwhy button,.prxck{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 4px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--text) 4%,transparent);color:var(--text);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;min-height:38px}
 .prxseg button span{overflow:hidden;text-overflow:ellipsis}
-.prxseg button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.prxseg button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accF) 22%,transparent)}
 .prxseg button.on.s-late{border-color:#d9a441;background:color-mix(in srgb,#d9a441 22%,transparent)}
 .prxseg button.on.s-miss{border-color:#d0645a;background:color-mix(in srgb,#d0645a 22%,transparent)}
 .prxseg button.on.k2{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 26%,transparent)}
@@ -16,7 +16,7 @@
 .prxwhy button.on{border-color:#d9a441;background:color-mix(in srgb,#d9a441 22%,transparent)}
 .prxck{justify-content:flex-start;padding:8px 10px}
 .prxck i{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}
-.prxck.on i{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.prxck.on i{border-color:var(--accent);background:color-mix(in srgb,var(--accF) 30%,transparent)}
 .prxi{width:15px;height:15px;flex:none}
 .prxft{display:flex;gap:6px;margin-top:4px}
 .prxft .btn:first-child{flex:1}
