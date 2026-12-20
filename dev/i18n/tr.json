@@ -8594,5 +8594,6 @@
  "nlp.sync": "Şimdi eşitle",
  "chg.3229": "Telefon: alt çubuktaki herhangi bir düğmeye basılı tutun, sayfasının kısayolları açılır: zamanlayıcıyı başlat, yeni görev, şimdiki namazı kaydet, okumaya devam et, yeni etkinlik, yeni not ve daha fazlası. Parmağınızı bir kısayola kaydırıp kaldırarak çalıştırın ya da başka bir yerde kaldırıp istediğinize dokunun.",
  "chg.32291": "Açık mod: sarı artık soluk zeytin rengi değil, temiz bir sarı. Düğmeler, + düğmesi ve rozetler koyu yazılı parlak sarı; sarı yazılar ve çizgiler beyaz üzerinde okunan koyu kehribar rengi (Apple'ın sarı değerlerine göre). Koyu mod değişmedi.",
- "chg.32292": "Açık mod: altın rengi artık soluk kahverengi değil, temiz ve sıcak bir altın. Düğmeler, + düğmesi ve rozetler koyu yazılı parlak altın; altın renkli yazılar ve çizgiler beyaz üzerinde okunan koyu kehribar. Koyu mod değişmedi."
+ "chg.32292": "Açık mod: altın rengi artık soluk kahverengi değil, temiz ve sıcak bir altın. Düğmeler, + düğmesi ve rozetler koyu yazılı parlak altın; altın renkli yazılar ve çizgiler beyaz üzerinde okunan koyu kehribar. Koyu mod değişmedi.",
+ "chg.32293": "Telefon: alt çubuk artık düzgün hareket ediyor. Geçerli sayfanın hapına küçülürken diğer düğmeler adlarını üst üste yığmak yerine onunla birlikte kayıp kenarının altında tek tek kayboluyor; hap artık ezilmiyor, simgesi küçülmüyor ve açılırken hafifçe sekiyor, ekranın kenarını hiç aşmıyor."
 }

@@ -27,6 +27,10 @@ JS = r'''window.WMAX=0;(function w(){if(document.scrollingElement)WMAX=Math.max(
  go(y){const m=document.querySelector('main'),a=m.scrollTop;let i=0;const f=()=>{m.dispatchEvent(new Event('wheel'));m.scrollTop=a+(y-a)*++i/6;if(i<6)setTimeout(f,16)};f()},
  idle(){return!NVC.an&&!NVI.an&&!document.getAnimations().some(a=>a.playState==='running'&&a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('nav.side'))},
  curve(on){const o=[];nvcSet(on);const p=NT.bar(),A=NVC.an;if(!A){const b=p.getBoundingClientRect();return[[0,b.width,b.height,b.left+b.width/2,0,0,b.bottom]]}A.forEach(a=>a.pause());for(let i=0;i<NVC.path.length;i++){A.forEach(a=>{a.currentTime=i*1000/60});const b=p.getBoundingClientRect();o.push([i/60*1000,b.width,b.height,b.left+b.width/2,0,0,b.bottom])}A.forEach(a=>a.finish());return o},
+ frames(on){const o=[];nvcSet(on);const A=NVC.an;if(!A)return o;A.forEach(a=>a.pause());const st=document.querySelector('.navset');
+  for(let i=0;i<NVC.path.length;i++){A.forEach(a=>{a.currentTime=i*1000/60});const g=NT.bar().getBoundingClientRect(),sr=st&&getComputedStyle(st).visibility!=='hidden'?st.getBoundingClientRect():null;
+   const bs=[...document.querySelectorAll('.navpill .navbtn')].filter(b=>getComputedStyle(b).visibility!=='hidden'&&+getComputedStyle(b).opacity>.3).map(b=>{const r=b.getBoundingClientRect(),k=r.width/b.offsetWidth,m=(getComputedStyle(b).clipPath.match(/-?[\d.]+(e-?\d+)?(?=px)/g)||[]).map(parseFloat),L=r.left+(m[3]||0)*k,R=r.right-(m[1]||0)*k,l=b.querySelector('span').getBoundingClientRect();return[L,R,Math.max(L,l.left),Math.min(R,l.right)]});
+   o.push([g.left,g.right,g.height,sr?[sr.left,sr.right]:null,bs])}A.forEach(a=>a.finish());return o},
  rec(ms,fn){return new Promise(res=>{const o=[],t0=performance.now(),i=document.querySelector('#l15Nav');fn();const f=()=>{const t=performance.now()-t0,b=NT.bar().getBoundingClientRect(),d=i.getBoundingClientRect();o.push([+t.toFixed(1),+b.width.toFixed(1),+b.height.toFixed(1),+(b.left+b.width/2).toFixed(1),+d.left.toFixed(1),+d.right.toFixed(1),+b.bottom.toFixed(1)]);t<ms?requestAnimationFrame(f):res(o)};requestAnimationFrame(f)})}};'''
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'])
@@ -117,14 +121,23 @@ with sync_playwright() as pw:
         ck('closes to a pill in the middle', end < 90 and abs(c[-1][3] - 205.5) < 1, f'{full} -> {end} x {c[-1][2]}, centre {c[-1][3]}')
         if CASE != 'rm':
             under = (end - min(W)) / d; t50 = next(x[0] for x in c if x[1] < full - d * .5)
-            ck('undershoot about 8 %', .05 < under < .11, f'{under:.3f}'); ck('half way after about 85 ms', 45 < t50 < 130, f'{t50:.0f} ms')
-            ck('taller while it closes fast', max(x[2] for x in c) > rest['pill'][3] + 3, max(x[2] for x in c))
+            # 3.229.3: no squash, a small soft undershoot, the icon keeps its size
+            ck('undershoot small (under 6 %)', 0 <= under < .06, f'{under:.3f}'); ck('half way after about 85 ms', 45 < t50 < 130, f'{t50:.0f} ms')
+            ck('never taller than the bar (no squash)', max(x[2] for x in c) <= rest['pill'][3] + .5, max(x[2] for x in c))
         else: ck('reduced motion: no frames between', len({round(w) for w in W}) <= 2, sorted({round(w) for w in W}))
         ck('bottom edge stays put', max(abs(x[6] - rest['pill'][1] - rest['pill'][3]) for x in c) < 1)
         ck('others cannot be pressed', pg.evaluate("[...document.querySelectorAll('.navpill .navbtn')].filter(b=>getComputedStyle(b).visibility!=='hidden').length") == 1)
         o = pg.evaluate('NT.curve(false)'); s = settle()
         ck('opens back to exactly the bar it was', s == rest, {k: (s[k], rest[k]) for k in s if s[k] != rest[k]} or ''); shot('2-back')
-        if CASE != 'rm': ck('overshoot while opening', max(x[1] for x in o) > full + d * .04, max(x[1] for x in o))
+        if CASE != 'rm':
+            ck('a small bounce while opening', full < max(x[1] for x in o) <= full + 12, max(x[1] for x in o))
+            fc = pg.evaluate("(()=>{const f=NT.frames(true);NVC.an&&NVC.an.forEach(a=>a.finish());return f.concat(NT.frames(false))})()"); settle('!NVC.m')
+            out = [(round(f[0]), round(f[1])) for f in fc if f[0] < 3.5 or f[1] > 407.5 or (f[3] and (f[3][0] < 3.5 or f[3][1] > 407.5))]
+            ck('bar and gear stay on the screen the whole way', fc and not out, out[:4])
+            past = [(round(f[0]), round(f[1]), [round(v) for v in b[:2]]) for f in fc for b in f[4] if b[0] < f[0] + 4 or b[1] > f[1] - 4]
+            ck('no button shows outside the glass', not past, past[:4])
+            pile = [[round(v) for v in a[2:] + b[2:]] for f in fc for n, a in enumerate(f[4]) for b in f[4][n + 1:] if min(a[3], b[3]) - max(a[2], b[2]) > 1]
+            ck('names never sit on each other', not pile, pile[:4])
         # turned round in the middle of the way
         pg.evaluate("(async()=>{const m=document.querySelector('main');NT.go(700);await NT.sl(130);NT.go(640);await NT.sl(90);NT.go(720);await NT.sl(60);NT.go(650)})()"); s = settle('!NVC.m')
         ck('turning round half way ends clean', s == rest)
