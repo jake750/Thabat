@@ -16,7 +16,7 @@ function readSoon(k,fn){if(bootLater(k,fn))return;const R=readSoon,Q=R.q||(R.q=n
 /* 3.230: the window's size, kept: asking the window itself in the middle of drawing lays the whole page out first */
 const WIN={w:innerWidth,h:innerHeight};addEventListener('resize',()=>{WIN.w=innerWidth;WIN.h=innerHeight},true);
 /* 3.231: pages kept laid out while another one is open (v3-231-0-pages.js) */
-const VKP={tap:false,kept:false,n:0,at:-1e9,t:0,q:[]};
+const VKP={tap:false,kept:false,n:0,at:-1e9,t:0,prep:false};
 /*   a save of housekeeping that no page shows (when updates were last looked for): the kept pages stay good */
 function saveQuiet(){SEC.sv++;try{save()}finally{SEC.sv--}}
 /*   true when el is on a page that is not open: measuring it would lay that whole page out. fn (one per key) runs when its page opens */

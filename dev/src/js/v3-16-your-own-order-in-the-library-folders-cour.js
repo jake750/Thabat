@@ -40,6 +40,6 @@ function lordButton(){const o=String(LIB.open||'');let host=null;
   if(!o)host=$('#lshNew');else if(o.startsWith('f:'))host=$('#lshSub');else if(o==='au:')host=$('#auNewP');else if(o.startsWith('au:f:'))host=$('#auSubF');
   if(!host||$('#lordBtn'))return;host.insertAdjacentHTML('beforebegin',`<button class="btn sm ${LORD.on?'pri':'ghost'}" id="lordBtn">⇅ ${LORD.on?t('lsh.done'):t('lord.btn')}</button>`);
   $('#lordBtn').onclick=e=>{e.stopPropagation();LORD.on=!LORD.on;if(LORD.on)toast(t('lord.tip'));renderLib()}}
-{const _rl=renderLib;renderLib=function(){const r=_rl();try{if(!$('#v-lib.on')&&curView()!=='lib')return r;lordButton();if(LORD.on)lordDecorate()}catch(e){console.error(e)}return r}}
+{const _rl=renderLib;renderLib=function(){const r=_rl();try{if(!$('#v-lib.on')&&curView()!=='lib'&&!VKP.prep)return r;lordButton();if(LORD.on)lordDecorate()}catch(e){console.error(e)}return r}}
 {const _sv=showView;showView=function(v,...a){if(v!=='lib')LORD.on=false;return _sv(v,...a)}}
 

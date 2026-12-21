@@ -1,6 +1,9 @@
 /* ============ brief: adhkar heatmap & report ============ */
 /* 3.189: the box width is read once per window size and look (reading it in the middle of the redraw forced a layout each time) */
-function badW(box){const k=MOB.matches?WIN.w+'/'+S.settings.zoom+JSON.stringify(LK()):WIN.w+'x'+WIN.h+' '+document.documentElement.className.replace(/\b(pghid|pgblur|ux8sh|apm\S*|bub\S*)\b/g,'').replace(/\s+/g,' ')+' '+(document.body.className||'');   /* 3.215: motion classes come and go on every page change */if(badW.k!==k||!badW.w){badW.w=box.clientWidth;badW.k=k}return badW.w}
+function badW(box){const k=MOB.matches?WIN.w+'/'+S.settings.zoom+JSON.stringify(LK()):WIN.w+'x'+WIN.h+' '+document.documentElement.className.replace(/\b(pghid|pgblur|ux8sh|apm\S*|bub\S*)\b/g,'').replace(/\s+/g,' ')+' '+(document.body.className||'');   /* 3.215: motion classes come and go on every page change */if(badW.k!==k||!badW.w){let m=null;
+  /* 3.232: on a phone the width measured last time is kept on the device: measuring it laid out half the summary in the middle of its first drawing */
+  if(MOB.matches)try{m=JSON.parse(localStorage.getItem('thabat.badw')||'null')}catch(e){}
+  if(m&&m.k===APP_VER+k&&m.w)badW.w=m.w;else{badW.w=box.clientWidth;if(MOB.matches&&badW.w)try{localStorage.setItem('thabat.badw',JSON.stringify({k:APP_VER+k,w:badW.w}))}catch(e){}}badW.k=k}return badW.w}
 function renderBriefAdh(keys){const box=$('#bAdh');if(!box)return;const tk=todayKey(),lv=k=>adhLvl((S.days[k]||{}).adh),past=keys.filter(k=>k<tk||(k===tk&&lv(k)===3));
   const full=past.filter(k=>lv(k)===3).length,pct=past.length?Math.round(full/past.length*100):0;
   const mc={m:0,e:0,d:0};past.forEach(k=>{const a=(S.days[k]||{}).adh;if(!a){mc.m++;mc.e++;return}['m','e','d'].forEach(p=>{if(a[p]===false)mc[p]++})});

@@ -34,10 +34,9 @@ function cmkOpen(){const L_=S.calMarks||[],tk=todayKey();
   $('#cmkGo').onclick=()=>{let f=$('#cmkF').value,to=$('#cmkT').value;if(!f)return;if(!to||to<f)to=f;(S.calMarks=S.calMarks||[]).push({id:uid(),k:$('#cmkK').value,n:$('#cmkN').value.trim().slice(0,40),from:f,to});save();renderCal();cmkOpen()}}
 function cmkBtn(){const tb=$('#calTools3');if(!tb||$('#cmkBtn'))return;tb.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" id="cmkBtn" title="${esc(t('cmk.t'))}">⚑ <span>${esc(t('cmk.b'))}</span></button>`);$('#cmkBtn').onclick=cmkOpen}
 
-/* 11th-35: multi-day events as connected pieces in the month cells */
+/* 11th-35: multi-day events as connected pieces in the month cells (3.232: the rows are the seven days of a week; asking the page where each cell stands laid it out too early) */
 function cmbPaint(){const cells=$$('#cal .cell[data-k]');if(!cells.length)return;const evs=EVS().filter(e=>e.d2&&(!e.rep||e.rep==='none')&&e.d2>e.date);cells.forEach(c=>c.querySelectorAll('.cmb').forEach(x=>x.remove()));if(!evs.length)return;
-  const tops=cells.map(c=>c.offsetTop);   /* 3.230: read before the first strip is added */
-  let prevTop=null;cells.forEach((c,i)=>{const k=c.dataset.k,top=tops[i],rowStart=prevTop==null||top!==prevTop;prevTop=top;const on=evs.filter(e=>k>=e.date&&k<=e.d2).slice(0,2);
+  cells.forEach((c,i)=>{const k=c.dataset.k,rowStart=!i||keyToDate(k).getDay()===1;const on=evs.filter(e=>k>=e.date&&k<=e.d2).slice(0,2);
     on.forEach((e,j)=>{const pos=k===e.date?'s':k===e.d2?'e':'m';c.insertAdjacentHTML('beforeend',`<span class="cmb cmb${pos}" data-ev="${esc(e.id)}" style="--c:${esc(e.color||'var(--accent)')};--j:${j}" title="${esc(e.title||'')}">${pos==='s'||rowStart?`<em dir="auto">${esc(e.title||'')}</em>`:''}</span>`)})})}
 
 /* 11th-34: drag across month days (mouse) to make an event spanning them */

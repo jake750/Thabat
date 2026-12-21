@@ -44,6 +44,6 @@ function lselButton(){if($('#lselBtn'))return;const o=String(LIB.open||'');let h
   const old=$('#lshEd');if(old){host=old;}if(!host||!$('#v-lib .ldable'))return;
   host.insertAdjacentHTML(old?'afterend':'beforebegin',`<button class="btn sm ${LSEL.on?'pri':'ghost'}" id="lselBtn">${LSEL.on?'✓ '+t('lsh.done'):'☑ '+t('lsh.select')}</button>`);if(old)old.remove();
   $('#lselBtn').onclick=e=>{e.stopPropagation();if(LSEL.on)lselClear();else{LORD.on=false;LSEL.on=true;LSEL.page=o;toast(t('lsel.tip'));renderLib()}}}
-{const _rl=renderLib;renderLib=function(...x){const o=String(LIB.open||'');if(LSEL.on&&LSEL.page!==o){LSEL.on=false;LSEL.ids.clear()}if(LORD.on&&LSEL.on){LSEL.on=false;LSEL.ids.clear()}const r=_rl(...x);try{if(curView()==='lib'||$('#v-lib.on')){lselButton();lselPaint()}}catch(e){console.error(e)}return r}}
+{const _rl=renderLib;renderLib=function(...x){const o=String(LIB.open||'');if(LSEL.on&&LSEL.page!==o){LSEL.on=false;LSEL.ids.clear()}if(LORD.on&&LSEL.on){LSEL.on=false;LSEL.ids.clear()}const r=_rl(...x);try{if(curView()==='lib'||$('#v-lib.on')||VKP.prep){lselButton();lselPaint()}}catch(e){console.error(e)}return r}}
 {const _sv=showView;showView=function(v,...a){if(v!=='lib'&&LSEL.on)lselClear();return _sv(v,...a)}}
 

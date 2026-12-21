@@ -12,8 +12,8 @@ $$('.navbtn').forEach(b=>{b.onclick=()=>nbtGo(b.dataset.v)});
 /* 2. The first opening of the Quran read the text pack, its font and the width of every word of the page: up to a second on a phone. Whoever reads
       in the app gets that done in small pieces once the app has been open and quiet for a few seconds. Text riwayat only, and only from this
       device (never a download nobody asked for). */
-var QRDY={t:0,done:''};
-function qrdyIdle(f){if(window.requestIdleCallback)requestIdleCallback(f,{timeout:4000});else setTimeout(()=>f({timeRemaining:()=>8}),60)}
+var QRDY={t:0,done:'',ok:false};
+function qrdyIdle(f,ms){if(window.requestIdleCallback)requestIdleCallback(f,{timeout:ms||4000});else setTimeout(()=>f({timeRemaining:()=>8}),60)}
 async function qrdyRun(){try{const Q=S.quran||{},r=Q.riwaya,p=+Q.page||1,k=r+':'+p;
     if(QRDY.done===k||curView()==='quran'||document.hidden||perfTier()==='lite'||(!Q.kStart&&p<2)||!RIWAYAT[r]||RIWAYAT[r].kind!=='text'||areaOff('quran'))return;
     if(performance.now()-SEC.inp<1200){QRDY.t=setTimeout(qrdyRun,1500);return}
@@ -23,6 +23,6 @@ async function qrdyRun(){try{const Q=S.quran||{},r=Q.riwaya,p=+Q.page||1,k=r+':'
     await qLoadPack(r);const B=QB[r],W=[];if(!B)return;
     for(const q of [p,p+1,p-1]){const g=B.pages[q];if(g)g.ay.forEach(x=>W.push(...x.w))}
     const step=d=>{let i=0;while(W.length&&i<400&&(i<6||d.timeRemaining()>2)){qMeasure(r,W.pop());i++}
-      if(curView()==='quran')return;if(W.length)qrdyIdle(step);else qrdyIdle(()=>{try{qLayout(r,p)}catch(e){}})};
+      if(curView()==='quran')return;if(W.length)qrdyIdle(step);else qrdyIdle(()=>{try{qLayout(r,p)}catch(e){}QRDY.ok=true;vkpSoon(100)})};
     qrdyIdle(step)}catch(e){}}
-QRDY.t=setTimeout(()=>qrdyIdle(qrdyRun),4500);
+QRDY.t=setTimeout(()=>qrdyIdle(qrdyRun),4500);   /* 3.232: or as soon as the other pages are ready (vkpWarm) */
