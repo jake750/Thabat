@@ -71,6 +71,7 @@ function vkpCan(){return !document.hidden&&!BOOTM.on&&perfTier()!=='lite'&&vkpOn
 function vkpMay(v){return v!==curView()&&!(v==='boards'&&nbMode!=='notes')&&(v!=='quran'||vkpQ())}
 function vkpWarm(){if(!vkpCan()||VKJ.run)return;
   if(!vkpQuiet()||!vkpEarly()&&$('.modal.on')){vkpSoon(1500);return}
+  vkpPack();
   if(!VKJ.v||!vkpMay(VKJ.v)){const v=vkpUsed().find(v=>vkpMay(v)&&(vkpStale(v)||v==='quran'&&vkpSideOld()||!$('#v-'+v).classList.contains('vkeep')));vkjDrop();if(!v){if(VKJ.todo.has('quran')&&vkpEarly()&&!areaOff('quran')){
       /* the mushaf's text comes last: reading it holds the page up for a moment (up to 0.8 s on a slow phone), and that must not meet a tap in the first two seconds */
       if(!QRDY.done&&!VKJ.asked){VKJ.asked=true;clearTimeout(QRDY.t);qrdyIdle(qrdyRun)}vkpSoon()}return}vkjStart(v)}

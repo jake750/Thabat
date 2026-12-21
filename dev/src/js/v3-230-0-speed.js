@@ -19,10 +19,10 @@ async function qrdyRun(){try{const Q=S.quran||{},r=Q.riwaya,p=+Q.page||1,k=r+':'
     if(performance.now()-SEC.inp<1200){QRDY.t=setTimeout(qrdyRun,1500);return}
     QRDY.done=k;
     if(!QB[r]&&!QURAN_PACKS[r]){if(!ANDROID&&location.protocol!=='file:')return;try{await loadScript('mushaf/'+r+'.js')}catch(e){}
-      if(!QURAN_PACKS[r]){let kept=null;try{kept=await idbGet('qpack-'+r)}catch(e){}if(!kept)return}}
-    await qLoadPack(r);const B=QB[r],W=[];if(!B)return;
-    for(const q of [p,p+1,p-1]){const g=B.pages[q];if(g)g.ay.forEach(x=>W.push(...x.w))}
+      if(!QURAN_PACKS[r]){let kept=null;try{kept=await idbGet('qpack-'+r)}catch(e){}if(!kept)return;QURAN_PACKS[r]=kept}}   /* 3.234: kept, not read a second time by qLoadPack */
+    await qLoadPack(r);const B=QB[r],W=[],pv=+Q.view||p;if(!B)return;   /* 3.234: the pages on the screen (view), not the khatma's page */
+    for(const q of [pv,pv+1,pv-1]){const g=B.pages[q];if(g)g.ay.forEach(x=>W.push(...x.w))}
     const step=d=>{let i=0;while(W.length&&i<400&&(i<6||d.timeRemaining()>2)){qMeasure(r,W.pop());i++}
-      if(curView()==='quran')return;if(W.length)qrdyIdle(step);else qrdyIdle(()=>{try{qLayout(r,p)}catch(e){}QRDY.ok=true;vkpSoon(100)})};
+      if(curView()==='quran')return;if(W.length)qrdyIdle(step);else{const L=[pv,pv+1,pv-1].filter(q=>B.pages[q]),lay=d=>{while(L.length&&(d.didTimeout||d.timeRemaining()>3)){try{qLayout(r,L.shift())}catch(e){}if(d.didTimeout)break}if(L.length&&curView()!=='quran')qrdyIdle(lay,500);else{QRDY.ok=true;vkpSoon(100)}};qrdyIdle(lay,500)}};
     qrdyIdle(step)}catch(e){}}
 QRDY.t=setTimeout(()=>qrdyIdle(qrdyRun),4500);   /* 3.232: or as soon as the other pages are ready (vkpWarm) */

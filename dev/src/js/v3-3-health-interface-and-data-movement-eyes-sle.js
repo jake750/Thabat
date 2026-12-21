@@ -29,7 +29,7 @@ setInterval(()=>{if(ANDROID)return;const out=[],now=Date.now();mealItems(out,now
 async function wxTemp(){const P=S.settings.prayer||{},lat=P.lat,lng=P.lng||P.lon;if(lat==null||lng==null)return null;const k=todayKey(),C=S.wx3||{};if(C.k===k)return C.t;try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=temperature_2m_max&timezone=auto&forecast_days=1`);if(!r.ok)return null;const j=await r.json();const tmax=j.daily.temperature_2m_max[0];S.wx3={k,t:tmax};saveQuiet();return tmax}catch(e){return null}}
 function wxExtra(){const C=S.wx3;if(!C||C.k!==todayKey()||S.settings.wxWater===false)return 0;return C.t>=35?3:C.t>=30?2:C.t>=26?1:0}
 {const _wc=wtCfg;wtCfg=function(){const c=_wc();const x=wxExtra();return x?Object.assign({},c,{goal:c.goal+x,wx:x}):c}}
-setTimeout(()=>{if(S.settings.wxWater!==false&&waterOn&&waterOn())wxTemp().then(v=>{if(v!=null){try{renderToday()}catch(e){}}})},6000);
+setTimeout(()=>{if(S.settings.wxWater!==false&&waterOn&&waterOn()){const was=JSON.stringify(S.wx3||null);wxTemp().then(v=>{if(v!=null&&JSON.stringify(S.wx3||null)!==was){try{renderToday()}catch(e){}}})}},6000);   /* 3.234: the whole page again only when the temperature changed */
 /* 72 + 73. what goes together, and a mood map */
 function corr(){const tk=todayKey(),rows=[];for(let i=1;i<=60;i++){const k=dKey(addDays(keyToDate(tk),-i)),d=S.days[k];if(!d)continue;const w=totals(k).tot/36e5;const sl=d.sleep3?d.sleep3.h:(d.hb&&+d.hb.sleep)||null;rows.push({w,sl,sp:!!((d.sport3||[]).length||(d.hb&&d.hb.sport)),en:d.energy,sc:d.screen3})}
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,out=[];

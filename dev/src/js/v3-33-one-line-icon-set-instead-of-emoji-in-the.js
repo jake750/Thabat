@@ -221,7 +221,8 @@ function uicPass(root){if(!root||document.documentElement.classList.contains('em
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>UIC_TEST.test(n.data)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});const L_=[];let n;while((n=w.nextNode()))L_.push(n);L_.forEach(uicText);
   /* placeholders cannot hold an icon: the leading emoji is dropped */
   const ph=root.matches&&root.matches('[placeholder]')?[root]:[];ph.push(...root.querySelectorAll('input[placeholder],textarea[placeholder]'));ph.forEach(i=>{const v=i.placeholder;if(!UIC_TEST.test(v)||root.closest(UIC_SKIP))return;const nv=v.replace(UIC_RE,'').replace(/^\s+/,'');if(nv!==v)i.placeholder=nv})}
-const UIC_MO=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')uicPass(m.target);else m.addedNodes.forEach(n=>{if(n.isConnected)uicPass(n)})}});
+const UIC_MO=new MutationObserver(ms=>{for(const m of ms){const tg=m.target.nodeType===1?m.target:m.target.parentElement;if(tg&&tg.closest('.mp'))continue;   /* 3.234: the mushaf's text holds no emoji (each page was walked word by word) */
+  if(m.type==='characterData')uicPass(m.target);else m.addedNodes.forEach(n=>{if(n.isConnected)uicPass(n)})}});
 function uicStart(){if(S.settings.emojiUi){document.documentElement.classList.add('emoji');UIC_MO.disconnect();return}document.documentElement.classList.remove('emoji');uicPass(document.body);UIC_MO.observe(document.body,{childList:true,subtree:true,characterData:true})}
 uicStart();
 
