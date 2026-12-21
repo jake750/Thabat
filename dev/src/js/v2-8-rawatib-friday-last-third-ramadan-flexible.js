@@ -24,9 +24,9 @@ function nightChips(){const k=todayKey(),now=Date.now(),pt=prayerTimes(keyToDate
   return out.join('')}
 {const _rte=renderTodayEv;renderTodayEv=function(){_rte();const box=$('#todayEv');if(!box)return;box.insertAdjacentHTML('afterbegin',nightChips()+jumuaChip());bindJumua(box)}}
 function prayExtraCheck(){const now=Date.now(),k=todayKey(),pt=prayerTimes(keyToDate(k));
-  if(jumuaOn()&&isFri(k)){const at=pt.sunrise+36e5,nk=k+'jumua';if(now>=at&&now<at+4*36e5&&!S.notified[nk]){S.notified[nk]=1;save();alertUser(t('jm.remT'),t('jm.remB'),ICON_MOSQUE)}}
-  const Q=qiyamCfg();if(Q.on){const yk=dKey(addDays(keyToDate(k),-1)),lt=lastThird(yk)+Q.off*6e4,nk=k+'qiyam';if(now>=lt&&now<pt.fajr&&!S.notified[nk]){S.notified[nk]=1;save();alertUser(t('qy.remT'),t('qy.remB',fmtP(pt.fajr)),ICON_MOON)}}
-  const R=ramCfg(),h=hNum(keyToDate(k));if(R.suhoor&&(h.m===9)){const at=pt.fajr-R.min*6e4,nk=k+'suhoor';if(now>=at&&now<pt.fajr&&!S.notified[nk]){S.notified[nk]=1;save();alertUser(t('rm.suhT'),t('rm.suhB',fmtP(pt.fajr)),ICON_MOON)}}}
+  if(jumuaOn()&&isFri(k)){const at=pt.sunrise+36e5,nk=k+'jumua';if(now>=at&&now<at+4*36e5&&!S.notified[nk]){S.notified[nk]=1;saveQuiet();alertUser(t('jm.remT'),t('jm.remB'),ICON_MOSQUE)}}
+  const Q=qiyamCfg();if(Q.on){const yk=dKey(addDays(keyToDate(k),-1)),lt=lastThird(yk)+Q.off*6e4,nk=k+'qiyam';if(now>=lt&&now<pt.fajr&&!S.notified[nk]){S.notified[nk]=1;saveQuiet();alertUser(t('qy.remT'),t('qy.remB',fmtP(pt.fajr)),ICON_MOON)}}
+  const R=ramCfg(),h=hNum(keyToDate(k));if(R.suhoor&&(h.m===9)){const at=pt.fajr-R.min*6e4,nk=k+'suhoor';if(now>=at&&now<pt.fajr&&!S.notified[nk]){S.notified[nk]=1;saveQuiet();alertUser(t('rm.suhT'),t('rm.suhB',fmtP(pt.fajr)),ICON_MOON)}}}
 setInterval(prayExtraCheck,6e4);setTimeout(prayExtraCheck,6000);setInterval(()=>{if(curView()==='today')renderTodayEv()},6e4);
 {const _es=extraSched;extraSched=function(out,now){_es(out,now);try{const td=keyToDate(todayKey());for(let i=0;i<4;i++){const d=addDays(td,i),k=dKey(d),pt=prayerTimes(d);
   if(jumuaOn()&&d.getDay()===5){const at=pt.sunrise+36e5;if(at>now)out.push({id:6950+i,t:at,title:t('jm.remT'),body:t('jm.remB')})}

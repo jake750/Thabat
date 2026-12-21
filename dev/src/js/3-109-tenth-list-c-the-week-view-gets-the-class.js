@@ -16,7 +16,7 @@ function wkdAttach(){const box=$('#cal');if(!box||!box.classList.contains('calwk
 EVR_OPTS.push(10080,20160);
 {const _l=evRemLabel;evRemLabel=function(m,...a){m=+m;if(m===10080)return t('evw.1');if(m===20160)return t('evw.2');return _l(m,...a)}}
 function evwCheck(){const now=Date.now(),td=keyToDate(todayKey());for(let i=3;i<=16;i++){const k=dKey(addDays(td,i));for(const e of evsOn(k)){if(e.rem==null||+e.rem<4320)continue;const at=evAlarmAt(e,k),nk=k+'ev'+e.id;
-  if(now>=at&&now<at+30*6e4&&!S.notified[nk]){S.notified[nk]=1;save();alertUser(e.title,gStr(keyToDate(k))+' · '+evWhen(e)+(e.notes?' — '+e.notes:''),ICON_CLOCK)}}}}
+  if(now>=at&&now<at+30*6e4&&!S.notified[nk]){S.notified[nk]=1;saveQuiet();alertUser(e.title,gStr(keyToDate(k))+' · '+evWhen(e)+(e.notes?' — '+e.notes:''),ICON_CLOCK)}}}}
 setInterval(evwCheck,6e4);setTimeout(evwCheck,5000);
 {hookFn('extraSched',()=>extraSched,f=>{extraSched=f},'post',function(out,now){try{if(!Array.isArray(out))return;now=now||Date.now();const td=keyToDate(todayKey());let n=0;
   for(let i=8;i<=16;i++){const k=dKey(addDays(td,i));for(const e of evsOn(k)){if(e.rem==null||+e.rem<4320)continue;const at=evAlarmAt(e,k);if(at>now&&n<40)out.push({id:7300+n++,t:at,title:e.title,body:gStr(keyToDate(k))+' · '+evWhen(e)})}}}catch(e){}})}

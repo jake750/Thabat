@@ -46,7 +46,7 @@ function qrmList(date,d){const out=[],wd=date.getDay();
 function qrmMushafOpen(){try{return curView()==='quran'&&!document.hidden}catch(e){return false}}
 /* PC (and the app while open): fire at the time, once a day each */
 function qrmCheck(){const Q=S.quran,now=Date.now(),dk=dKey(new Date());
-  qrmList(new Date(),0).forEach(x=>{if(now<x.at||now>=x.at+36e5)return;const key=dk+'q-'+x.k+(x.second?'2':'');if(S.notified[key])return;S.notified[key]=1;save();
+  qrmList(new Date(),0).forEach(x=>{if(now<x.at||now>=x.at+36e5)return;const key=dk+'q-'+x.k+(x.second?'2':'');if(S.notified[key])return;S.notified[key]=1;saveQuiet();
     if(qrmQuiet(x.at))return;if(qrmSkipDone()&&qrmDone(x.k))return;if(x.second&&qrmStarted(x.k))return;if(qrmSkipOpen()&&qrmMushafOpen())return;
     if(ANDROID)return;const T=qrmText(x.k,true,x.second);alertUser(T.title,T.body,ICON_BOOK)})}
 {const H=hookFn.R&&hookFn.R.checkQuran;if(H&&checkQuran===H.disp)H.base=qrmCheck;else checkQuran=qrmCheck}

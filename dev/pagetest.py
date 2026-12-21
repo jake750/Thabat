@@ -28,9 +28,9 @@ with sync_playwright() as pw:
     if a.part in (None, 1):
         pg.wait_for_timeout(900); WHY = "v=>{const m=SEC[v],a=m.sig.split('|'),b=secSig(v).split('|');return a.map((x,i)=>x===b[i]?0:x.slice(0,120)+' => '+String(b[i]).slice(0,120)).filter(Boolean).join(' ; ')}"
         for _ in range(4):   # a save of the app's own in the middle (weather, a reminder) rightly draws the pages again: then count another round
-            n = {v: drawn(v) for v in V}; why = {}; c0 = pg.evaluate('VKP.n')
+            n = {v: drawn(v) for v in V}; why = {}; c0 = pg.evaluate("VKP.n+'|'+secSig('set')+'|'+(SEC.set?SEC.set.sig:'')")   # 3.233: the settings count a quiet save of what they show (weather, update check)
             for v in V: why[v] = pg.evaluate(WHY, v); go(v)
-            if pg.evaluate('VKP.n') == c0: break
+            if pg.evaluate("VKP.n+'|'+secSig('set')+'|'+(SEC.set?SEC.set.sig:'')") == c0: break
             print('     (a save in the middle, once more)')
         for v in V: ck(f'{v}: opened again without drawing it', drawn(v) == n[v], f'{n[v]} -> {drawn(v)} {why[v]}')
         ck('pages that are not open are kept, take no room and cannot be touched', pg.evaluate("(()=>{const h=$$('.view:not(.on)');return h.filter(e=>e.classList.contains('vkeep')).length>=6&&h.every(e=>e.getBoundingClientRect().height===0)&&$('main').scrollHeight<=Math.max($('main').clientHeight,$('.view.on').scrollHeight+260)})()"))

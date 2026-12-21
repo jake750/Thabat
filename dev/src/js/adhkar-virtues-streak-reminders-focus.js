@@ -28,7 +28,7 @@ function vib(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 /* reminders */
 function adhRemCfg(){return Object.assign({on:true,m:30,e:15},S.settings.adhRem||{})}
 function checkAdhRem(){const R=adhRemCfg();if(!R.on||ANDROID)return;const now=Date.now(),pt=prayerTimes(new Date()),dk=dKey(new Date());
-  [['m',pt.fajr+R.m*6e4],['e',pt.asr+R.e*6e4]].forEach(([k,at])=>{const key=dk+'adh-'+k;if(now>=at&&now<at+2*36e5&&!S.notified[key]){S.notified[key]=1;save();const p=adhProgress(k);
+  [['m',pt.fajr+R.m*6e4],['e',pt.asr+R.e*6e4]].forEach(([k,at])=>{const key=dk+'adh-'+k;if(now>=at&&now<at+2*36e5&&!S.notified[key]){S.notified[key]=1;saveQuiet();const p=adhProgress(k);
     if(p.total&&p.done<p.total&&!$('#adhSheet').classList.contains('on')){alertUser(t('adh.rem.'+k),t('adh.remB',p.total-p.done),k==='m'?ICON_SUN:ICON_MOON);const b=$('#mOk'),old=b.onclick,tx=b.textContent;b.textContent=t('adh.openNow');
       b.onclick=()=>{$('#modal').classList.remove('on');b.onclick=old;b.textContent=tx;openAdhkar(k)}}}})}
 function thabatOpen(w){if(!w)return;if(w==='timer'){showView('today');if(S.timer.mode==='idle')timerAct('start');return}if(w==='note'){showView('boards');nbMode='notes';renderBoardsView();openNote(null,todayKey());return}if(w==='quran'){showView('quran');return}if(w==='search'){cmdOpen();return}if(w==='adhkar'){showView('today');openAdhkar();return}if(w==='cal'){selKey=todayKey();showView('cal');return}if(w.startsWith('adhkar')){const k=w.split('-')[1];showView('today');openAdhkar(k==='m'||k==='e'||k==='d'?k:undefined)}}

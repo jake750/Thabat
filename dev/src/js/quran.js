@@ -309,6 +309,6 @@ $('#qGoMine').onclick=()=>qShow(S.quran.page||qStart());
 $('#qDark').onclick=()=>{S.quran.dark=!S.quran.dark;save();renderQuran()};
 document.addEventListener('keydown',e=>{if(curView()!=='quran'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')qStep(1);if(e.key==='ArrowRight')qStep(-1)});
 function checkQuran(){const Q=S.quran,now=Date.now(),pt=prayerTimes(new Date()),dk=dKey(new Date()),q=qDay(todayKey());
-  const r=Q.rem.read;if(r.on){const at=pt[r.prayer]+r.after*6e4,key=dk+'q-read';if(now>=at&&now<at+36e5&&!S.notified[key]){S.notified[key]=1;save();if(!qWirdDone(q))alertUser(t('q.remRead'),t('q.remReadB',Math.max(0,Q.wird-q.read)),ICON_BOOK)}}
-  const h=Q.rem.hifz;if(h.on){const at=pt[h.prayer]+h.after*6e4,key=dk+'q-hifz';if(now>=at&&now<at+36e5&&!S.notified[key]){S.notified[key]=1;save();const left=[];if(!q.hifz)left.push(t('q.hifz'));if(qMem().length&&!q.review)left.push(t('q.review'));if(left.length)alertUser(t('q.remHifz'),t('q.remHifzB',left.join(t('q.and'))),ICON_BOOK)}}}
+  const r=Q.rem.read;if(r.on){const at=pt[r.prayer]+r.after*6e4,key=dk+'q-read';if(now>=at&&now<at+36e5&&!S.notified[key]){S.notified[key]=1;saveQuiet();if(!qWirdDone(q))alertUser(t('q.remRead'),t('q.remReadB',Math.max(0,Q.wird-q.read)),ICON_BOOK)}}
+  const h=Q.rem.hifz;if(h.on){const at=pt[h.prayer]+h.after*6e4,key=dk+'q-hifz';if(now>=at&&now<at+36e5&&!S.notified[key]){S.notified[key]=1;saveQuiet();const left=[];if(!q.hifz)left.push(t('q.hifz'));if(qMem().length&&!q.review)left.push(t('q.review'));if(left.length)alertUser(t('q.remHifz'),t('q.remHifzB',left.join(t('q.and'))),ICON_BOOK)}}}
 

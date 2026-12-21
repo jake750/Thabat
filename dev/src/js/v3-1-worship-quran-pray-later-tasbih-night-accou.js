@@ -48,8 +48,8 @@ function openMuhasaba(k){k=k||todayKey();const d=day(k),M=d.muhasaba||{},q=qDay(
 function qiyamOn(){return!!S.settings.qiyamLog}
 /* sleep adhkar reminder */
 function slCfg(){return Object.assign({on:true,at:'23:00'},S.settings.sleepAdh||{})}
-function nightChecks(){const now=Date.now(),k=todayKey(),td=keyToDate(k);const M=mhCfg();if(M.on){const at=atTime(logicalDate(now),M.at),nk=k+'mh';if(now>=at&&now<at+3*36e5&&!S.notified[nk]&&!(S.days[k]||{}).muhasaba){S.notified[nk]=1;save();alertUser(t('mh.remT'),t('mh.remB'),ICON_MOON);const b=$('#mOk'),old=b.onclick;b.onclick=()=>{b.onclick=old;$('#modal').classList.remove('on');openMuhasaba(k)}}}
-  const L_=slCfg();if(L_.on&&adhExtraOn()){const at=atTime(logicalDate(now),L_.at),nk=k+'sleep';if(now>=at&&now<at+3*36e5&&!S.notified[nk]){S.notified[nk]=1;save();alertUser(t('sl.remT'),t('sl.remB'),ICON_MOON);const b=$('#mOk'),old=b.onclick;b.onclick=()=>{b.onclick=old;$('#modal').classList.remove('on');ADHXSEL='sleep';openAdhkar('x')}}}}
+function nightChecks(){const now=Date.now(),k=todayKey(),td=keyToDate(k);const M=mhCfg();if(M.on){const at=atTime(logicalDate(now),M.at),nk=k+'mh';if(now>=at&&now<at+3*36e5&&!S.notified[nk]&&!(S.days[k]||{}).muhasaba){S.notified[nk]=1;saveQuiet();alertUser(t('mh.remT'),t('mh.remB'),ICON_MOON);const b=$('#mOk'),old=b.onclick;b.onclick=()=>{b.onclick=old;$('#modal').classList.remove('on');openMuhasaba(k)}}}
+  const L_=slCfg();if(L_.on&&adhExtraOn()){const at=atTime(logicalDate(now),L_.at),nk=k+'sleep';if(now>=at&&now<at+3*36e5&&!S.notified[nk]){S.notified[nk]=1;saveQuiet();alertUser(t('sl.remT'),t('sl.remB'),ICON_MOON);const b=$('#mOk'),old=b.onclick;b.onclick=()=>{b.onclick=old;$('#modal').classList.remove('on');ADHXSEL='sleep';openAdhkar('x')}}}}
 setInterval(nightChecks,6e4);setTimeout(nightChecks,7000);
 /* virtuous days */
 function virtOn(){return S.settings.virt!==false}
@@ -105,7 +105,7 @@ function openHplan(){const P=hplan()||{ppw:3,target:604};$('#hzBox').innerHTML=`
   $('#hpX').onclick=()=>$('#hzModal').classList.remove('on');const dl=$('#hpDel');if(dl)dl.onclick=()=>{delete S.quran.hpw;save();$('#hzModal').classList.remove('on');renderQMap()};
   $('#hpOk').onclick=()=>{S.quran.hpw={ppw:Math.max(.5,+$('#hpW').value||3),target:Math.min(604,Math.max(1,+$('#hpT').value||604))};save();$('#hzModal').classList.remove('on');renderQMap()}}
 {const _rqm2=renderQMap;renderQMap=function(){_rqm2();const bar=$('#qMap .hzbar');if(!bar)return;const H=hplanStats();bar.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" id="hpBtn">🧱 ${H?t('hp.status',H.thisW,H.P.ppw):t('hp.t')}</button>${H&&H.left?`<small style="color:var(--muted);align-self:center">${t('hp.eta',H.left,H.eta)}</small>`:''}`);$('#hpBtn').onclick=openHplan}}
-function hplanCheck(){const H=hplanStats();if(!H)return;const d=keyToDate(todayKey());if(d.getDay()!==4)return;const nk=todayKey()+'hplan';if(S.notified[nk])return;const pt=prayerTimes(d);if(Date.now()<pt.asr)return;S.notified[nk]=1;save();if(H.thisW<H.P.ppw)alertUser(t('hp.remT'),t('hp.remB',H.thisW,H.P.ppw),ICON_BOOK)}
+function hplanCheck(){const H=hplanStats();if(!H)return;const d=keyToDate(todayKey());if(d.getDay()!==4)return;const nk=todayKey()+'hplan';if(S.notified[nk])return;const pt=prayerTimes(d);if(Date.now()<pt.asr)return;S.notified[nk]=1;saveQuiet();if(H.thisW<H.P.ppw)alertUser(t('hp.remT'),t('hp.remB',H.thisW,H.P.ppw),ICON_BOOK)}
 setInterval(hplanCheck,10*6e4);
 /* settings */
 function renderV32Set(){const st=S.settings;toggle($('#qiyamLogT'),qiyamOn(),v=>{st.qiyamLog=v});

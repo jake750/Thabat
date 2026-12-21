@@ -24,7 +24,7 @@ $('#pDone').onclick=prayDone;$('#pMute').onclick=()=>{adhanStop();toast(t('pray.
 if(S.prayPop)setTimeout(showPrayPop,300);
 function checkPrayers(){const P=S.settings.prayer;if(!P.enabled&&!P.atTime&&P.pause===false)return;const now=Date.now(),pt=prayerTimes(new Date()),dk=dKey(new Date());
   for(const k of PRAYERS){const tt=pt[k];
-    const k1=dk+k+'-pre';if(P.enabled&&now>=tt-P.remind*6e4&&now<tt&&!S.notified[k1]){S.notified[k1]=1;save();const m=Math.ceil((tt-now)/6e4);alertUser(t('al.pre',t('pr.'+k),minW(m)),t('al.preB',fmtP(tt)))}
+    const k1=dk+k+'-pre';if(P.enabled&&now>=tt-P.remind*6e4&&now<tt&&!S.notified[k1]){S.notified[k1]=1;saveQuiet();const m=Math.ceil((tt-now)/6e4);alertUser(t('al.pre',t('pr.'+k),minW(m)),t('al.preB',fmtP(tt)))}
     const k2=dk+k+'-at';if(P.pause!==false){if(now>=tt&&now<tt+30*6e4&&!S.notified[k2]&&!S.prayPop){S.notified[k2]=1;prayNow(k,tt)}}
-    else if(P.atTime&&now>=tt&&now<tt+5*6e4&&!S.notified[k2]){S.notified[k2]=1;save();alertUser(t('al.at',t('pr.'+k)),t('al.atB'));adhanPlay(k);const b=$('#mOk'),old=b.onclick;b.onclick=()=>{adhanStop();b.onclick=old;$('#modal').classList.remove('on')}}}}
+    else if(P.atTime&&now>=tt&&now<tt+5*6e4&&!S.notified[k2]){S.notified[k2]=1;saveQuiet();alertUser(t('al.at',t('pr.'+k)),t('al.atB'));adhanPlay(k);const b=$('#mOk'),old=b.onclick;b.onclick=()=>{adhanStop();b.onclick=old;$('#modal').classList.remove('on')}}}}
 

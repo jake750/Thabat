@@ -606,5 +606,6 @@ js/v3-228-0-nav-morph.js
 js/v3-229-0-nav-shortcuts.js
 js/v3-230-0-speed.js
 js/v3-231-0-pages.js
+js/v3-233-0-open-faster.js
 js/loop.js
 tail.html

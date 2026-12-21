@@ -13,7 +13,7 @@ function renderGlass(){const k=todayKey(),{tot,by}=totals(k),g=goalMs(k),p=Math.
   $('#goalLbl').textContent=p>=1?(over>=36e5?t('glass.over',fmtHM(over)):t('glass.full')):'';
   const st=streakNow();$('#glStreak').textContent=st>=2?t('glass.streak',st):'';
   $('#catBars').innerHTML=catRowsHTML(by,g);
-  if(p>=1&&!S.notified['full-'+k]){S.notified['full-'+k]=1;save();alertUser(t('al.full'),t('al.fullB'),ICON_WALL)}
+  if(p>=1&&!S.notified['full-'+k]){S.notified['full-'+k]=1;saveQuiet();alertUser(t('al.full'),t('al.fullB'),ICON_WALL)}
   milestones(k,oh,tot);
 }
 

@@ -51,7 +51,7 @@ function secSig(v){const h=document.documentElement,Q=S.quran||{};
 function secMark(v){SEC[v]={sig:secSig(v),at:Date.now()}}
 hookFn('renderQuran',()=>renderQuran,f=>{renderQuran=f},'post',function(){secMark('quran')});
 hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'post',function(){secMark('cal')});
-function secFresh(v){const m=SEC[v];if(!m||Date.now()-m.at>3e5||m.sig!==secSig(v))return false;
+function secFresh(v){const m=SEC[v];if(!m||Date.now()-m.at>(v==='quran'?216e5:3e5)||m.sig!==secSig(v))return false;
   if(v==='quran'){const sp=$('#spread');if(!sp||!sp.firstElementChild||sp.querySelector('.fail,.qload'))return false}
   if(v==='cal'&&!($('#cal')&&$('#cal').firstElementChild))return false;return true}
 secRender=function(v){if(secFresh(v))return;if(v==='quran')renderQuran();else if(v==='cal')renderCal();else if(v==='brief')renderBrief();else if(v==='boards')renderBoardsView();else if(v==='set')renderSettings()};

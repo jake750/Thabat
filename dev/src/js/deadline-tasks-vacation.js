@@ -22,7 +22,7 @@ function renderLt(){const k=todayKey(),vac=isVac(k),list=ltForDay(k);
     const r=li.querySelector('.ltring');if(r)r.onclick=()=>openLt(x,'edit');
     const q=s=>li.querySelector(s);if(q('[data-ext]')){q('[data-ext]').onclick=()=>openLt(x,'extend');q('[data-late]').onclick=()=>{x.late=true;save();renderLt()};q('[data-wd]').onclick=()=>ltWithdraw(x)}
     if(q('[data-von]'))q('[data-von]').onclick=()=>{S.vacOn=S.vacOn||{};(S.vacOn[k]=S.vacOn[k]||{})[x.id]=1;save();renderLt()}});
-  list.forEach(x=>{if(x.status==='active'&&k>x.deadline&&!x.late&&!S.notified['lt-'+k+'-'+x.id]){S.notified['lt-'+k+'-'+x.id]=1;save();setTimeout(()=>alertUser(t('lt.overdueT'),t('lt.overdueB',x.text),ICON_CLOCK),800)}})}
+  list.forEach(x=>{if(x.status==='active'&&k>x.deadline&&!x.late&&!S.notified['lt-'+k+'-'+x.id]){S.notified['lt-'+k+'-'+x.id]=1;saveQuiet();setTimeout(()=>alertUser(t('lt.overdueT'),t('lt.overdueB',x.text),ICON_CLOCK),800)}})}
 function ltSnap(x){return JSON.parse(JSON.stringify(x.prog||{ch:0,pj:0,pct:0}))}
 function ltFinish(x){const k=todayKey();x.log=x.log||{};const before=x.log[k]?x.log[k].before:ltSnap(x);if(x.cps&&x.cps.length)x.prog={ch:x.cps.length,pj:0,pct:0};else x.prog={pct:100};
   x.status='done';x.endK=k;x.log[k]={type:'done',before,pa:ltPct({cps:x.cps,prog:before})};save();closeLt();renderLt();chime(1);toast(t('lt.finishedToast',x.text));if(curView()==='cal')renderCal()}

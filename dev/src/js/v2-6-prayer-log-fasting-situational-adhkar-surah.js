@@ -33,7 +33,7 @@ function fastCfg(){return Object.assign({white:true,monthu:false,at:'21:00'},S.s
 function fastKinds(date){const F=fastCfg(),h=hNum(date),out=[];if(h.m===9)return out;const eid=(h.m===10&&h.d===1)||(h.m===12&&h.d>=10&&h.d<=13);if(F.white&&[13,14,15].includes(h.d)&&!eid)out.push('white');const wd=date.getDay();if(F.monthu&&(wd===1||wd===4)&&!eid)out.push(wd===1?'mon':'thu');return out}
 function fastLabel(date){const ks=fastKinds(date);return ks.map(k=>k==='white'?t('fast.white',hNum(date).d):t('fast.'+k)).join(' · ')}
 function atTime(date,hhmm){const [h,m]=String(hhmm||'21:00').split(':').map(Number);const d=new Date(date);d.setHours(h||0,m||0,0,0);return d.getTime()}
-function fastCheck(){const now=Date.now(),td=keyToDate(todayKey()),tm=addDays(td,1);if(!fastKinds(tm).filter(x=>x!=='ram').length)return;const at=atTime(td,fastCfg().at),nk=todayKey()+'fast';if(now>=at&&now<at+3*36e5&&!S.notified[nk]){S.notified[nk]=1;save();alertUser(t('fast.remT'),t('fast.remB',fastLabel(tm)),ICON_MOON)}}
+function fastCheck(){const now=Date.now(),td=keyToDate(todayKey()),tm=addDays(td,1);if(!fastKinds(tm).filter(x=>x!=='ram').length)return;const at=atTime(td,fastCfg().at),nk=todayKey()+'fast';if(now>=at&&now<at+3*36e5&&!S.notified[nk]){S.notified[nk]=1;saveQuiet();alertUser(t('fast.remT'),t('fast.remB',fastLabel(tm)),ICON_MOON)}}
 setInterval(fastCheck,6e4);setTimeout(fastCheck,5000);
 /* ---- situational adhkar (optional section), grouped ---- */
 const ADHXG=['sleep','wake','prayer','out','home','travel'];let ADHXSEL=null;
@@ -133,7 +133,7 @@ function renderEvEd(){const e=EVE;$('#evBox').innerHTML=`<h2>${t(e._new?'ev.new'
 $('#evModal').onclick=e=>{if(e.target.id==='evModal')$('#evModal').classList.remove('on')};
 function evRefresh(){renderTodayEv();if(curView()==='cal')renderCal();if(ANDROID)setTimeout(androidSchedule,0)}
 function evAlarmAt(e,k){const base=e.time?atTime(keyToDate(k),e.time):atTime(keyToDate(k),'09:00');return base-(e.rem||0)*6e4}
-function evCheck(){const now=Date.now(),td=keyToDate(todayKey());for(let i=0;i<3;i++){const k=dKey(addDays(td,i));for(const e of evsOn(k)){if(e.rem==null)continue;const at=evAlarmAt(e,k),nk=k+'ev'+e.id;if(now>=at&&now<at+30*6e4&&!S.notified[nk]){S.notified[nk]=1;save();alertUser(e.title,(i===0?t('ev.today'):i===1?t('ev.tomorrow'):gStr(keyToDate(k)))+' · '+evWhen(e)+(e.notes?' — '+e.notes:''),ICON_CLOCK)}}}}
+function evCheck(){const now=Date.now(),td=keyToDate(todayKey());for(let i=0;i<3;i++){const k=dKey(addDays(td,i));for(const e of evsOn(k)){if(e.rem==null)continue;const at=evAlarmAt(e,k),nk=k+'ev'+e.id;if(now>=at&&now<at+30*6e4&&!S.notified[nk]){S.notified[nk]=1;saveQuiet();alertUser(e.title,(i===0?t('ev.today'):i===1?t('ev.tomorrow'):gStr(keyToDate(k)))+' · '+evWhen(e)+(e.notes?' — '+e.notes:''),ICON_CLOCK)}}}}
 setInterval(evCheck,3e4);setTimeout(evCheck,3000);
 /* extra items for the phone's scheduler */
 function extraSched(out,now){try{const td=keyToDate(todayKey());let n=0;
