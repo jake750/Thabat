@@ -54,7 +54,7 @@ $('#taskIn').addEventListener('input',uxPreview);
 function TRASH(){return S.trash||(S.trash=[])}
 function trashPut(kind,item,k){TRASH().unshift({id:uid(),kind,item,k,at:Date.now()});if(TRASH().length>300)S.trash.length=300}
 function trashDrop(x){if(x.kind!=='note')return;try{if(x.item.imgs)dropImgs(x.item.imgs)}catch(e){}(x.item.auds||[]).forEach(a=>{try{idbSet('naud:'+a.id,null)}catch(e){}})}
-function trashPurge(){const lim=Date.now()-30*864e5,old=TRASH().filter(x=>x.at<lim);if(!old.length)return;old.forEach(trashDrop);S.trash=TRASH().filter(x=>x.at>=lim);save()}
+function trashPurge(){const lim=Date.now()-30*864e5,old=TRASH().filter(x=>x.at<lim);if(!old.length)return;old.forEach(trashDrop);S.trash=TRASH().filter(x=>x.at>=lim);saveQuiet()}
 function trashRestore(id){const x=TRASH().find(q=>q.id===id);if(!x)return;S.trash=TRASH().filter(q=>q!==x);
   if(x.kind==='task'){const d=day(x.k);if(!d.tasks.some(q=>q.id===x.item.id))d.tasks.push(x.item);renderTasks();if(curView()==='cal')renderCal()}
   else if(x.kind==='note'){if(!NOTES().some(q=>q.id===x.item.id))NOTES().push(x.item);notesChanged()}save();toast(t('tr.restored'))}

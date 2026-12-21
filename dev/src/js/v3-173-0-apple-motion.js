@@ -78,7 +78,7 @@ function apmOrigin(el,lo,hi){if(!el||!el.style)return;const p=APM.pt;if(!p||perf
    else if(el.classList.contains('rpk')&&!el.classList.contains('mob')&&!el.classList.contains('fxout'))apmOrigin(el.querySelector('.rpkbox'),0,100)};
  new MutationObserver(rs=>{for(const r of rs)r.addedNodes.forEach(n=>{watch(n);menu(n)})}).observe(document.body,{childList:true})}
 /* drop-downs that live inside the page (.qbpop, .lshmenu, board sub-menus): set when they become visible after a tap */
-function apmMenus(){document.querySelectorAll('.qbpop,.lshmenu,.wbsmsub').forEach(el=>{const vis=el.getClientRects().length>0;if(vis&&!el._apmv){el._apmv=1;apmOrigin(el,0,100)}else if(!vis)el._apmv=0})}
+function apmMenus(){document.querySelectorAll('.qbpop,.lshmenu,.wbsmsub').forEach(el=>{const vis=!el.closest('.view:not(.on)')&&el.getClientRects().length>0;if(vis&&!el._apmv){el._apmv=1;apmOrigin(el,0,100)}else if(!vis)el._apmv=0})}
 document.addEventListener('click',()=>{queueMicrotask(apmMenus);setTimeout(apmMenus,40)});
 
 /* (4) lists: rows slide to their new place, new rows fade in, removed rows fade out where they were */
@@ -87,7 +87,7 @@ function apmFlip(name,get,set,cont,item,key){
     /* 3.210: not while the start-up screen still covers the page (nobody sees the rows move; measuring them forced two layouts of the whole page);
        the rows are counted before the list is measured, so an empty list no longer forces a layout either */
     if(!window.__thSplT&&document.getElementById('thSplash'))return;const c=document.querySelector(cont);if(!c)return;
-    const els=c.querySelectorAll(item);if(!els.length||els.length>160||!c.getClientRects().length)return;const m=new Map();
+    const els=c.querySelectorAll(item);if(!els.length||els.length>160||c.closest('.view:not(.on)')||!c.getClientRects().length)return;const m=new Map();
     els.forEach(el=>{const k=el.getAttribute(key);if(k&&!m.has(k)){const r=el.getBoundingClientRect();if(r.height)m.set(k,{r,el})}});APM.fl[name]={c,m,n0:m.size,cr:c.getBoundingClientRect()}});
   hookFn(name,get,set,'post',function(){const F=APM.fl[name];APM.fl[name]=null;if(!F)return;const c=document.querySelector(cont);if(!c||!c.getClientRects().length)return;
     const z=uiZoom()||1,vh=innerHeight,c0=c.getBoundingClientRect(),sx=c0.left-F.cr.left,sy=c0.top-F.cr.top;let fresh=0;   /* the list itself moving (a scroll bar appearing) is not a row moving */

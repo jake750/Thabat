@@ -52,7 +52,7 @@ function renderLib(){const v=$('#v-lib');if(!v)return;let box=$('#libBox');if(!b
   box.querySelectorAll('[data-reveal]').forEach(b=>b.onclick=()=>libFetch(libU('/open?folder=1&id='+b.dataset.reveal)).catch(()=>{}));
   box.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>libDownload(b.dataset.dl,b.dataset.n,+b.dataset.s));
   box.querySelectorAll('img[data-th]').forEach(im=>{const id=im.dataset.th;im.onerror=()=>{im.remove();if(LIB.via==='pc')libThumbQ(id)};im.src=libThumb(id)})}
-{const _sv=showView;showView=function(v,...a){const r=_sv(v,...a);if(v==='lib'){renderLib();if(!LIB.base&&!LIB.busy)libLoad(true)}return r}}
+{const _sv=showView;showView=function(v,...a){const r=_sv(v,...a);if(v==='lib'){if(!secFresh('lib'))renderLib();if(!LIB.base&&!LIB.busy){if(vkpOn())setTimeout(()=>{if(curView()==='lib'&&!LIB.base&&!LIB.busy)libLoad(true)},700);else libLoad(true)}}return r}}
 /* thumbnails: made on the PC from a frame of the video, stored by the server for the phone */
 function libThumbQ(id){if(LIB.thq.includes(id))return;LIB.thq.push(id);libThumbRun()}
 async function libThumbRun(){if(LIB.thBusy||!LIB.thq.length)return;LIB.thBusy=true;const id=LIB.thq.shift();try{await new Promise(res=>{const v=document.createElement('video');v.muted=true;v.preload='auto';v.crossOrigin='anonymous';v.src=libU('/f?id='+id);let done=false;const fin=()=>{if(done)return;done=true;v.removeAttribute('src');v.load();res()};

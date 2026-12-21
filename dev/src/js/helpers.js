@@ -15,6 +15,12 @@ function readSoon(k,fn){if(bootLater(k,fn))return;const R=readSoon,Q=R.q||(R.q=n
   try{requestAnimationFrame(run)}catch(e){}setTimeout(run,120)}   /* a hidden window has no frames */
 /* 3.230: the window's size, kept: asking the window itself in the middle of drawing lays the whole page out first */
 const WIN={w:innerWidth,h:innerHeight};addEventListener('resize',()=>{WIN.w=innerWidth;WIN.h=innerHeight},true);
+/* 3.231: pages kept laid out while another one is open (v3-231-0-pages.js) */
+const VKP={tap:false,kept:false,n:0,at:-1e9,t:0,q:[]};
+/*   a save of housekeeping that no page shows (when updates were last looked for): the kept pages stay good */
+function saveQuiet(){SEC.sv++;try{save()}finally{SEC.sv--}}
+/*   true when el is on a page that is not open: measuring it would lay that whole page out. fn (one per key) runs when its page opens */
+function vkpAway(el,k,fn){const v=el&&el.closest('.view:not(.on)');if(!v)return false;if(fn)(v._late||(v._late=new Map())).set(k,fn);return true}
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
 /* hooks: code that runs before/after a function, kept in flat lists instead of wrappers stacked one inside another.
    hookFn('name',()=>name,f=>{name=f},'pre'|'post',fn). Order is the order of registration (later 'pre' hooks run first,

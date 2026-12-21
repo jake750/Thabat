@@ -5,7 +5,7 @@
 var NBT={v:null,n:0};
 function nbtGo(v){const n=++NBT.n;if(!MOB.matches||document.hidden||v===curView()){NBT.v=null;showView(v);return}
   NBT.v=v;$$('.navbtn').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(NVC.m)nvcLeave();else try{l15NavPaint()}catch(e){}
-  const go=()=>{if(NBT.n!==n||NBT.v!==v)return;NBT.v=null;showView(v)};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,90)}
+  const go=()=>{if(NBT.n!==n||NBT.v!==v)return;NBT.v=null;VKP.tap=true;try{showView(v)}finally{VKP.tap=false}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,90)}
 /* anything else that opens a page in between takes over */
 hookFn('showView',()=>showView,f=>{showView=f},'pre',function(){NBT.v=null});
 $$('.navbtn').forEach(b=>{b.onclick=()=>nbtGo(b.dataset.v)});

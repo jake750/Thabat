@@ -15,7 +15,7 @@ function updPaint(){const n=updHave();if(!n&&S.updNew){S.updNew=null;save()}
 {const _uc=updCheck;updCheck=async function(force){
   if((S.settings.updUrl||'').trim()||ANDROID&&THABAT_PLAY)return _uc(force);
   if(!force&&S.updAt&&Date.now()-S.updAt<36e5){updPaint();return}
-  S.updAt=Date.now();save();
+  S.updAt=Date.now();saveQuiet();
   try{const L=await updLatest();
     if(L.ver&&verGt(L.ver,APP_VER)){S.updNew=L;save();updPaint();toastAct(t('upd.new',L.ver),ANDROID||MAC&&!PYH?t('upd.get'):t('upd.now'),()=>updApply(L),30000)}
     else{if(S.updNew){S.updNew=null;save()}updPaint();if(force)toast(t('upd.latest',APP_VER))}}

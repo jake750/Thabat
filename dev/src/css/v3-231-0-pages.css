@@ -1,0 +1,5 @@
+/* ============ v3.231.0: a page you leave on a phone stays laid out, only not drawn (js/v3-231-0-pages.js) ============
+   display:none throws the page's styles and layout away; opening it again built all of it anew (60 to 240 ms on a phone).
+   content-visibility:hidden keeps them. In the flow, so its width (and with it the layout) stays the same; it takes no height. */
+@supports (content-visibility:hidden){@media(max-width:700px){
+  .view.vkeep:not(.on){display:block;content-visibility:hidden;height:0;min-height:0;margin-block:0!important;padding-block:0!important;overflow:hidden;pointer-events:none}}}

@@ -160,6 +160,8 @@ with sync_playwright() as pw:
         n = pg.evaluate("(()=>{const i=document.querySelector('#l15Nav'),o=[];document.querySelectorAll('.navpill .navbtn').forEach(b=>b.classList.toggle('on',b.dataset.v==='today'));l15NavPaint();const A=NVI.an;if(!A){const d=i.getBoundingClientRect();return[[0,0,0,0,d.left,d.right]]}A.forEach(a=>a.pause());for(let k=0;k<NVI.path.length;k++){A[0].currentTime=k*1000/60;const d=i.getBoundingClientRect();o.push([0,0,0,0,d.left,d.right])}A[0].finish();return o})()"); w = [x[5] - x[4] for x in n]; pg.evaluate("showView('today')"); pg.wait_for_timeout(1000); settle()
         if CASE != 'rm': ck('the highlight stretches on its way', max(w) > w[-1] * 1.2, f'{max(w):.0f} from {w[-1]:.0f}')
         pg.evaluate("NT.go(document.querySelector('main').scrollTop+400)"); settle('NVC.on'); pg.set_viewport_size({'width': 380, 'height': 800}); pg.wait_for_timeout(600)
+        # lines that wrap anew move the page, and that can gather the bar again (always in English): open it, its size is what counts
+        if pg.evaluate('NVC.on'): pg.evaluate('nvcSet(false)'); pg.wait_for_timeout(900)
         ck('a new window size starts again from the whole bar', pg.evaluate('!NVC.m') and abs(pg.evaluate('NT.snap()')['pill'][2] - rest['pill'][2] + 31) < .4 or CASE == 'zoom', (pg.evaluate('NT.snap()')['pill'], rest['pill']))
         pg.set_viewport_size({'width': 411, 'height': 860}); pg.wait_for_timeout(500)
         pg.evaluate("showView('set')"); pg.wait_for_timeout(1000); pg.evaluate("NT.go(document.querySelector('main').scrollTop+500)"); settle('NVC.on'); shot('4-set')

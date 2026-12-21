@@ -1,5 +1,5 @@
 /* ============ v3.157.1 the Today chip row on PC: no scrollbar, edge fades, drag to scroll ============ */
-function evfPaint(){try{const b=$('#todayEv');if(!b)return;const max=b.scrollWidth-b.clientWidth,pos=Math.abs(b.scrollLeft),rtl=getComputedStyle(b).direction==='rtl';
+function evfPaint(){try{const b=$('#todayEv');if(!b||vkpAway(b,'evfPaint',evfPaint))return;const max=b.scrollWidth-b.clientWidth,pos=Math.abs(b.scrollLeft),rtl=getComputedStyle(b).direction==='rtl';
   const st=max>2&&pos>2,en=max>2&&pos<max-2;b.classList.toggle('evfL',rtl?en:st);b.classList.toggle('evfR',rtl?st:en)}catch(e){}}
 const EVF={b:null,d:null};
 function evfBind(){const b=$('#todayEv');if(!b||EVF.b===b)return;EVF.b=b;

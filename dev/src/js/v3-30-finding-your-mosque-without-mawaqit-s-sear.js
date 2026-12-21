@@ -94,7 +94,7 @@ function icsParse2(txt,cal,ci){const today=keyToDate(todayKey()),W0=addDays(toda
 icsSync=async function(force){const L=icsList();if(!L.length){if(S.icsEv&&S.icsEv.length){S.icsEv=[];save()}return}if(!force&&S.icsAt&&Date.now()-S.icsAt<6*36e5)return;
   const all=[],err={};let okN=0;
   for(let i=0;i<L.length;i++){const c=L[i],u=icsNormUrl(c.u);try{const r=await fetch(ANDROID?u:HELPER+'/ics?u='+encodeURIComponent(u),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const tx=await r.text();if(!/BEGIN:VCALENDAR/i.test(tx))throw new Error('notics');const ev=icsParse2(tx,c,i);all.push(...ev);c.nEv=ev.length;okN++;delete c.err}catch(e){err[i]=1;c.err=String(e.message||e).slice(0,40);(S.icsEv||[]).filter(x=>String(x.id).startsWith('ics:'+i+':')).forEach(x=>all.push(x))}}
-  S.icsEv=all.slice(0,4000);if(okN)S.icsAt=Date.now();save();try{renderTodayEv()}catch(e){}if(curView()==='cal')try{renderCal()}catch(e){}icsBoxPaint();
+  const was=JSON.stringify(S.icsEv||[]);S.icsEv=all.slice(0,4000);if(okN)S.icsAt=Date.now();if(was===JSON.stringify(S.icsEv))saveQuiet();else{SEC.n++;save()}try{renderTodayEv()}catch(e){}if(curView()==='cal')try{renderCal()}catch(e){}icsBoxPaint();
   if(force){const nE=Object.keys(err).length;toast(nE&&!okN?t(ANDROID?'ics.fail':'ics.failP'):nE?t('ics.part',okN,L.length):t('ics.ok',all.length))}};
 /* the settings: a list of calendars, add / remove / colour, and how to get Google's secret link */
 const ICS_COLS=['#64748b','#2563eb','#16a34a','#d97706','#dc2626','#9333ea','#0891b2'];

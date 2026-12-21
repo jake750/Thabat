@@ -46,7 +46,7 @@ hookFn('save',()=>save,f=>{save=f},'post',function(){if(!SEC.sv&&performance.now
 hookFn('renderAll',()=>renderAll,f=>{renderAll=f},'pre',function(){SEC.n++});
 addEventListener('resize',()=>{SEC.rz++});   /* reading the window size right after a view switch forced a layout (37 ms on a phone) */
 function secSig(v){const h=document.documentElement,Q=S.quran||{};
-  return[SEC.n,SEC.rz,LANG,todayKey(),MOB.matches,h.className.replace(/\b(pghid|ux8sh|apm\S*|bub\S*)\b/g,'').replace(/\s+/g,' ').trim(),
+  return[SEC.n,SEC.rz,LANG,todayKey(),MOB.matches,h.className.replace(/\b(pghid|ux8sh|lkscr|apm\S*|bub\S*)\b/g,'').replace(/\s+/g,' ').trim(),
     v==='quran'?JSON.stringify(Q)+JSON.stringify(qDay(todayKey()))+':'+!!(typeof QB==='object'&&QB[Q.riwaya]):+calM].join('|')}
 function secMark(v){SEC[v]={sig:secSig(v),at:Date.now()}}
 hookFn('renderQuran',()=>renderQuran,f=>{renderQuran=f},'post',function(){secMark('quran')});
@@ -54,7 +54,7 @@ hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'post',function(){secMark('cal
 function secFresh(v){const m=SEC[v];if(!m||Date.now()-m.at>3e5||m.sig!==secSig(v))return false;
   if(v==='quran'){const sp=$('#spread');if(!sp||!sp.firstElementChild||sp.querySelector('.fail,.qload'))return false}
   if(v==='cal'&&!($('#cal')&&$('#cal').firstElementChild))return false;return true}
-secRender=function(v){if(secFresh(v))return;if(v==='quran')renderQuran();else if(v==='cal')renderCal()};
+secRender=function(v){if(secFresh(v))return;if(v==='quran')renderQuran();else if(v==='cal')renderCal();else if(v==='brief')renderBrief();else if(v==='boards')renderBoardsView();else if(v==='set')renderSettings()};
 
 /* 1b. a page that came from the saved copy on this device kept a new blob address for every redraw, so the browser decoded it again
        each time (and never freed the old address): the address of the last 12 pages is kept and reused. */

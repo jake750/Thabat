@@ -24,8 +24,8 @@ async function renderAyd(){const el=$('#aydBox');if(!el)return;if(S.settings.ayd
   el.hidden=false;el.classList.toggle('long',tx.length>110);el.classList.toggle('xlong',tx.length>220);el.innerHTML=`<em class="aydl">${t('ayd.s')}</em><span class="aydt" dir="rtl">${esc(tx)}</span><small>﴿ ${esc(qSurahName(s))} ${a} ﴾</small>`;el.onclick=()=>qGoAyah(s,a)}
 {hookFn('renderToday',()=>renderToday,f=>{renderToday=f},'post',function(){const k=todayKey()+'|'+LANG;if(renderToday._ayd!==k){renderToday._ayd=k;setTimeout(renderAyd,400)}/* 3.189: + the language, so the label and surah name follow a language switch */})}
 /* 94. end-of-month celebration */
-setTimeout(()=>{try{const k=todayKey(),mk=k.slice(0,7);if(!S.setupDone||S.moCel===mk)return;const pm=new Date(keyToDate(k).getFullYear(),keyToDate(k).getMonth()-1,1),keys=periodKeys('month',pm);if(!keys.some(x=>S.days[x]&&(S.days[x].sessions||[]).length)){S.moCel=mk;save();return}
-  S.moCel=mk;save();const st=periodStats(keys);celebrate('🎉 '+t('mc.t',L().months[pm.getMonth()]),t('mc.b',fmtHM(st.tot),st.gold,st.tasksDone,st.q.read),t('mc.c'))}catch(e){}},9000);
+setTimeout(()=>{try{const k=todayKey(),mk=k.slice(0,7);if(!S.setupDone||S.moCel===mk)return;const pm=new Date(keyToDate(k).getFullYear(),keyToDate(k).getMonth()-1,1),keys=periodKeys('month',pm);if(!keys.some(x=>S.days[x]&&(S.days[x].sessions||[]).length)){S.moCel=mk;saveQuiet();return}
+  S.moCel=mk;saveQuiet();const st=periodStats(keys);celebrate('🎉 '+t('mc.t',L().months[pm.getMonth()]),t('mc.b',fmtHM(st.tot),st.gold,st.tasksDone,st.q.read),t('mc.c'))}catch(e){}},9000);
 /* 95. one streak freeze per week */
 function frozenRun(keys,pred){let run=0,best=0,usedWk={};keys.forEach(k=>{if(pred(k)){run++;best=Math.max(best,run)}else if(k===todayKey()){}else{const wk=wkStart(keyToDate(k));if(S.settings.freeze!==false&&run>0&&!usedWk[wk]){usedWk[wk]=1}else run=0}});return{run,best}}
 bestRun=function(pred){return frozenRun(allDayKeys(),pred).best};
