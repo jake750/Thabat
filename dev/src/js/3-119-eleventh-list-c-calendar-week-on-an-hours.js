@@ -36,7 +36,8 @@ function cmkBtn(){const tb=$('#calTools3');if(!tb||$('#cmkBtn'))return;tb.insert
 
 /* 11th-35: multi-day events as connected pieces in the month cells */
 function cmbPaint(){const cells=$$('#cal .cell[data-k]');if(!cells.length)return;const evs=EVS().filter(e=>e.d2&&(!e.rep||e.rep==='none')&&e.d2>e.date);cells.forEach(c=>c.querySelectorAll('.cmb').forEach(x=>x.remove()));if(!evs.length)return;
-  let prevTop=null;cells.forEach((c,i)=>{const k=c.dataset.k,top=c.offsetTop,rowStart=prevTop==null||top!==prevTop;prevTop=top;const on=evs.filter(e=>k>=e.date&&k<=e.d2).slice(0,2);
+  const tops=cells.map(c=>c.offsetTop);   /* 3.230: read before the first strip is added */
+  let prevTop=null;cells.forEach((c,i)=>{const k=c.dataset.k,top=tops[i],rowStart=prevTop==null||top!==prevTop;prevTop=top;const on=evs.filter(e=>k>=e.date&&k<=e.d2).slice(0,2);
     on.forEach((e,j)=>{const pos=k===e.date?'s':k===e.d2?'e':'m';c.insertAdjacentHTML('beforeend',`<span class="cmb cmb${pos}" data-ev="${esc(e.id)}" style="--c:${esc(e.color||'var(--accent)')};--j:${j}" title="${esc(e.title||'')}">${pos==='s'||rowStart?`<em dir="auto">${esc(e.title||'')}</em>`:''}</span>`)})})}
 
 /* 11th-34: drag across month days (mouse) to make an event spanning them */

@@ -7,21 +7,39 @@
     const r=sp.getBoundingClientRect(),x=e.changedTouches[0].clientX,y=e.changedTouches[0].clientY;if(y<r.top||y>r.bottom)return;const w=r.width*.18;
     if(x<r.left+w){e.preventDefault();qStep(1)}else if(x>r.right-w){e.preventDefault();qStep(-1)}},{passive:false})}
 /* 19. pinch / double-tap zoom on the current page */
-const QZ={s:1,x:0,y:0};
-function qzEl(){return $('#spread .strack .sslide:nth-child(2) .qimg')||$('#spread .qimg')}
+const QZ={s:1,x:0,y:0,el:null,tt:0};
+function qzEl(){return QZ.el&&QZ.el.isConnected?QZ.el:$('#spread .strack .sslide:nth-child(2) .qimg')||$('#spread .qimg')}
 function qzApply(){const el=qzEl();if(!el)return;el.style.transformOrigin='0 0';el.style.transform=QZ.s>1.01?`translate(${QZ.x}px,${QZ.y}px) scale(${QZ.s})`:'';el.classList.toggle('qzoom',QZ.s>1.01);const tr=$('#spread .strack');if(tr)tr.style.touchAction=QZ.s>1.01?'none':''}
-function qzReset(){QZ.s=1;QZ.x=0;QZ.y=0;$$('#spread .qimg').forEach(e=>{e.style.transform='';e.classList.remove('qzoom')})}
-{const m=$('#mushaf');let P=null,pan=null,lastTap=0;
-  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
-  m.addEventListener('touchstart',e=>{const el=qzEl();if(!el)return;
-    if(e.touches.length===2){const r=el.parentElement.getBoundingClientRect();P={d:dist(e.touches),s:QZ.s,x:QZ.x,y:QZ.y,cx:(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,cy:(e.touches[0].clientY+e.touches[1].clientY)/2-r.top};e.stopImmediatePropagation()}
-    else if(e.touches.length===1){const n=Date.now();if(n-lastTap<300){const r=el.parentElement.getBoundingClientRect(),cx=e.touches[0].clientX-r.left,cy=e.touches[0].clientY-r.top;if(QZ.s>1.01)qzReset();else{QZ.s=2.2;QZ.x=-cx*1.2;QZ.y=-cy*1.2;qzApply()}lastTap=0;e.stopImmediatePropagation();return}lastTap=n;
-      if(QZ.s>1.01){pan={x:e.touches[0].clientX,y:e.touches[0].clientY,ox:QZ.x,oy:QZ.y};e.stopImmediatePropagation()}}},{passive:true,capture:true});
-  m.addEventListener('touchmove',e=>{if(P&&e.touches.length===2){e.preventDefault();e.stopImmediatePropagation();const s=Math.max(1,Math.min(4,P.s*dist(e.touches)/P.d)),k=s/P.s;QZ.s=s;QZ.x=P.cx-(P.cx-P.x)*k;QZ.y=P.cy-(P.cy-P.y)*k;qzApply()}
-    else if(pan&&e.touches.length===1){e.preventDefault();e.stopImmediatePropagation();QZ.x=pan.ox+e.touches[0].clientX-pan.x;QZ.y=pan.oy+e.touches[0].clientY-pan.y;qzApply()}},{passive:false,capture:true});
-  m.addEventListener('touchend',e=>{if(P&&e.touches.length<2){P=null;if(QZ.s<1.05)qzReset();e.stopImmediatePropagation()}if(pan&&!e.touches.length){pan=null;e.stopImmediatePropagation()}},{passive:true,capture:true});
+function qzReset(){QZ.s=1;QZ.x=0;QZ.y=0;QZ.el=null;$$('#spread .qimg').forEach(e=>{e.style.transform='';e.classList.remove('qzoom')})}
+/* 3.230: the point under the finger (or the mouse) stays under it. The old sums took the screen's pixels as the page's own (wrong at any interface size but
+   100 %) and measured from the page's box instead of the picture's (wrong whenever the header is above it): the page jumped away from the finger.
+   qzBox: the page as it stands, in its own pixels; qzAt: which point of it is under (cx,cy); qzTo: scale s with that point under (cx,cy); the page
+   can never be pushed off its own frame (or off the part of it that is on the screen, when the page is taller than the screen: vt, vb). */
+function qzBox(el){const r=el.getBoundingClientRect(),z=uiZoom()||1,s=QZ.s>1.01?QZ.s:1,on=QZ.s>1.01;const t=r.top-(on?QZ.y:0)*z,h=r.height/z/s,n=MOB.matches&&$('nav.side .navpill'),nr=n&&n.getBoundingClientRect(),vb=nr&&nr.height&&nr.top>innerHeight/2?nr.top:innerHeight;
+  /* two pages side by side: the zoomed one may use the width of both */
+  const l=r.left-(on?QZ.x:0)*z,w=r.width/z/s,sp=!el.closest('.strack')&&el.closest('#spread'),q=sp&&sp.getBoundingClientRect();
+  return{z,s,l,t,w,h,hl:q?Math.min(0,(q.left-l)/z):0,hr:q?Math.max(w,(q.right-l)/z):w,vt:Math.max(0,-t/z),vb:Math.max(h/2,Math.min(h,(vb-t)/z))}}
+function qzAt(B,cx,cy){const on=QZ.s>1.01;return{x:((cx-B.l)/B.z-(on?QZ.x:0))/B.s,y:((cy-B.t)/B.z-(on?QZ.y:0))/B.s}}
+/* two pages side by side: the one under the mouse, not always the first */
+function qzPick(e){if(QZ.s>1.01)return;const q=e.target.closest&&e.target.closest('.qimg');QZ.el=q&&!q.closest('.strack')?q:null}
+function qzClamp(B){const a=B.hl,b=B.hr-B.w*QZ.s;QZ.x=Math.min(Math.max(a,b),Math.max(Math.min(a,b),QZ.x));QZ.y=Math.min(B.vt,Math.max(B.vb-B.h*QZ.s,QZ.y))}
+/* zooming by a double tap / double click slides there instead of jumping */
+function qzSlide(el,f){const a=getComputedStyle(el).transform;f();if(apmRM()||!el.animate)return;el.style.transformOrigin='0 0';el.animate([{transform:a==='none'?'translate(0px,0px) scale(1)':a},{transform:el.style.transform||'translate(0px,0px) scale(1)'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
+function qzTo(B,p,cx,cy,s){QZ.s=s;QZ.x=(cx-B.l)/B.z-s*p.x;QZ.y=(cy-B.t)/B.z-s*p.y;qzClamp(B);qzApply()}
+{const m=$('#mushaf');let P=null,pan=null,lastTap=0,lx=0,ly=0;
+  const dist=t=>Math.max(1,Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)),mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
+  const grab=(el,t)=>{pan={x:t.clientX,y:t.clientY,ox:QZ.x,oy:QZ.y,B:qzBox(el),t:Date.now()}};
+  m.addEventListener('touchstart',e=>{QZ.tt=Date.now();const el=qzEl();if(!el)return;
+    if(e.touches.length===2){const B=qzBox(el),c=mid(e.touches);P={d:dist(e.touches),s:B.s,B,p:qzAt(B,c[0],c[1])};pan=null;lastTap=0;e.stopImmediatePropagation()}
+    else if(e.touches.length===1){const n=Date.now(),t0=e.touches[0];if(n-lastTap<300&&Math.hypot(t0.clientX-lx,t0.clientY-ly)<40&&!e.target.closest('button,a')){const B=qzBox(el);qzSlide(el,()=>{if(QZ.s>1.01)qzReset();else if(qaIsScan())qaLineAt(el,B,t0.clientY);else qzTo(B,qzAt(B,t0.clientX,t0.clientY),t0.clientX,t0.clientY,2.2)});lastTap=0;pan=null;e.stopImmediatePropagation();return}lastTap=n;lx=t0.clientX;ly=t0.clientY;
+      if(QZ.s>1.01){grab(el,t0);e.stopImmediatePropagation()}}},{passive:true,capture:true});
+  m.addEventListener('touchmove',e=>{if(P&&e.touches.length===2){e.preventDefault();e.stopImmediatePropagation();const c=mid(e.touches);qzTo(P.B,P.p,c[0],c[1],Math.max(1,Math.min(4,P.s*dist(e.touches)/P.d)))}
+    else if(pan&&e.touches.length===1){e.preventDefault();e.stopImmediatePropagation();const t0=e.touches[0],dx=t0.clientX-pan.x,dy=t0.clientY-pan.y;if(Math.hypot(dx,dy)>8)lastTap=0;QZ.x=pan.ox+dx/pan.B.z;QZ.y=pan.oy+dy/pan.B.z;qzClamp(pan.B);qzApply()}},{passive:false,capture:true});
+  /* one of the two fingers lifted: the other goes on moving the page */
+  const up=e=>{if(P&&e.touches.length<2){P=null;const el=qzEl();if(QZ.s<1.05)qzReset();else if(e.touches.length===1&&el)grab(el,e.touches[0]);e.stopImmediatePropagation()}if(pan&&!e.touches.length){const c=e.changedTouches[0],el=qzEl();if(QAL.on&&el&&c&&e.type==='touchend')qaFlick(el,c.clientX-pan.x,c.clientY-pan.y,Date.now()-pan.t,pan.B);pan=null;e.stopImmediatePropagation()}};
+  m.addEventListener('touchend',up,{passive:true,capture:true});m.addEventListener('touchcancel',up,{passive:true,capture:true});
   /* desktop: ctrl + wheel */
-  m.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const el=qzEl();if(!el)return;const r=el.parentElement.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top,s=Math.max(1,Math.min(4,QZ.s*(e.deltaY<0?1.15:1/1.15))),k=s/QZ.s;QZ.x=cx-(cx-QZ.x)*k;QZ.y=cy-(cy-QZ.y)*k;QZ.s=s;if(s<1.03)qzReset();else qzApply()},{passive:false})}
+  m.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();qzPick(e);const el=qzEl();if(!el)return;const B=qzBox(el),s=Math.max(1,Math.min(4,B.s*(e.deltaY<0?1.15:1/1.15)));if(s<1.03)qzReset();else qzTo(B,qzAt(B,e.clientX,e.clientY),e.clientX,e.clientY,s)},{passive:false})}
 {hookFn('renderQuran',()=>renderQuran,f=>{renderQuran=f},'pre',function(){qzReset()})}
 {const _qsc=qSlideCommit;qSlideCommit=function(d){qzReset();_qsc(d);qMarksDraw()}}
 /* 16. mark a line on scanned pages (long-press) */

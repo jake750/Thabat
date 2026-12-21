@@ -40,8 +40,8 @@ new MutationObserver(()=>{if(orbOn()!==ORB.on)orbSync()}).observe(document.docum
       what these sections show. Anything that redraws everything (renderAll: language, sync) counts too. When in doubt it redraws. */
 const SEC={n:0,rz:0,sv:0,inp:-1e9,quran:null,cal:null};
 ['pointerdown','keydown','input','change'].forEach(ev=>addEventListener(ev,e=>{if(!(e.target&&e.target.closest&&e.target.closest('.navbtn')))SEC.inp=performance.now()},{capture:true,passive:true}));
-hookFn('showView',()=>showView,f=>{showView=f},'pre',function(){SEC.sv++});
-hookFn('showView',()=>showView,f=>{showView=f},'post',function(){SEC.sv=Math.max(0,SEC.sv-1)});
+hookFn('showView',()=>showView,f=>{showView=f},'pre',function(){APM.sv=++SEC.sv});
+hookFn('showView',()=>showView,f=>{showView=f},'post',function(){APM.sv=SEC.sv=Math.max(0,SEC.sv-1)});
 hookFn('save',()=>save,f=>{save=f},'post',function(){if(!SEC.sv&&performance.now()-SEC.inp<3000)SEC.n++});
 hookFn('renderAll',()=>renderAll,f=>{renderAll=f},'pre',function(){SEC.n++});
 addEventListener('resize',()=>{SEC.rz++});   /* reading the window size right after a view switch forced a layout (37 ms on a phone) */

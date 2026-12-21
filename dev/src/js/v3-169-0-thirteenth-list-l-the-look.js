@@ -104,7 +104,7 @@ function l15NavPaint(){if(typeof NVC==='object'&&NVC&&NVC.m)return;const pill=$(
   if(!ind){ind=document.createElement('i');ind.id='l15Nav';ind.setAttribute('aria-hidden','true');pill.prepend(ind);document.documentElement.classList.add('l15nav');ind.style.transition='none';requestAnimationFrame(()=>{ind.style.transition=''})}
   ind.style.opacity='1';if(MOB.matches&&typeof NVI==='object'&&NVI){nviGo(on,ind);return}if(typeof NVI==='object'&&NVI)NVI.ok=false;ind.style.width=on.offsetWidth+'px';ind.style.height=on.offsetHeight+'px';ind.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`}
 /* 3.189: measured once in the next frame (it ran right after the redraw and again for each class change, each time forcing layout) */
-function l15Soon(){if(l15Soon.p)return;l15Soon.p=requestAnimationFrame(()=>{l15Soon.p=0;try{l15NavPaint()}catch(e){}})}
+function l15Soon(){readSoon('l15',()=>{try{l15NavPaint()}catch(e){}})}
 {hookFn('showView',()=>showView,f=>{showView=f},'post',function(){l15Soon()})}
 {const pill=$('.navpill');if(pill){new MutationObserver(()=>l15Soon()).observe(pill,{subtree:true,attributes:true,attributeFilter:['class']});
   try{new ResizeObserver(()=>{try{l15NavPaint()}catch(e){}}).observe(pill)}catch(e){}}}

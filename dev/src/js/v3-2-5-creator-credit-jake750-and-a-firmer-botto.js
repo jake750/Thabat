@@ -12,5 +12,5 @@ setTimeout(ensureCredit,800);setInterval(()=>{if(curView()==='set')ensureCredit(
 if(ANDROID&&S.settings.andOff===undefined){S.settings.andOff=32;save()}
 andOffApply();
 {const _r44=renderV44Set;renderV44Set=function(){_r44();const se=$('#andOffSel');if(!se)return;let d=$('#andDiag');if(!d){se.closest('.field').querySelector('div').insertAdjacentHTML('beforeend','<small id="andDiag" dir="ltr" style="opacity:.6"></small>');d=$('#andDiag')}
-  const N=window.ANDNAV||{};d.textContent=`h ${innerHeight} · web ${N.webh??'-'} · nav ${N.nb??'-'} · fix ${N.fix??'-'} · +${+S.settings.andOff||0}`}}
+  const N=window.ANDNAV||{};d.textContent=`h ${WIN.h} · web ${N.webh??'-'} · nav ${N.nb??'-'} · fix ${N.fix??'-'} · +${+S.settings.andOff||0}`}}
 

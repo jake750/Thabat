@@ -72,4 +72,6 @@ html:not(.rmotion) #tasks li.task.done.lkjust .ck{animation:bubtick .5s var(--bu
 :where(html:not(.rmotion) .bubst:not(.ppout))>:where(:nth-child(7)){animation-delay:.27s}
 :where(html:not(.rmotion) .bubst:not(.ppout))>:where(:nth-child(n+8)){animation-delay:.315s}
 
+/* 3.230: the older entrance (ux8card) was still playing on the same cards under the script's one; two motions on one card cannot run on the graphics chip */
+html.bjs:not(.lite) .view.ux8enter .card{animation:none}
 /* 3.176.1: the press squash and the page entrance are played by script (bubPressEnd, bubPage) once html.bjs is set; the rules above stay as the fallback */

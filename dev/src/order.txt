@@ -256,6 +256,7 @@ css/v3-225-1-edge-len.css
 css/v3-227-2-mushaf-top.css
 css/v3-228-0-nav-morph.css
 css/v3-229-0-nav-shortcuts.css
+css/v3-230-0-light.css
 body.html
 js/core.js
 js/helpers.js
@@ -602,5 +603,6 @@ js/v3-227-0-app-icon.js
 js/v3-227-2-mushaf-top.js
 js/v3-228-0-nav-morph.js
 js/v3-229-0-nav-shortcuts.js
+js/v3-230-0-speed.js
 js/loop.js
 tail.html

@@ -114,8 +114,8 @@ function q8aLast(p){const ks=Object.keys(S.days||{}).sort().reverse(),tk=todayKe
   const [s,a]=sp.dataset.k.split(':').map(Number);if(s&&a)sp.title=t('q8a.ayT',qSurahName(s),a)},{passive:true})}
 
 /* ---- 14 double click zoom on picture pages ---- */
-{const m=$('#mushaf');if(m)m.addEventListener('dblclick',e=>{const R=RIWAYAT[S.quran.riwaya]||{};if(R.kind!=='img'||MOB.matches)return;const el=e.target.closest&&e.target.closest('.qimg');if(!el)return;
-  e.preventDefault();if(QZ.s>1.01){qzReset();return}const z=qzEl();if(!z)return;const r=z.parentElement.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top;QZ.s=2;QZ.x=-cx;QZ.y=-cy;qzApply()})}
+{const m=$('#mushaf');if(m)m.addEventListener('dblclick',e=>{const R=RIWAYAT[S.quran.riwaya]||{};if(R.kind!=='img'||MOB.matches||Date.now()-QZ.tt<1000)return;const el=e.target.closest&&e.target.closest('.qimg');if(!el)return;
+  e.preventDefault();qzPick(e);const z=qzEl();if(!z)return;const B=qzBox(z);qzSlide(z,()=>{if(QZ.s>1.01)qzReset();else qzTo(B,qzAt(B,e.clientX,e.clientY),e.clientX,e.clientY,2)})})}
 
 /* ---- 16 hold an arrow ---- */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#qPrevP,#qNextP');if(!b||e.button)return;Q8A.holdFired=false;clearTimeout(Q8A.hold);clearInterval(Q8A.holdI);

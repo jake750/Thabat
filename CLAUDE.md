@@ -1,7 +1,7 @@
 # Thabat (ثبات): guide for Claude
 
 Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HTML file (no framework, works from `file://`) + Android WebView shell + Windows helper.
-- Version: **3.229.3** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 48, bridge 16 (launcher icon = 9 `Ic_<colour>` aliases, `IconSw.java`, `dev/android/mkicons.py`).
+- Version: **3.230.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 48, bridge 16 (launcher icon = 9 `Ic_<colour>` aliases, `IconSw.java`, `dev/android/mkicons.py`).
 - History, design notes per release, finished lists and **rejected suggestions** are in `CLAUDE_ARCHIVE.md` — grep it, never load it whole.
 
 ## Active
@@ -12,7 +12,7 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 - Quran list (2026-11-30, `dev/lists/2026-11-30-quran-list.md`): he picked all but 31; groups A→G shipped 3.191–3.197, item 15 layout «ب» 3.198, 86 tajweed V4 fonts 3.199 (runtime only; offline copies need his Quran Foundation Developer Console account + credit).
 - Quran settings list (2026-11-30, `dev/lists/2026-11-30-quran-settings-list.md`): he picked all but 7; order A→I at its end. A (window: search, sections, preview, reset, gear, key O) shipped 3.200; B display 16–29 shipped 3.201 (`S.quran.vw`, prefix `qbv`); C mushaf bar 30–41 shipped 3.202 (`S.quran.bar`, prefix `qcb`); D ayah bar 42–57 shipped 3.203 (`S.quran.ayb`, prefix `qdb`); E wird 58–68 shipped 3.204 (prefix `qwe`); F hifz 69–81 shipped 3.205 (prefix `qhf`); G reminders 82–89 shipped 3.206 (`S.quran.rmx`, prefix `qrm`); H sync, transfer, restore 90–97 shipped 3.207 (`QKP_G`: every new Quran setting goes in it; prefix `qkp`); I 98–100 shipped 3.208 (prefix `qfq`): list complete.
 - Quran list of 200 (2026-12-08, `dev/lists/2026-12-08-quran-200-list.md`): all shipped 3.212–3.222 (prefix `q8a`…`q8j`, substitutions at the list's end, notes in the archive); `python dev/qtest.py` = Quran smoke test.
-- 3.228.0–3.229.2 published together as v3.229.2 (2026-12-20); 3.229.3 cleaned up the bar's shrink/open motion (his «الأزرار إتفشخوا»). Untested on his devices: 3.228–3.229 (bar pill, long-press shortcuts); most of 3.125+; all Mac parts (never run on a real Mac); all Linux parts (3.186–3.187, tested only in Git Bash with fakes; GNOME/KDE top bar never run).
+- 3.228.0–3.229.2 published together as v3.229.2 (2026-12-20); 3.230.0 rebuilt the bar (gathers into a circle at its start corner, + takes the gear's place), sped up page openings, fixed the mushaf zoom and light glass colours. Untested on his devices: 3.228–3.230 (bar, long-press shortcuts, zoom); most of 3.125+; all Mac parts (never run on a real Mac); all Linux parts (3.186–3.187, tested only in Git Bash with fakes; GNOME/KDE top bar never run).
 
 ## Working with the owner
 - Reply in فصحى or English, never Franco-Arabic. Dates: Hijri first, Gregorian under it, Maghrebi month names.
@@ -65,16 +65,16 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 5. Send him the three files from the checkout where release.py ran.
 
 ## Pitfalls (short)
-- Interface zoom: divide screen rects by `uiZoom()`, heights by `--uiz`.
+- Interface zoom: divide screen rects by `uiZoom()`, heights and `100vw` by `--uiz`.
 - `position:fixed` inside `.view` breaks (transform): append to `body`. Glass `.card` needs `!important` for fixed.
 - Grids holding user text: `minmax(0,1fr)` + `min-width:0`. Colours (3.229.1): backgrounds and tints take `var(--accF)` (the fill; light-mode yellow `#ffcc00`), text/lines/borders `var(--accent)` (light yellow = amber `#a16a00`; gold 3.229.2: fill `#f4b740`, text `#8c6510`), text on a fill `var(--onAccent)`.
-- Motion (3.173 g210 + 3.176 bubbly, his pick «ج · قوية»): use `var(--apm-smooth|snappy|out|sheet)` and `var(--bub)`/`var(--bub-out)` for things that appear/leave (the springs bounce since 3.176), transform/opacity only; never animate opacity/filter on `.view` or any ancestor of glass cards (breaks their blur, flicker); `apmRetime` retimes older rules at idle; tab rows animate generically (`apmTabGo`). Phone bar (3.228, `v3-228-0-nav-morph.js`): the page runs behind it (`--nvh`); never animate or restyle `.navpill` itself (its `::after` inherits: 13 ms of style a frame), move `.nvcbg` and the buttons' transforms; test with `python dev/navtest.py` (3.229 long-press shortcuts `nlp`: cases `short shortlt`, real CDP touches).
+- Motion (3.173 g210 + 3.176 bubbly, his pick «ج · قوية»): use `var(--apm-smooth|snappy|out|sheet)` and `var(--bub)`/`var(--bub-out)` for things that appear/leave (the springs bounce since 3.176), transform/opacity only; never animate opacity/filter on `.view` or any ancestor of glass cards (breaks their blur, flicker); `apmRetime` retimes older rules at idle; tab rows animate generically (`apmTabGo`). Phone bar (rebuilt 3.230, `v3-228-0-nav-morph.js`): the page runs behind it (`--nvh`); `nvcFrame` may hold only transform/translate/opacity (width, clip-path or visibility puts it back on the page's thread); no blur on it; test with `python dev/navtest.py` (3.229 long-press shortcuts `nlp`: cases `short shortlt`, real CDP touches).
 - PowerShell: variable names ignore case; commas inside method calls split arguments.
 - Never fabricate Quran text or religious data; use only verified sources he approves.
 - `lib.P().save()` re-splits `dev/src/`: renames ~30 parts and moves blocks into other files (3.189: the 3.173.0 CSS into `image-viewer.css`). Edit part files directly; if used, `git checkout` every touched non-feature file too and diff the build line by line against the last release in both directions.
 - Scrollbars (3.209.4): never `scrollbar-width:thin`/`scrollbar-color` on a scroll area (Chrome then draws its native bar with arrows); use the global pill or `none`.
 - Writing a CSSOM rule (even the same value) rebuilds all ~8,000 rules on the next style read (3.210): passes over the app's rules use `cssSheetRules`/`cssStyleRules` and write only via `cssPut`/`cssDrop` (`v3-210-0`); new start-up passes go in `cssBatch`.
 - Never set `currentTime`/`startTime` on a CSS animation in a loop: each set forces a full restyle (3.189: glass light moved to `el.animate()` + `orbTick`).
-- Size reads (getBoundingClientRect, clientWidth, getComputedStyle) inside a render force a full layout: put them in `readSoon(key,fn)` (next frame) / `bootLater` (3.215, helpers.js); perf.py's `lays` column shows the count per page.
+- Size reads (getBoundingClientRect, clientWidth, getComputedStyle) inside a render force a full layout: put them in `readSoon(key,fn)` (next frame) / `bootLater` (3.215, helpers.js); perf.py's `lays` column shows the count per page. In a render use `WIN.w/WIN.h` (3.230), not `innerWidth`.
 - Mihrab card style puts «…» outside the card header on purpose: header measurements (overflow, two-row switch) must exclude it.
 - Never use `document.startViewTransition` with the glass style on: Chrome 158 crashes the page (STATUS_BREAKPOINT) after 2–3 theme changes (3.227.1, `themeSwap` skips it for glass). Reproduce real-Chrome crashes over CDP with a throwaway profile + a copy of his `Default\IndexedDB\file__0.*` (notes in the archive).

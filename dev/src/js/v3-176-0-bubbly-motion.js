@@ -33,7 +33,7 @@ function bubPage(v,was){
     :apmAnim(c,c.querySelector('.card')?[{translate:tr,scale:.96},{translate:'0px 0px',scale:1}]:[{opacity:0,translate:tr,scale:.96},{opacity:1,translate:'0px 0px',scale:1}],{duration:480,delay:Math.min(i,7)*45,fill:'backwards'});if(a)BPG.an.push(a)});
   const ic=!rm&&document.querySelector('.navbtn.on svg');if(ic){const a=apmAnim(ic,[{scale:.55},{scale:1}],{duration:560,easing:apmCurve('bouncy')});if(a)BPG.an.push(a)}}
 hookFn('showView',()=>showView,f=>{showView=f},'pre',function(){try{BPG.was=curView()}catch(e){BPG.was=null}});
-hookFn('showView',()=>showView,f=>{showView=f},'post',function(v){try{bubPage(v,BPG.was)}catch(e){}});
+hookFn('showView',()=>showView,f=>{showView=f},'post',function(v){const was=BPG.was;readSoon('bubPage',()=>{try{if(curView()===v)bubPage(v,was)}catch(e){}})});
 
 const BUB_PRESS='button,.btn,.chip,[role=button],.qck,.suitem,.navbtn,.link,.tt,.mcd,.pdl-add,.sadd,.tkm,.tkxb,.tmx,.del';
 const BUB_SKIP='.ck,.tmvgrip,.sw-toggle,input,select,textarea,[draggable=true],.bworld,.pp,[disabled],.mdx0';

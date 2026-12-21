@@ -60,7 +60,7 @@ function notesDrag(root){if(root._dg)return;root._dg=1;let D=null;
     let i=ids.length;for(const n of sortNotes(NOTES().filter(n=>!ids.includes(n.id))))n.ord=base-(i++)*1000;save();setTimeout(()=>{renderNotes();renderDayNotes($('#todayNotes'),todayKey())},0)};
   window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end)}
 /* notes masonry: no gaps, but read row by row (1 2 3 / 4 5 6) */
-function notesCols(root){const W=root._w||root.clientWidth||root.getBoundingClientRect().width||0;   /* 3.215: _w = the width its ResizeObserver saw last */
+function notesCols(root){const W=root._w||(MOB.matches?WIN.w/(+S.settings.zoom||1)-40:0)||root.clientWidth||root.getBoundingClientRect().width||0;   /* 3.215: _w = the width its ResizeObserver saw last */
   if(MOB.matches)return W<300?1:2;return Math.max(1,Math.min(4,Math.floor((W+14)/(230+14))))}
 function notesMasonry(root){if(!root)return;const cards=[...root.querySelectorAll('.ncard[data-note]')];if(!cards.length){root._n=0;return}
   cards.forEach((c,i)=>{if(c.dataset.i==null)c.dataset.i=i});cards.sort((a,b)=>a.dataset.i-b.dataset.i);

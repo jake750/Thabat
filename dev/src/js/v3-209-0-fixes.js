@@ -56,5 +56,5 @@ function qdrPaint(keys){$$('#spread span.ahl.qdrs').forEach(x=>x.classList.remov
 /* 4. a text box that grows with what you write, without jumping: the scroll of the window around it is kept while it is measured */
 function taGrow(ta){if(!ta)return;const keep=[];for(let p=ta.parentElement;p;p=p.parentElement)if(p.scrollTop)keep.push([p,p.scrollTop]);const ws=scrollY;
   ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px';keep.forEach(([p,s])=>{if(p.scrollTop!==s)p.scrollTop=s});if(scrollY!==ws)scrollTo(scrollX,ws)}
-{const w=()=>{const ds=$('#dSum');if(ds&&!ds._tg){ds._tg=1;ds.addEventListener('input',()=>taGrow(ds));taGrow(ds)}};
+{const w=()=>{const ds=$('#dSum');if(ds&&!ds._tg){ds._tg=1;ds.addEventListener('input',()=>taGrow(ds));readSoon('taGrow',()=>taGrow(ds))}};
   hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'post',function(){try{w()}catch(e){}});document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='dSum')w()})}

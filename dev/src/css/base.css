@@ -419,9 +419,12 @@ html.st-glass .card::after,html.st-glass .tile::after,html.st-glass nav.side::af
   background:radial-gradient(380px circle at var(--lx) var(--ly),color-mix(in srgb,#fff 55%,transparent),color-mix(in srgb,var(--accF) 38%,transparent) 26%,transparent 60%) fixed,radial-gradient(320px circle at var(--mx) var(--my),color-mix(in srgb,#fff 40%,transparent),color-mix(in srgb,var(--water) 30%,transparent) 28%,transparent 60%) fixed;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 html.st-glass nav.side{border-radius:0}
-html.st-glass .btn,html.st-glass .chip,html.st-glass .seg,html.st-glass .pop,html.st-glass .qbar .in{background:color-mix(in srgb,color-mix(in srgb,var(--bg) 60%,#000) 65%,transparent);border-color:color-mix(in srgb,#fff 9%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 6%,transparent)}
+/* 3.230: light mode had no colours of its own here: buttons were mid grey and the search fields nearly black on white */
+html.st-glass{--gbS:color-mix(in srgb,color-mix(in srgb,var(--bg) 60%,#000) 65%,transparent);--gbE:color-mix(in srgb,#fff 9%,transparent);--giS:color-mix(in srgb,#000 45%,transparent);--giE:color-mix(in srgb,#fff 11%,transparent);--gpS:color-mix(in srgb,color-mix(in srgb,var(--bg) 70%,#000) 92%,transparent)}
+html.st-glass.mode-light{--gbS:color-mix(in srgb,color-mix(in srgb,#000 5%,#fff) 88%,transparent);--gbE:color-mix(in srgb,#000 11%,transparent);--giS:color-mix(in srgb,#fff 88%,transparent);--giE:color-mix(in srgb,#000 14%,transparent);--gpS:color-mix(in srgb,#fff 95%,transparent)}
+html.st-glass .btn,html.st-glass .chip,html.st-glass .seg,html.st-glass .pop,html.st-glass .qbar .in{background:var(--gbS);border-color:var(--gbE);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 6%,transparent)}
 html.st-glass .btn.pri{background:linear-gradient(180deg,color-mix(in srgb,#fff 22%,var(--accF)),var(--accF));border-color:var(--accent);box-shadow:0 6px 22px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)}
-html.st-glass input.in,html.st-glass select.in,html.st-glass textarea.in{background:color-mix(in srgb,#000 45%,transparent);border-color:color-mix(in srgb,#fff 11%,transparent)}
+html.st-glass input.in,html.st-glass select.in,html.st-glass textarea.in{background:var(--giS);border-color:var(--giE)}
 html.st-glass .boardarea{background-color:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 html.st-glass .minibar,html.st-glass .catrow .bar,html.st-glass .brow .bar{background:color-mix(in srgb,#fff 8%,transparent)}
 html.st-glass .navbtn.on{background:color-mix(in srgb,var(--accF) 18%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 12%,transparent)}
@@ -616,7 +619,7 @@ html.mode-light .cell .msb{color:#23875a;filter:none}
 .pppop{position:fixed;z-index:90;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;width:250px;box-shadow:0 12px 40px rgba(0,0,0,.4);animation:fade .15s}
 .pppop b{font-size:12.5px;font-weight:500}.pppop small{font-size:11px;color:var(--muted)}.pppop .row{display:flex;gap:6px}.pppop input{flex:1;min-width:0;padding:6px 8px}
 .pppop .hint{opacity:.8;line-height:1.5}
-html.st-glass .pppop{background:color-mix(in srgb,color-mix(in srgb,var(--bg) 70%,#000) 92%,transparent);backdrop-filter:blur(24px)}
+html.st-glass .pppop{background:var(--gpS);backdrop-filter:blur(24px)}
 
 /* deadline tasks */
 .thd{display:inline-flex;gap:8px;align-items:center}
@@ -748,15 +751,15 @@ html.android .noand{display:none!important}
   .spread.one .qpage{width:100%;border-radius:12px;padding:10px 10px 8px}
   .spread.one .qimg{height:auto;width:100%;aspect-ratio:1024/1656}
   /* modals & sheets */
-  .modal .box{min-width:0;width:calc(100vw - 24px);padding:22px 16px}
+  .modal .box{min-width:0;width:calc(100vw/var(--uiz,1) - 24px);padding:22px 16px}
   .sheet{padding:0}.sheet-box{border-radius:0;width:100%;border:none}
   .dh{padding:14px 14px}.dh .tx{font-size:17px;line-height:1.95}
-  .pbox{min-width:0;width:calc(100vw - 32px);padding:28px 18px}
+  .pbox{min-width:0;width:calc(100vw/var(--uiz,1) - 32px);padding:28px 18px}
   .praymodal .pbox h2{font-size:24px}
-  .setbox{width:calc(100vw - 20px)}
+  .setbox{width:calc(100vw/var(--uiz,1) - 20px)}
   .suprev{grid-template-columns:repeat(5,minmax(0,1fr))}.suprev span{font-size:12.5px}
   .pppop{width:min(260px,calc(100vw - 20px))}
-  .softnote,.toast{max-width:calc(100vw - 24px)}
+  .softnote,.toast{max-width:calc(100vw/var(--uiz,1) - 24px)}
   .ctext h2{font-size:26px}
   .gscene.over .sky{height:100px}
 }
@@ -836,7 +839,7 @@ html.qfs-one .spread.one .qpage{height:100dvh;border-radius:0;padding:4px 6px;ju
 html.qfs-one .spread.one .qimg{width:min(100%,calc((100dvh - 60px)*1024/1656));height:auto;margin:0 auto}
 html.qfs-one .qnav{display:none}
 @media(max-width:700px){.ngrid,.ngrid>.ncol{gap:10px}.ntools{width:100%}.ntools .in{flex:1;width:auto;min-width:0}.nbar .seg{width:100%}.nbar .seg button{flex:1}
-  .notebox{width:100vw;max-height:100dvh;height:100dvh;border-radius:0!important;padding:14px!important}.nehead{flex-wrap:wrap}.nehead .in[type=date]{flex:1}.detail .dnotes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .notebox{width:calc(100vw/var(--uiz,1));max-height:100dvh;height:100dvh;border-radius:0!important;padding:14px!important}.nehead{flex-wrap:wrap}.nehead .in[type=date]{flex:1}.detail .dnotes{grid-template-columns:repeat(2,minmax(0,1fr))}
   .neact button{width:30px;height:28px}}
 
 /* whiteboard */

@@ -1,91 +1,93 @@
-/* ============ v3.228.0 his recording 2026-12-20: the phone's bottom bar shrinks into a pill of the current page ============ */
-/* One spring drives the WIDTH (stiffness 198, damping 21.9 since 3.229.3, so ζ about .78: 2 % overshoot; 3.228 had the recording's ζ .62 and 8 %);
-   everything else is a function of that width, never a second animation (p = 0 pill, 1 whole bar):
-   - the current button walks to the middle; the others keep their spacing and slide with it, cut off by the glass's edge as it passes them;
-   - the height goes between the bar's and the pill's, the bottom edge stays put (3.228's squash with the speed was dropped in 3.229.3).
-   Scrolling down closes it, scrolling up opens it, a tap on the pill opens it. The page runs behind the bar (CSS part).
-   The highlight of the current page stretches: the edge in front moves with a quick spring, the edge behind with a slower one.
-   The whole way is worked out when it starts and handed to the browser as one animation per part; turning round half way reads the place and the
-   speed from the path and works out a new one, so it never jumps. What moves is kept cheap (measured at CPU 4x): the buttons stay in their places
-   in the bar and only get a transform, and the glass that shrinks is a piece of its own with nothing inside (.nvcbg). Moving the bar itself cost
-   13 ms of style a frame: its glass (::after) inherits from it, and that makes the browser work out everything inside it again.
-   «Edge to edge» and «clear» bars (look settings) keep the old slide-away: there is no pill to shrink. «أقل حركة» changes state with no motion.
-   3.229.3 (his report: the buttons came out a mess): the names of the gathered buttons piled on each other half way, the pill squashed taller and narrower
-   than its own icon (which then shrank), and the bounce on opening pushed the bar past the screen's edge, where it was cut off with the gear.
-   Now: the others keep their spacing and slide with the current one, and each fades as the edge of the shrinking glass passes over it, so no two
-   names ever sit on each other; the height only goes between the bar's and the pill's (no squash) and the icon keeps its size; the spring is
-   calmer (ζ about .78: 2 % overshoot) and the bounce past either end is soft and capped (opening: never past the screen's edge minus 4 px). */
-var NVC={on:false,m:false,x:1,v:0,an:null,path:null,g:null,K:198,C:21.9};
+/* ============ v3.228.0, rebuilt in 3.230.0: the phone's bottom bar gathers into one round button of the current page ============ */
+/* 3.230 (his report: closing is heavy, drops frames, and the gathered shape and its place are ugly). Two things changed:
+   LOOK: the bar draws in to the corner where it starts (right in Arabic) and ends as a circle with the current page's icon; the gear fades and the «+»
+   comes down into the gear's place, so both corners hold one round button on the same line and the middle of the page is free to read.
+   SPEED: only `transform` and `opacity` move, so the graphics chip does the whole motion by itself and a busy page cannot make it stutter. The old one
+   changed width, height and clip-path each frame: layout, paint and a new blur of the glass, on the thread that was busy scrolling the page.
+   How a round-ended glass changes its length with no layout: two windows, one inside the other. The bar itself (.navpill, overflow:clip) is the outer one and
+   cuts the start end; .nvw inside it slides towards the start and cuts the other end; .nvs slides back by the same amount, so the glass in it stands
+   still. .nvcap is the rim of the moving end. Nothing with width/height/clip-path/visibility may go into nvcFrame: one such property puts it back on the page's thread.
+   One spring drives p (0 gathered, 1 whole bar); every part is a function of it. The way is worked out when it starts; turning round half way reads the place
+   and speed from the path. «Edge to edge» and «clear» bars keep the slide-away; «أقل حركة» changes state with no motion. */
+var NVC={on:false,m:false,x:1,v:0,an:null,path:null,g:null,K:330,C:33};
 var NVI={an:null,path:null,a:0,b:0,va:0,vb:0,ta:0,tb:0,la:30,lb:20,ok:false};
 function nvcOk(){const c=document.documentElement.classList;return!!NVC&&MOB.matches&&!c.contains('nvs-edge')&&!c.contains('nvs-clear')}
 function nvcEls(){const nav=$('nav.side.flt');return nav&&{nav,pill:nav.querySelector('.navpill'),set:nav.querySelector('.navset')}}
+{const E=nvcEls();if(E&&E.pill){const g=document.createElement('i');g.className='nvw';g.setAttribute('aria-hidden','true');g.innerHTML='<i class="nvs"><i class="card nvcbg"></i></i><i class="card nvcap"></i>';E.pill.prepend(g)}}
 /* the bar at rest, read once before it starts to move */
-function nvcMeasure(){const E=nvcEls();if(!E||!E.pill||!E.pill.offsetWidth)return null;const{nav,pill,set}=E,nw=nav.offsetWidth,nh=nav.offsetHeight;
-  const box=e=>({w:e.offsetWidth,h:e.offsetHeight,cx:e.offsetLeft+e.offsetWidth/2,b:nh-e.offsetTop-e.offsetHeight});
-  const P=box(pill),it=[...pill.querySelectorAll('.navbtn')].filter(b=>b.offsetWidth).map(b=>({el:b,w:b.offsetWidth,x:b.offsetLeft,y:b.offsetTop,dx:b.offsetLeft+pill.clientLeft+b.offsetWidth/2-P.w/2}));
-  if(!it.length)return null;const iw=Math.max(...it.map(i=>i.w));let bg=nav.querySelector('.nvcbg');
-  if(!bg){bg=document.createElement('i');bg.className='card nvcbg';bg.setAttribute('aria-hidden','true');nav.prepend(bg)}
-  const S=set&&set.offsetWidth?box(set):null,gl=Math.min(P.cx-P.w/2,S?S.cx-S.w/2:1e9),gr=Math.max(P.cx+P.w/2,S?S.cx+S.w/2:-1e9);
-  /* ex: how much wider than at rest the bar may bounce: both ends of bar + gear move out by half of it, and neither may come closer than 4 px to the screen's edge */
-  return{nav,pill,set,bg,ind:$('#l15Nav'),nc:nw/2,P,S,it,wc:Math.min(P.w,Math.max(76,iw+22)),hc:Math.min(P.h,56),ex:Math.max(0,2*(Math.min(gl,nw-gr)-4))}}
-function nvcEnter(){const g=nvcMeasure();if(!g||!(g.it.some(i=>i.el.classList.contains('on'))||g.S&&g.set.classList.contains('on')))return false;NVC.g=g;   /* no current page on the bar: an empty pill, so it stays whole */
-  nviStop();NVC.m=true;g.nav.classList.add('nvcm');g.bg.style.bottom=g.P.b+'px';return true}
-function nvcLeave(){const g=NVC.g;nvcStop();NVC.x=1;NVC.v=0;NVC.on=false;if(!NVC.m)return;NVC.m=false;
-  if(g){[g.set,...g.it.map(i=>i.el)].forEach(e=>{if(e)['outline-offset','transform','opacity','visibility','clip-path'].forEach(k=>e.style.removeProperty(k))});g.nav.classList.remove('nvcm','nvcp')}
-  NVC.g=null;NVI.ok=false;try{l15NavPaint()}catch(e){}}
-/* every part's styles at one point of the way (p: 0 pill, 1 whole bar; past either end while the spring bounces) */
-function nvcFrame(p){const g=NVC.g,c01=x=>x<0?0:x>1?1:x,mix=(a,b,k)=>a+(b-a)*k,r=x=>Math.round(x*100)/100,F=[];
-  const dW=g.P.w-g.wc,pc=c01(p),U=g.wc*.05,E=g.ex;let W=g.wc+dW*pc;
-  if(p>1)W+=E>0?E*Math.tanh(dW*(p-1)*.6/E):0;else if(p<0)W+=U*Math.tanh(dW*p*.4/U);   /* soft and capped: a few px, never past the screen */
-  const setOn=!!(g.S&&g.set.classList.contains('on')),side=g.S?(g.S.cx<g.P.cx?-1:1):1,gap=g.S?Math.abs(g.S.cx-g.P.cx)-g.P.w/2:0,sx=setOn?mix(g.nc,g.S.cx,pc):0;
-  /* settings is the page: the gear walks to the middle and the bar, fading, keeps its near edge beside the gear, so they never cover each other */
-  if(setOn)W=g.wc+dW*pc;
-  const H=mix(g.hc,g.P.h,pc),cx=setOn?sx-side*(gap+W/2):mix(g.nc,g.P.cx,pc),op=c01((p-.25)/.55);
-  F.push([g.bg,{width:r(W)+'px',height:r(H)+'px',transform:`translateX(${r(cx-W/2)}px)`,opacity:setOn?r(op):1}]);
-  const cur=setOn?null:g.it.find(i=>i.el.classList.contains('on')),d0=cur?cur.dx:0,sp=mix(.92,1,pc),up=r((g.P.h-H)/2),half=W/2,fo=c01((p-.08)/.5);let a=null;
-  /* the current one walks to the middle; the others keep their spacing (a little closer near the pill) and slide with it, and the edge of
-     the glass cuts them off (clip-path, 6 px inside it for the round ends) while they fade: nothing shows outside the glass, names never pile up */
-  const gL=cx-half+6,gR=cx+half-6;
-  for(const i of g.it){const on=i===cur,c=cx+d0*pc+(i.dx-d0)*sp,x=c-(g.P.cx+i.dx);if(on){a={i,x};F.push([i.el,{outlineOffset:'0px',transform:`translate(${r(x)}px,${up}px) scale(1)`,opacity:1,visibility:'visible',clipPath:'inset(0px 0px 0px 0px)'}]);continue}
-    const vis=c01((Math.min(gR,c+i.w/2)-Math.max(gL,c-i.w/2))/i.w),o=Math.min(setOn?op:fo,c01((vis-.15)/.6)),k=mix(.9,1,o),hw=i.w*k/2,
-      cl=o>0?Math.max(0,(gL-(c-hw))/k):0,cr=o>0?Math.max(0,((c+hw)-gR)/k):0;
-    F.push([i.el,{outlineOffset:'0px',transform:`translate(${r(x)}px,${up}px) scale(${r(k)})`,opacity:r(o),visibility:o<=0?'hidden':'visible',clipPath:`inset(0px ${r(Math.min(cr,i.w))}px 0px ${r(Math.min(cl,i.w))}px)`}])}
-  if(g.ind)F.push([g.ind,a?{width:a.i.w+'px',opacity:r(op),transform:`translate(${r(a.i.x+a.x)}px,${r(a.i.y+up)}px)`}:{opacity:0}]);
-  if(g.S){const gx=setOn?sx:cx+side*(half+gap);
-    F.push([g.set,{outlineOffset:'0px',transform:`translateX(${r(gx-g.S.cx)}px) scale(${setOn?1:r(mix(.8,1,op))})`,opacity:setOn?1:r(op),visibility:setOn||op>0?'visible':'hidden'}])}
+function nvcMeasure(){const E=nvcEls();if(!E||!E.pill||!E.pill.offsetWidth)return null;const{nav,pill,set}=E,w=pill.offsetWidth,h=pill.offsetHeight,rtl=getComputedStyle(pill).direction==='rtl',k=Math.min(1,52/h);
+  const it=[...pill.querySelectorAll('.navbtn')].filter(b=>b.offsetWidth).map(b=>({el:b,w:b.offsetWidth,c:b.offsetLeft+pill.clientLeft+b.offsetWidth/2,ic:b.querySelector('svg'),lb:b.querySelector('span')}));if(!it.length)return null;
+  const cur=it.find(i=>i.el.classList.contains('on'));if(cur&&cur.ic){const r=cur.ic.getBoundingClientRect(),q=pill.getBoundingClientRect();cur.up=((q.top+q.height/2)-(r.top+r.height/2))/(uiZoom()||1)}
+  const z=uiZoom()||1,box=e=>{const r=e.getBoundingClientRect();return[(r.left+r.width/2)/z,(r.top+r.height/2)/z,r.width/z]},P=pill.getBoundingClientRect(),gy=(P.bottom/z)-h*k/2,fab=$('#fab'),S=set&&set.offsetWidth?box(set):null;
+  /* the «+» lands centred on the gear's column and on the circle's line */
+  let F=null;if(fab&&fab.offsetWidth&&S){const f=box(fab);F={el:fab,x:S[0]-f[0],y:gy-f[1]}}
+  return{nav,pill,set:S?set:null,win:pill.querySelector('.nvw'),st:pill.querySelector('.nvs'),bg:pill.querySelector('.nvcbg'),cap:pill.querySelector('.nvcap'),ind:$('#l15Nav'),w,h,k,sg:rtl?1:-1,X:w-h,it,cur,fab:F}}
+function nvcEnter(){const g=nvcMeasure();if(!g||!g.win||!(g.cur||g.set&&g.set.classList.contains('on')))return false;NVC.g=g;   /* no current page on the bar: it stays whole */
+  nviStop();NVC.m=true;g.nav.classList.add('nvcm');g.pill.style.transformOrigin=(g.sg>0?'100%':'0')+' 100%';return true}
+/* every part's styles at one point of the way (p: 0 gathered, 1 whole bar): transform and opacity only, see above */
+function nvcFrame(p){const g=NVC.g,c01=x=>x<0?0:x>1?1:x,r=x=>Math.round(x*100)/100,q=1-c01(p),sg=g.sg,sh=g.X*q,F=[],T=(x,y=0)=>`translate(${r(x)}px,${r(y)}px)`;
+  const cur=g.cur,op=c01((p-.4)/.5),go=cur?1:c01((p-.1)/.5);   /* settings is the page: the gear stays, the glass fades as it closes */
+  F.push([g.pill,{transform:`scale(${r(1-(1-g.k)*q)})`}],[g.win,{transform:T(sg*sh)}],[g.st,{transform:T(-sg*sh)}],[g.bg,{opacity:r(go)}],[g.cap,{opacity:r(go*c01(q*12))}]);
+  /* the row slides as one: the current button walks to the circle's middle and the rest keep their distance to it, so no two names ever meet;
+     each is gone before the closing end reaches it, the start end cuts the ones that pass it */
+  const end=sg>0?g.w:0,dx=cur?((end-sg*g.h/2)-cur.c)*q:0,len=g.w-sh;
+  for(const i of g.it){if(i===cur){F.push([i.el,{transform:T(dx)}]);if(i.ic)F.push([i.ic,{transform:`translate(0px,${r((i.up||0)*q)}px) scale(${r(1.08+.2*q)})`}]);if(i.lb)F.push([i.lb,{opacity:r(c01((p-.35)/.4))}]);continue}
+    const far=sg*(end-(i.c+dx))+i.w/2-4,room=Math.max(4,Math.min(i.w*.5,g.w-(sg*(end-i.c)+i.w/2-4)));
+    F.push([i.el,{transform:T(dx),opacity:r(Math.min(op,c01((len-far)/room)))}])}
+  if(g.ind)F.push([g.ind,{translate:r(dx)+'px 0px',opacity:cur?r(op):0}]);
+  if(g.set)F.push([g.set,cur?{transform:`scale(${r(.6+.4*op)})`,opacity:r(op)}:{transform:'scale(1)',opacity:1}]);
+  if(g.fab)F.push([g.fab.el,{translate:`${r(g.fab.x*q)}px ${r(g.fab.y*q)}px`}]);
   return F}
+function nvcLeave(){const g=NVC.g;nvcStop();NVC.x=1;NVC.v=0;NVC.on=false;if(!NVC.m)return;NVC.m=false;
+  if(g){nvcFrame(1).forEach(([e,o])=>{for(const k in o)e.style.removeProperty(k)});g.pill.style.removeProperty('transform-origin');g.nav.classList.remove('nvcp');setTimeout(()=>{if(!NVC.m)g.nav.classList.remove('nvcm')},90)}   /* the transitions come back after the styles have gone, or the icon would still be on its way when the bar is measured again */
+  NVC.g=null;NVI.ok=false;try{l15NavPaint()}catch(e){}}
 function nvcPaint(){if(NVC.g)nvcFrame(NVC.x).forEach(([e,o])=>{for(const k in o)e.style[k]=o[k]})}
-/* the spring from (x, v) to its rest, sixty points a second */
-function nvcSim(x,v,to){const o=[[x,v]],h=1/240;for(let i=0;i<120;i++){for(let n=4;n--;){v+=(-NVC.K*(x-to)-NVC.C*v)*h;x+=v*h}if(Math.abs(x-to)<.0025&&Math.abs(v)<.05)break;o.push([x,v])}o.push([to,0]);return o}
-/* a list of frames [[element, styles]…] played as one animation per element, all on the same clock. Each carries a width, or an outline-offset that changes nothing, so none of
-   them goes to the compositor alone: the buttons would run ahead of the pill's width when the page is busy.
-   (Not a width on the buttons: 52 for 51.5 made the bar, and with it the whole page, 3 px wider) */
-function nvcPlay(F,end){const A=F[0].map(([e],i)=>APM.na.call(e,F.map(f=>f[i][1]),{duration:(F.length-1)*1000/60,easing:'linear',fill:'both'}));A[0].onfinish=end;return A}
+/* the spring from (x, v) to its rest, sixty points a second (ζ about .91: no bounce to see) */
+function nvcSim(x,v,to){const o=[[x,v]],h=1/240;for(let i=0;i<60;i++){for(let n=4;n--;){v+=(-NVC.K*(x-to)-NVC.C*v)*h;x+=v*h}if(Math.abs(x-to)<.004&&Math.abs(v)<.08)break;o.push([x,v])}o.push([to,0]);return o}
+/* a list of frames [[element, styles]…] played as one animation per element, all on the same clock. A part that does not change on this way is only set:
+   one animation without a visible change stays on the page's thread and keeps it drawing every frame, even when all the others are on the graphics chip */
+function nvcPlay(F,end){const n=F.length-1,o={duration:n*1000/60,easing:'linear',fill:'both'},A=[],still=[];
+  F[0].forEach(([e,f],i)=>{const k=Object.keys(f);if(k.every(x=>F.every(g=>g[i][1][x]===f[x])))still.push([e,f]);else A.push(APM.na.call(e,F.map(g=>g[i][1]),o))});
+  still.forEach(([e,f])=>Object.assign(e.style,f));if(!A.length){setTimeout(end);return A}A[0].onfinish=end;return A}
 function nvcAt(A,P){const t=Math.max(0,Math.min(P.length-1,(+A[0].currentTime||0)*.06)),i=Math.floor(t),a=P[i],b=P[Math.min(i+1,P.length-1)];return a.map((x,n)=>x+(b[n]-x)*(t-i))}
 function nvcStop(){const A=NVC.an;NVC.an=NVC.path=null;if(A)A.forEach(a=>{a.onfinish=null;a.cancel()})}
 function nvcEnd(){NVC.x=NVC.on?0:1;NVC.v=0;if(NVC.on){nvcPaint();nvcStop()}else nvcLeave()}
-/* on: true = the pill, false = the whole bar */
+/* on: true = gathered, false = the whole bar */
 function nvcSet(on){on=!!on;if(on===NVC.on)return;if(on&&!nvcOk())return;if(on&&!NVC.m&&!nvcEnter())return;if(!NVC.m){NVC.on=false;return}
   if(NVC.an)[NVC.x,NVC.v]=nvcAt(NVC.an,NVC.path);NVC.on=on;NVC.g.nav.classList.toggle('nvcp',on);
   if(apmRM()||document.hidden){nvcEnd();return}
-  const P=nvcSim(NVC.x,NVC.v,on?0:1),A=nvcPlay(P.map(p=>nvcFrame(p[0])),nvcEnd);nvcStop();NVC.path=P;NVC.an=A}
+  const P=nvcSim(NVC.x,NVC.v,on?0:1),A=nvcPlay(P.map(p=>nvcFrame(p[0])),nvcEnd);nvcStop();NVC.path=P;NVC.an=A;
+  /* the end is written under the running animations, so taking them away changes nothing */
+  nvcFrame(on?0:1).forEach(([e,o])=>Object.assign(e.style,o))}
 /* the pill only opens the bar; it does not press the page's button under the finger */
 {const E=nvcEls();if(E){E.nav.addEventListener('click',e=>{if(!NVC.on)return;e.preventDefault();e.stopPropagation();nvcSet(false);try{vib(6)}catch(x){}},true);
   E.nav.addEventListener('focusin',e=>{if(NVC.on&&e.target.matches&&e.target.matches(':focus-visible'))nvcSet(false)});
   /* the page ends above the bar: its height, also with the phone's own navigation bar under it (no forced layout: read in the observer) */
+  try{new ResizeObserver(()=>{if(!NVC.m)nvcFit()}).observe(E.pill)}catch(e){}
   try{let was=0;new ResizeObserver(es=>{if(NVC.m)return;const h=Math.round(es[0].borderBoxSize?es[0].borderBoxSize[0].blockSize:es[0].contentRect.height);if(h&&h!==was&&MOB.matches){was=h;$('main').style.setProperty('--nvh',h+'px')}}).observe(E.nav)}catch(e){}}}
 {let w=innerWidth,h=innerHeight;addEventListener('resize',()=>{if(innerWidth===w&&innerHeight===h)return;w=innerWidth;h=innerHeight;nvcLeave()})}
 hookFn('navApply',()=>navApply,f=>{navApply=f},'pre',function(){nvcLeave()});
 /* another language may turn the bar round (Arabic ↔ English): its size stays the same, so nothing told the highlight to move */
-hookFn('applyI18n',()=>applyI18n,f=>{applyI18n=f},'post',function(){nvcLeave();NVI.ok=false;l15Soon()});
+hookFn('applyI18n',()=>applyI18n,f=>{applyI18n=f},'post',function(){nvcLeave();NVI.ok=false;readSoon('nvcFit',nvcFit);l15Soon()});
+/* 3.229.4 (his «تلاصق الأسماء عند تكبير 120٪»): the buttons share the bar equally; when a name is wider than its share (interface zoom, long names)
+   the names ran into each other. nvfit: each button takes its name's width plus an equal part of what is left; nvfit2: even that does not fit, names
+   at 10 px. Decided from the names' own widths (they do not change with the class), so turning it on cannot turn it off again. Read in the
+   ResizeObserver (layout already done) and after a language change. */
+function nvcFit(){const E=nvcEls();if(!E||!E.pill)return;const {nav,pill}=E,bs=[...pill.querySelectorAll('.navbtn')].filter(b=>b.offsetWidth);if(!bs.length)return;
+  const on=MOB.matches,c=getComputedStyle(pill),gap=parseFloat(c.columnGap)||0,inner=pill.clientWidth-(parseFloat(c.paddingLeft)||0)-(parseFloat(c.paddingRight)||0)-gap*(bs.length-1),
+    lw=bs.map(b=>{const s=b.querySelector('span');return s?s.scrollWidth:0}),pad=6,fit=on&&Math.max(...lw)+pad>inner/bs.length,
+    fit2=fit&&lw.reduce((a,x)=>a+x+pad,0)*(nav.classList.contains('nvfit2')?1.1:1)>inner;   /* at 10 px the names are ~10 % narrower: measured with that size on, compare as at 11 */
+  const was=nav.classList.contains('nvfit')*2+nav.classList.contains('nvfit2');nav.classList.toggle('nvfit',fit);nav.classList.toggle('nvfit2',fit2);
+  if(was!==fit*2+fit2){NVI.ok=false;l15Soon()}}   /* the buttons have new widths: the highlight goes to its button at once */
 
 /* ---- the stretching highlight (phones) ---- */
-function nviFrame(a,b,ind){a=Math.min(a,b-8);return[[ind,{transform:`translate(${a.toFixed(2)}px,${NVI.y}px)`,width:(b-a).toFixed(2)+'px'}]]}
+/* 3.230: stretched with a scale, not a width (which laid the page out again on every frame while the new page was being built) */
+function nviFrame(a,b,ind){a=Math.min(a,b-8);return[[ind,{transform:`translate(${a.toFixed(2)}px,${NVI.y}px) scaleX(${((b-a)/NVI.w).toFixed(4)})`}]]}
 function nviStop(){const A=NVI.an;NVI.an=NVI.path=null;if(A)A.forEach(a=>{a.onfinish=null;a.cancel()})}
 function nviEnd(){const ind=$('#l15Nav');NVI.a=NVI.ta;NVI.b=NVI.tb;NVI.va=NVI.vb=0;if(ind&&!NVC.m)Object.assign(ind.style,nviFrame(NVI.a,NVI.b,ind)[0][1]);nviStop()}
 function nviSim(){let{a,b,va,vb,ta,tb,la,lb}=NVI;const o=[[a,b,va,vb]],h=1/240;for(let i=0;i<90;i++){for(let n=4;n--;){va+=(-la*la*(a-ta)-2*la*va)*h;a+=va*h;vb+=(-lb*lb*(b-tb)-2*lb*vb)*h;b+=vb*h}
     if(Math.abs(a-ta)+Math.abs(b-tb)<.3)break;o.push([a,b,va,vb])}o.push([ta,tb,0,0]);return o}
-function nviGo(on,ind){const a=on.offsetLeft,b=a+on.offsetWidth;ind.style.height=on.offsetHeight+'px';NVI.y=on.offsetTop;
+function nviGo(on,ind){const a=on.offsetLeft,b=a+on.offsetWidth;NVI.w=on.offsetWidth||1;ind.style.width=NVI.w+'px';ind.style.height=on.offsetHeight+'px';NVI.y=on.offsetTop;
   if(!NVI.ok||apmRM()||document.hidden){NVI.ok=true;NVI.ta=a;NVI.tb=b;nviEnd();return}
   if(a===NVI.ta&&b===NVI.tb){if(!NVI.an)nviEnd();return}
   if(NVI.an)[NVI.a,NVI.b,NVI.va,NVI.vb]=nvcAt(NVI.an,NVI.path);

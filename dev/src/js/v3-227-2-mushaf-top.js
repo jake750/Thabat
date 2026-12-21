@@ -3,8 +3,9 @@
    the page, under the phone's camera. They now hang from the page's header row (surah · juz), in its middle: each page gets --qh-t / --qh-h
    (the header's place) from a ResizeObserver (its callback runs after layout: no forced layout). */
 var qrbRO=null;const qrbSeen=new WeakSet();
-function qrbFit(pg){const h=pg&&pg.querySelector(':scope>.qh');if(!h)return;pg.style.setProperty('--qh-t',h.offsetTop+'px');pg.style.setProperty('--qh-h',h.offsetHeight+'px')}
-function qrbWatch(){try{if(!qrbRO&&typeof ResizeObserver==='function')qrbRO=new ResizeObserver(es=>es.forEach(x=>qrbFit(x.target.closest('.qpage'))));
+function qrbFit(pg){qrbFitAll([pg])}
+function qrbFitAll(l){[...new Set(l)].map(pg=>{const h=pg&&pg.querySelector(':scope>.qh');return h&&[pg,h.offsetTop+'px',h.offsetHeight+'px']}).forEach(r=>{if(r){cssSet(r[0],'--qh-t',r[1]);cssSet(r[0],'--qh-h',r[2])}})}   /* 3.230: read all, then write all */
+function qrbWatch(){try{if(!qrbRO&&typeof ResizeObserver==='function')qrbRO=new ResizeObserver(es=>qrbFitAll(es.map(x=>x.target.closest('.qpage'))));
   document.querySelectorAll('#spread .qpage>.qh').forEach(h=>{const pg=h.parentNode;if(qrbSeen.has(h))return;qrbSeen.add(h);if(qrbRO){qrbRO.observe(h);qrbRO.observe(pg)}else readSoon('qrbFit',()=>qrbFit(pg))})}catch(e){console.error(e)}}
 /* «وصلت هنا» / «محفوظة»: pressing one draws the page again, so the new state used to appear at once. The buttons that changed get a short
    fill that grows in (or shrinks away), transform/opacity only. */

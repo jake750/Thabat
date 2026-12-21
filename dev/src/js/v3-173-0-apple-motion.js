@@ -83,7 +83,7 @@ document.addEventListener('click',()=>{queueMicrotask(apmMenus);setTimeout(apmMe
 
 /* (4) lists: rows slide to their new place, new rows fade in, removed rows fade out where they were */
 function apmFlip(name,get,set,cont,item,key){
-  hookFn(name,get,set,'pre',function(){APM.fl[name]=null;if(apmRM())return;
+  hookFn(name,get,set,'pre',function(){APM.fl[name]=null;if(apmRM()||APM.sv)return;   /* 3.230: a page that is just opening has its own entrance: no before/after measuring */
     /* 3.210: not while the start-up screen still covers the page (nobody sees the rows move; measuring them forced two layouts of the whole page);
        the rows are counted before the list is measured, so an empty list no longer forces a layout either */
     if(!window.__thSplT&&document.getElementById('thSplash'))return;const c=document.querySelector(cont);if(!c)return;
@@ -186,4 +186,4 @@ function apmTabContent(T,g,dir){
 hookFn('showView',()=>showView,f=>{showView=f},'pre',function(){APM.pv=typeof curView==='function'?curView():null});
 hookFn('showView',()=>showView,f=>{showView=f},'post',function(v){try{const was=APM.pv;APM.pv=null;if(!was||was===v||apmRM()||!MOB.matches||document.documentElement.classList.contains('lite'))return;
   const el=document.getElementById('v-'+v);if(!el)return;const fw=NAV_ORD.indexOf(v)>NAV_ORD.indexOf(was),x=(fw?1:-1)*(document.documentElement.dir==='rtl'?-1:1)*20;
-  el.getAnimations().forEach(a=>{if(!a.animationName)a.cancel()});apmAnim(el,[{transform:`translateX(${x}px)`},{transform:'none'}],{duration:380})}catch(e){}});
+  if(el._apv)try{el._apv.cancel()}catch(e){}el._apv=apmAnim(el,[{transform:`translateX(${x}px)`},{transform:'none'}],{duration:380})}catch(e){}});

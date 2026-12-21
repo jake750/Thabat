@@ -1,0 +1,9 @@
+/* ============ v3.230.0: light mode, what was still dark or could not be read (buttons and fields: base.css, --gbS/--giS) ============ */
+/* the floating message and the mushaf's side arrows were mid grey */
+html.st-glass.mode-light .toast{background:color-mix(in srgb,#fff 95%,transparent);border-color:color-mix(in srgb,#000 10%,transparent);box-shadow:0 10px 30px rgba(30,30,60,.16)}
+html.st-glass.mode-light #v-quran .mushaf>.qnav{background:color-mix(in srgb,#fff 88%,transparent);border-color:color-mix(in srgb,#000 12%,transparent);color:#3d4250}
+/* small texts in the bright gold on white (1.5 to 1): the readable gold of 3.229.2; stars and badges keep the bright one */
+html.mode-light :is(.ux3jn,.ux3mile b,.ux4gd,.ux4gd b,.gl-streak,.glat,.glrisk,.ux6ch.near,.lshok.ux6fin,.lh1rwb,.qc1pm,.n14st){color:#8c6510}
+html.mode-light .tmeta .tpr{color:color-mix(in srgb,var(--c,#4d7a22) 30%,#365616)}
+/* the library's bar at its first page: the title gives way with «…» when the interface is enlarged (it was cut through its first letters) */
+#v-lib .lpsegs>.lpseg.cur:only-child{flex:0 1 auto;min-width:22px;max-width:100%}

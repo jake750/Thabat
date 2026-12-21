@@ -1,5 +1,5 @@
-/* v3.228.0 the phone's bottom bar shrinks into a pill (js part: v3-228-0-nav-morph.js) */
-nav.side>.nvcbg{display:none}
+/* v3.228.0, rebuilt in 3.230.0: the phone's bottom bar gathers into one round button (js part and the why: v3-228-0-nav-morph.js) */
+.navpill>.nvw{display:none}
 @media(max-width:700px){
  /* the page runs behind the floating bar (it used to end above it, so a smaller bar would have left an empty strip) */
  html:not(.nvs-edge):not(.nvs-clear) .app{grid-template-rows:minmax(0,1fr)}
@@ -9,15 +9,25 @@ nav.side>.nvcbg{display:none}
  .app>nav.side.flt{overflow-x:clip;overflow-y:visible}
  nav.side.flt>.navpill,nav.side.flt>.navset{pointer-events:auto}
  html.l15nav #l15Nav{transition:opacity .2s,background-color .25s}
- /* while it moves and while it is a pill: the buttons keep their places and are only shifted; the glass is .nvcbg, the bar's own is switched off */
- nav.side.flt>.nvcbg{position:absolute;left:0;margin:0;padding:0;min-width:0;min-height:0;box-sizing:border-box;border-radius:30px!important;pointer-events:auto;z-index:0;transition:none!important;animation:none!important}
- nav.side.flt.nvcm>.nvcbg{display:block}
- nav.side.flt.nvcm>.navpill,nav.side.flt.nvcm>.navset{z-index:1;transition:none!important}
- html nav.side.flt.nvcm>.navpill.card{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none}
- html nav.side.flt.nvcm>.navpill.card::before,html nav.side.flt.nvcm>.navpill.card::after{display:none!important}
- nav.side.flt.nvcm>.navpill>.navbtn{transition:none!important;pointer-events:auto}
- nav.side.flt.nvcm #l15Nav{transition:none}
+ /* the bar's own glass is off on phones; it is drawn by .nvcbg inside two sliding windows (.navpill cuts the start end, .nvw the other), so its length changes with transforms alone */
+ html:not(.nvs-edge):not(.nvs-clear) nav.side.flt .navpill.card{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:999px!important;overflow:clip;overflow-clip-margin:border-box;isolation:isolate;will-change:transform;transition:none!important}
+ html:not(.nvs-edge):not(.nvs-clear) nav.side.flt .navpill.card::before,html:not(.nvs-edge):not(.nvs-clear) nav.side.flt .navpill.card::after{display:none!important}
+ html:not(.nvs-edge):not(.nvs-clear) .navpill>.nvw{display:block;position:absolute;inset:-1px;overflow:hidden;border-radius:999px;z-index:-1;will-change:transform}
+ .nvw>.nvs{position:absolute;inset:0;will-change:transform}
+ .nvw .card{display:block;position:absolute!important;inset:0;margin:0!important;padding:0!important;min-width:0;min-height:0;width:auto!important;height:auto!important;box-sizing:border-box;border-radius:999px!important;box-shadow:none!important;transition:none!important;animation:none!important}
+ /* no blur behind the phone's bar: it was the dearest thing the phone drew while scrolling, and a blur ignores the round cut of the sliding window (square corners).
+    A nearly solid surface instead; it also reads better over text. The gear gets the same, so the two match */
+ html:not(.nvs-edge):not(.nvs-clear) nav.side.flt .nvw .nvcbg,html:not(.nvs-edge):not(.nvs-clear) nav.side.flt>.navset{--nvS:color-mix(in srgb,var(--bg) 72%,#1b2030);background:linear-gradient(180deg,color-mix(in srgb,#fff 5%,var(--nvS)),var(--nvS))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ html.mode-light:not(.nvs-edge):not(.nvs-clear) nav.side.flt .nvw .nvcbg,html.mode-light:not(.nvs-edge):not(.nvs-clear) nav.side.flt>.navset{--nvS:color-mix(in srgb,var(--bg) 35%,#fff)}
+ .nvw .nvcap{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:0;will-change:opacity}
+ nav.side.flt .navpill>.navbtn,nav.side.flt>.navset{will-change:transform,opacity}
+ nav.side.flt.nvcp>.navpill,nav.side.flt.nvcp>.navpill>.navbtn:not(.on),nav.side.flt.nvcp>.navset:not(.on){pointer-events:none}
+ nav.side.flt.nvcp>.navpill>.navbtn.on,nav.side.flt.nvcp .nvcbg{pointer-events:auto;cursor:pointer}
+ /* while the bar moves or is gathered, the buttons' own transitions (.5 s) must not answer: at the end of the way they faded every name in and out again */
+ nav.side.flt.nvcm .navpill .navbtn,nav.side.flt.nvcm .navpill .navbtn *,nav.side.flt.nvcm>.navset,html.l15nav nav.side.flt.nvcm #l15Nav{transition:none!important}
  /* a tap on the pill left the first button with the mouse-over colour after the bar opened */
  @media(hover:none){nav.side.flt .navpill .navbtn:not(.on):hover{background:transparent;color:var(--muted)}}
- nav.side.flt.nvcp>.nvcbg{cursor:pointer}
+ /* 3.229.4: a name wider than an equal share (interface zoom 120 %, long names): each button takes its name's width and shares the rest; still too tight: smaller names (nvcFit) */
+ nav.side.flt.nvfit .navpill .navbtn{flex:1 1 auto}
+ nav.side.flt.nvfit2 .navpill .navbtn>span{font-size:10px;letter-spacing:-.1px}
 }

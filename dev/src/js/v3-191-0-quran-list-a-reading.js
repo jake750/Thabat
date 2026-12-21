@@ -83,19 +83,14 @@ function qaFrameApply(){const m=$('#mushaf');if(!m)return;const f=S.quran.frame|
 /* ---- 7 a line of a scanned page to the screen width ---- */
 const QAL={on:false};
 function qaIsScan(){const R=RIWAYAT[S.quran.riwaya];return R&&R.kind==='img'}
-{const m=$('#mushaf');let y0=0,x0=0,qy=0,t0=0,lastTap=0;
-  m.addEventListener('touchstart',e=>{if(!qaIsScan()||e.touches.length!==1||e.target.closest('button'))return;const n=Date.now();
-    if(n-lastTap<300&&QZ.s<=1.01){const el=qzEl();if(!el)return;const r=el.getBoundingClientRect(),zu=uiZoom()||1;
-      /* fit one line: about a 15th of the page height, scaled so the page width fills the screen with a little margin */
-      const sc=Math.min(3.2,Math.max(1.6,(innerWidth/zu)/(r.width/zu)*1.6)),cy=(e.touches[0].clientY-r.top)/zu,line=Math.floor(cy/((r.height/zu)/15));
-      QZ.s=sc;QZ.x=-(r.width/zu)*(sc-1)/2;QZ.y=-(line*((r.height/zu)/15))*sc+((r.height/zu)/2)-((r.height/zu)/15)*sc/2;QAL.on=true;QAL.line=line;QAL.h=(r.height/zu)/15;qzApply();
-      lastTap=0;e.stopImmediatePropagation();e.preventDefault();return}
-    lastTap=n;if(QAL.on&&QZ.s>1.01){y0=e.touches[0].clientY;x0=e.touches[0].clientX;qy=QZ.y;t0=n}},{passive:false,capture:true});
-  m.addEventListener('touchend',e=>{if(!QAL.on||QZ.s<=1.01){QAL.on=false;return}const c=e.changedTouches[0],dy=c.clientY-y0,dx=c.clientX-x0;if(Date.now()-t0>600||Math.abs(dy)<28||Math.abs(dx)>Math.abs(dy))return;
-    QAL.line=Math.max(0,Math.min(14,QAL.line+(dy<0?1:-1)));const el=qzEl();if(!el)return;const H=QAL.h;QZ.y=-(QAL.line*H)*QZ.s+(H*15/2)-H*QZ.s/2;
-    el.style.transition='transform .28s cubic-bezier(.2,.8,.2,1)';qzApply();setTimeout(()=>{el.style.transition=''},300)},{passive:true,capture:true});
-  m.addEventListener('dblclick',e=>{if(!qaIsScan()||e.target.closest('button'))return;const el=qzEl();if(!el)return;if(QZ.s>1.01){qzReset();QAL.on=false;return}
-    const r=el.getBoundingClientRect(),zu=uiZoom()||1,H=(r.height/zu)/15,line=Math.floor(((e.clientY-r.top)/zu)/H);QZ.s=2;QZ.x=-(r.width/zu)/2;QZ.y=-(line*H)*2+(H*15/2)-H;QAL.on=true;QAL.line=line;QAL.h=H;qzApply()})}
+/* 3.230: the gesture itself lives with the zoom (v3-3): its own listener stopped this one from ever hearing the second tap or the swipe.
+   qaLineAt: fit the touched line (a 15th of the page) to the screen's width, in the middle of what is seen; qaFlick: a swipe up or down goes to the next line. */
+function qaLineGo(B,l){QAL.line=Math.max(0,Math.min(14,l));QZ.y=(B.vt+B.vb)/2-(QAL.line+.5)*(B.h/15)*QZ.s;qzClamp(B);qzApply()}
+function qaLineAt(el,B,cy){QZ.s=Math.min(3.2,Math.max(1.6,innerWidth/(B.w*B.z)*1.6));QZ.x=-B.w*(QZ.s-1)/2;QAL.on=true;qaLineGo(B,Math.floor((cy-B.t)/B.z/(B.h/15)))}
+function qaFlick(el,dx,dy,ms,B){if(ms>600||Math.abs(dy)<28||Math.abs(dx)>Math.abs(dy))return;qzSlide(el,()=>qaLineGo(B,QAL.line+(dy<0?1:-1)))}
+/* a mouse on a narrow window; on the PC layout the double click is item 14 of 3.212 (at the pointer), and a finger's double tap never counts twice */
+{const m=$('#mushaf');m.addEventListener('dblclick',e=>{if(!MOB.matches||Date.now()-QZ.tt<1000||!qaIsScan()||e.target.closest('button'))return;const el=qzEl();if(!el)return;const B=qzBox(el);
+  qzSlide(el,()=>{if(QZ.s>1.01)qzReset();else qaLineAt(el,B,e.clientY)})})}
 {hookFn('qzReset',()=>qzReset,f=>{qzReset=f},'post',function(){QAL.on=false})}
 
 /* ---- 8 the display of each riwaya, 9 a fade when the riwaya changes ---- */

@@ -65,7 +65,7 @@ function ux8Title(){const m=$('main');if(!m)return;const on=MOB.matches&&m.scrol
 {const m=$('main');if(m)m.addEventListener('scroll',ux8Title,{passive:true})}
 /* 3.189: after opening a page the title check waits for the next frame (reading scrollTop right after the redraw forced the whole
    page's layout: 10–80 ms per page on a phone), and the cards' entrance restarts with a forced reflow only when it is still running */
-{hookFn('showView',()=>showView,f=>{showView=f},'post',function(){try{requestAnimationFrame(ux8Title);
+{hookFn('showView',()=>showView,f=>{showView=f},'post',function(){try{readSoon('ux8Title',ux8Title);
   /* (e) the page's cards come in softly when you open it */
   const v=document.querySelector('.view.on');if(v&&!document.documentElement.classList.contains('rmotion')){if(v.classList.contains('ux8enter')){v.classList.remove('ux8enter');void v.offsetWidth}v.classList.add('ux8enter');clearTimeout(UX8.vt);UX8.vt=setTimeout(()=>v.classList.remove('ux8enter'),520)}}catch(e){}})}
 

@@ -217,11 +217,11 @@ function uicStrip(v){return typeof v==='string'&&UIC_TEST.test(v)?v.replace(UIC_
 function uicAttr(root){if(!root||root.nodeType!==1)return;const L_=root.matches('option,[title],[aria-label]')?[root]:[];L_.push(...root.querySelectorAll('option,[title],[aria-label]'));
   L_.forEach(e=>{if(e.tagName==='OPTION'&&e.childElementCount===0){const v=e.textContent,nv=uicStrip(v);if(nv!==v)e.textContent=nv}['title','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(!v)return;const nv=uicStrip(v);if(nv!==v)e.setAttribute(a,nv)})})}
 function uicPass(root){if(!root||document.documentElement.classList.contains('emoji'))return;try{uicAttr(root)}catch(e){}
-  if(root.nodeType===3){uicText(root);return}if(root.nodeType!==1||root.closest&&root.closest(UIC_SKIP))return;
+  if(root.nodeType===3){uicText(root);return}if(root.nodeType!==1)return;   /* 3.230: «is it inside a field?» is asked only where an emoji was found (uicText), not for every new element */
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>UIC_TEST.test(n.data)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});const L_=[];let n;while((n=w.nextNode()))L_.push(n);L_.forEach(uicText);
   /* placeholders cannot hold an icon: the leading emoji is dropped */
-  const ph=root.matches&&root.matches('[placeholder]')?[root]:[];ph.push(...root.querySelectorAll('input[placeholder],textarea[placeholder]'));ph.forEach(i=>{const v=i.placeholder;if(!UIC_TEST.test(v))return;const nv=v.replace(UIC_RE,'').replace(/^\s+/,'');if(nv!==v)i.placeholder=nv})}
-const UIC_MO=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')uicPass(m.target);else m.addedNodes.forEach(uicPass)}});
+  const ph=root.matches&&root.matches('[placeholder]')?[root]:[];ph.push(...root.querySelectorAll('input[placeholder],textarea[placeholder]'));ph.forEach(i=>{const v=i.placeholder;if(!UIC_TEST.test(v)||root.closest(UIC_SKIP))return;const nv=v.replace(UIC_RE,'').replace(/^\s+/,'');if(nv!==v)i.placeholder=nv})}
+const UIC_MO=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')uicPass(m.target);else m.addedNodes.forEach(n=>{if(n.isConnected)uicPass(n)})}});
 function uicStart(){if(S.settings.emojiUi){document.documentElement.classList.add('emoji');UIC_MO.disconnect();return}document.documentElement.classList.remove('emoji');uicPass(document.body);UIC_MO.observe(document.body,{childList:true,subtree:true,characterData:true})}
 uicStart();
 

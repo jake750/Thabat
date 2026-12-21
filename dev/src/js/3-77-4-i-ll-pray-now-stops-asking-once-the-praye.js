@@ -8,5 +8,5 @@ function plgClear(){if(!S.prayLater||!plgDone(S.prayLater))return false;S.prayLa
 function tstLift(){const b=$('#toasts');if(!b)return;if(!MOB.matches){b.style.bottom='';return}const n=$('nav.side.flt .navpill')||$('nav.side');if(!n){b.style.bottom='';return}
   const r=n.getBoundingClientRect(),z=uiZoom()||1;const vis=r.height>0&&r.top<innerHeight&&!document.documentElement.classList.contains('navhide');
   b.style.bottom=vis?Math.max(20,Math.round((innerHeight-r.top)/z+8))+'px':''}
-{const b=$('#toasts');if(b)new MutationObserver(tstLift).observe(b,{childList:true})}
+{const b=$('#toasts');if(b)new MutationObserver(()=>readSoon('tstLift',tstLift)).observe(b,{childList:true})}
 
