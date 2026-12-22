@@ -6,8 +6,8 @@
    34 {{ayah:s:a}} / {{ayah:s:a-b}} lines in notes: the verified Hafs text with its reference, a tap opens the mushaf; board ayat without a tafsir excerpt open the mushaf
    35 a library lesson linked to surahs (S.lib.meta[id].sur) shows above the mushaf on those surahs */
 const TFX={dl:null,sq:0,t0:0,last:0,iv:[],open:false};
-/* ---- 32 three more sources ---- */
-{const gi=TFS_SRC.findIndex(x=>x[0]==='gharib');TFS_SRC.splice(gi<0?TFS_SRC.length:gi,0,['tabari','ar-tafsir-al-tabari'],['qurtubi','ar-tafseer-al-qurtubi'],['wasit','ar-tafsir-al-wasit'])}
+/* ---- 32 more sources (al-Tabari moved to the first list in 3.235, in al-Jalalayn's place) ---- */
+{const gi=TFS_SRC.findIndex(x=>x[0]==='gharib');TFS_SRC.splice(gi<0?TFS_SRC.length:gi,0,['qurtubi','ar-tafseer-al-qurtubi'],['wasit','ar-tafsir-al-wasit'])}
 function tfxMain(){return TFS_SRC.filter(x=>x[0]!=='gharib').map(x=>x[0])}
 function tfxCum(s,a){let n=0;for(let i=0;i<s-1;i++)n+=SURMETA.ay[i];return n+a}
 function tfxAt(n){let s=1;n=Math.max(1,Math.min(6236,n));while(s<114&&n>SURMETA.ay[s-1]){n-=SURMETA.ay[s-1];s++}return[s,n]}
@@ -87,9 +87,9 @@ function tfkOpen(src){src=src||(TF.src&&TF.src!=='gharib'?TF.src:S.quran.tfsSrc)
 
 /* ---- 28 a whole tafsir on this device ---- */
 async function tfxOffCounts(){let ks=[];try{ks=await idbKeys()}catch(e){}const c={};ks.forEach(k=>{const m=/^tfs:([a-z]+):(\d+)$/.exec(String(k));if(m)c[m[1]]=(c[m[1]]||0)+1});return c}
-function tfxOffRow(k,n){const O=S.quran.tfsOff||{},o=O[k],dl=TFX.dl&&TFX.dl.src===k;
-  const st=dl?esc(t('tfx.offRun',TFX.dl.n,114)):n>=114?`<span class="tsmok">${esc(t('tfx.offOk',tfxMB(o&&o.b)))}</span>`:n?esc(t('tfx.offPart',n)):`<span class="muted">${esc(t('tfx.offNo'))}</span>`;
-  const b=dl?`<button class="btn sm ghost" data-tfxo="stop">${esc(t('tsm.stop'))}</button>`:(n<114&&!TFX.dl?`<button class="btn sm" data-tfxo="get" data-k="${k}">${esc(t('tfx.offGet'))}</button>`:'')+(n&&!dl?`<button class="btn sm ghost dng" data-tfxo="del" data-k="${k}">${esc(t('tfx.offDel'))}</button>`:'');
+function tfxOffRow(k,n){const O=S.quran.tfsOff||{},o=O[k],dl=TFX.dl&&TFX.dl.src===k,pk=TFJ.pk[k]===true;if(pk)n=TFJ.own[k]||0;
+  const st=pk&&!dl?`<span class="tsmok">${esc(t('tfx.offPk'))}</span>`:dl?esc(t('tfx.offRun',TFX.dl.n,114)):n>=114?`<span class="tsmok">${esc(t('tfx.offOk',tfxMB(o&&o.b)))}</span>`:n?esc(t('tfx.offPart',n)):`<span class="muted">${esc(t('tfx.offNo'))}</span>`;
+  const b=dl?`<button class="btn sm ghost" data-tfxo="stop">${esc(t('tsm.stop'))}</button>`:(n<114&&!TFX.dl&&!pk?`<button class="btn sm" data-tfxo="get" data-k="${k}">${esc(t('tfx.offGet'))}</button>`:'')+(n&&!dl?`<button class="btn sm ghost dng" data-tfxo="del" data-k="${k}">${esc(t('tfx.offDel'))}</button>`:'');
   return`<div class="tsmr" data-tfxr="${k}"><b>${esc(tfsName(k))}</b><div class="tsmst">${st}</div><div class="tsmb">${b}</div></div>`}
 async function tfxOffPaint(){const box=$('#tsmList');if(!box)return;const c=await tfxOffCounts();let w=$('#tfxOff');
   const h=`<h4>${uicSvg('download','')} ${esc(t('tfx.offT'))}</h4><p class="muted">${esc(t('tfx.offSub'))}</p>${tfxMain().map(k=>tfxOffRow(k,c[k]||0)).join('')}`;
@@ -110,12 +110,20 @@ async function tfxSearchOpen(){const src=TF.src&&TF.src!=='gharib'?TF.src:(S.qur
   const d=$('#tfxSDl');if(d)d.onclick=()=>{tfxClose();tsMineOpen()}}
 function tfxSnip(n,j,len){const a=Math.max(0,j-70),b=Math.min(n.length,j+len+90);return(a?'… ':'')+esc(n.slice(a,j))+'<mark>'+esc(n.slice(j,j+len))+'</mark>'+esc(n.slice(j+len,b))+(b<n.length?' …':'')}
 async function tfxSearchRun(src,v){const q=AR_NORM(v).replace(/\s+/g,' ').trim(),box=$('#tfxSR');if(!box)return;const seq=++TFX.sq;if(q.length<2){box.innerHTML='';return}
-  box.innerHTML='<div class="spin"></div>';const hits=[];
-  for(let s=1;s<=114&&hits.length<200;s++){let arr=(TFS[src]||{})[s];if(!arr){try{arr=await idbGet('tfs:'+src+':'+s)}catch(e){}}
-    if(arr)for(let i=0;i<arr.length&&hits.length<200;i++){const x=arr[i];if(typeof x!=='string'||!x)continue;const n=AR_NORM(x).replace(/\s+/g,' '),j=n.indexOf(q);if(j>=0)hits.push({s,a:i+1,h:tfxSnip(n,j,q.length)})}
-    if(seq!==TFX.sq||!$('#tfxSR'))return;if(s%6===0)await new Promise(r=>setTimeout(r,0))}
-  box.innerHTML=hits.length?`<div class="qscount">${esc(t('q.searchN',hits.length))}</div>`+hits.map(o=>`<button type="button" class="suitem" data-s="${o.s}" data-a="${o.a}"><b>${esc(qSurahName(o.s))} ${o.a}</b><span class="qtxs" dir="rtl">${o.h}</span></button>`).join(''):`<div class="empty">${esc(t('q.tfsNone'))}</div>`;
-  box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tfxClose();TF.src=src;openTafsir(+b.dataset.s,+b.dataset.a)})}
+  box.innerHTML=`<div class="qscount" id="tfxSRn"></div><div id="tfxSRl"></div><div class="spin"></div>`;const hits=[],rx=tfsRx(q),pk=await tfsPacked(src),mine=new Set(),live=()=>seq===TFX.sq&&$('#tfxSRl');let shown=0,nx=null;
+  const drop=s=>{if(mine.has(s)&&TFS[src]&&!(TF.src===src&&TF.s===s))delete TFS[src][s]};   /* a surah read only for the search does not stay in memory */
+  const paint=()=>{const L_=$('#tfxSRl');if(!L_||shown>=hits.length)return;L_.insertAdjacentHTML('beforeend',hits.slice(shown).map(o=>`<button type="button" class="suitem" data-s="${o.s}" data-a="${o.a}"><b>${esc(qSurahName(o.s))} ${o.a}</b><span class="qtxs tfxs" dir="rtl">${o.h}</span></button>`).join(''));shown=hits.length;
+    L_.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tfxClose();TF.src=src;openTafsir(+b.dataset.s,+b.dataset.a)})};
+  for(let s=1;s<=114&&hits.length<200;s++){let arr=(TFS[src]||{})[s];
+    if(!arr&&pk){mine.add(s);arr=await(nx&&nx.s===s?nx.p:tfsPackRead(s,src))}
+    if(!arr&&!pk){try{arr=await idbGet('tfs:'+src+':'+s)}catch(e){}}
+    if(!live()){drop(s);return}
+    if(pk&&s<114&&!(TFS[src]||{})[s+1]){const n=s+1;mine.add(n);nx={s:n,p:tfsPackRead(n,src)};nx.p.then(()=>{if(!live())drop(n)})}   /* the next surah is read while this one is searched */
+    if(arr){let c=0;for(let i=0;i<arr.length&&hits.length<200;i++){const x=arr[i];if(typeof x!=='string'||!x)continue;c+=x.length;
+      if(rx.test(x)){const n=AR_NORM(x).replace(/\[\[/g,' (').replace(/\]\]/g,') ').replace(/\s+/g,' '),j=n.indexOf(q);if(j>=0)hits.push({s,a:i+1,h:tfxSnip(n,j,q.length)})}
+      if(c>1500000){c=0;await new Promise(r=>setTimeout(r,0));if(!live()){drop(s);return}}}}
+    drop(s);if(s%4===0||(arr&&arr.length>100)){paint();$('#tfxSRn').textContent=t('tfx.sRun',s,hits.length);await new Promise(r=>setTimeout(r,0));if(!live())return}}
+  paint();const sp=box.querySelector(':scope>.spin');if(sp)sp.remove();if(hits.length)$('#tfxSRn').textContent=t('q.searchN',hits.length);else box.innerHTML=`<div class="empty">${esc(t('q.tfsNone'))}</div>`}
 
 /* ---- 33 study time ---- */
 const TFX_IDLE=180000;

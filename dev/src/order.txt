@@ -258,6 +258,7 @@ css/v3-228-0-nav-morph.css
 css/v3-229-0-nav-shortcuts.css
 css/v3-230-0-light.css
 css/v3-231-0-pages.css
+css/v3-235-0-tabari.css
 body.html
 js/core.js
 js/helpers.js
@@ -608,5 +609,6 @@ js/v3-230-0-speed.js
 js/v3-231-0-pages.js
 js/v3-233-0-open-faster.js
 js/v3-234-0-quran-ready.js
+js/v3-235-0-tabari.js
 js/loop.js
 tail.html

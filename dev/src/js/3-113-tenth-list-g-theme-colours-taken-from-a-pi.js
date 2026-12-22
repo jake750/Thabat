@@ -27,6 +27,6 @@ function ptrRun(v){const st=PTOUR[v||curView()];if(!st){toast(t('ptr.none'));ret
 /* people who already used Thabat before this version know their pages: mark them all once */
 try{if(!localStorage['thabat.ptour']&&Object.keys(S.days||{}).length>3)localStorage['thabat.ptour']=JSON.stringify(Object.fromEntries(Object.keys(PTOUR).map(k=>[k,1])))}catch(e){}
 {hookFn('showView',()=>showView,f=>{showView=f},'post',function(v){try{if(!PTOUR[v]||ptrSeen()[v]||S._demo||$('#setupModal.on'))return;
-  setTimeout(()=>{if(curView()!==v||ptrSeen()[v]||$('.modal.on')||$('#wntOv'))return;ptrRun(v)},900)}catch(e){}})}
+  setTimeout(()=>{if(curView()!==v||ptrSeen()[v]||$('.modal.on,.sheet.on')||$('#wntOv'))return;ptrRun(v)},900)}catch(e){}})}
 {const _cc=cmdCommands;cmdCommands=function(...a){const L_=_cc(...a);try{L_.push({icon:'🧭',label:t('ptr.cmd'),run:()=>ptrRun(curView()),kw:'tour guide page جولة دليل الصفحة'})}catch(e){}return L_}}
 

@@ -1,10 +1,9 @@
 /* ============ ayah actions & tafsir ============ */
 const TFS={};window.TAFSIR_CB=(name,s,arr)=>{(TFS[name]=TFS[name]||{})[s]=arr};
 async function tfsGet(s,src){src=src||TF.src||'baghawi';const B=TFS[src]||(TFS[src]={});if(B[s])return B[s];
-  try{await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='tafsir/'+src+'/'+String(s).padStart(3,'0')+'.js';sc.onload=res;sc.onerror=rej;document.head.append(sc)})}catch(e){}
-  if(B[s])return B[s];
-  try{const c=await idbGet('tfs:'+src+':'+s);if(c){B[s]=c;return c}}catch(e){}
-  const r=await fetch('https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir/'+tfsSlug(src)+'/'+s+'.json');if(!r.ok)throw new Error('net');const d=await r.json(),raw=[];d.forEach(x=>raw[x.ayah-1]=x.text);const arr=[];let f=0;for(let j=0;j<raw.length;j++){if(j&&raw[j]&&raw[j]===raw[j-1])arr.push(f+1);else{f=j;arr.push(raw[j]||'')}}B[s]=arr;try{idbSet('tfs:'+src+':'+s,arr)}catch(e){}return arr}
+  if(await tfsPackRead(s,src))return tfsFix(src,B[s]);
+  try{const c=await idbGet('tfs:'+src+':'+s);if(c){B[s]=tfsFix(src,c);return B[s]}}catch(e){}
+  const r=await fetch('https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir/'+tfsSlug(src)+'/'+s+'.json');if(!r.ok)throw new Error('net');const d=await r.json(),raw=[];d.forEach(x=>raw[x.ayah-1]=x.text);const arr=[];let f=0;for(let j=0;j<raw.length;j++){if(j&&raw[j]&&raw[j]===raw[j-1])arr.push(f+1);else{f=j;arr.push(raw[j]||'')}}B[s]=tfsFix(src,arr);try{idbSet('tfs:'+src+':'+s,arr)}catch(e){}return arr}
 function qSurahName(s){return QS[s-1]?(LANG==='ar'?QS[s-1][0]:QS[s-1][1]):''}
 function qAyahText(s,a,r){const B=QB[r]||QB.hafs;if(!B)return'';const w=[];for(let p=QS[s-1][2];p<=604;p++){const g=B.pages[p];if(!g)continue;let past=false;for(const x of g.ay){if(x.s===s&&x.a===a)w.push(...x.w);if(x.s>s||(x.s===s&&x.a>a))past=true}if(past)break}
   if(!w.length)return'';w[w.length-1]=qCopyWord(w[w.length-1]);return w.join(' ').replace(/ /g,' ').replace(/\s+/g,' ').trim()}
@@ -36,9 +35,9 @@ async function qPageAyahMenu(pg,x,y){const pop=qPopAt(`<div class="aymh">${t('q.
 /* tafsir sheet */
 let TF={s:1,a:1,n:0,from:1,to:1,src:'baghawi',word:''};
 function tfsRes(arr,a){const v=arr[a-1],from=typeof v==='number'?v:a;let to=from;while(to<arr.length&&arr[to]===from)to++;return{from,to,text:arr[from-1]||''}}
-function tfsFmt(tx,src){const L_=String(tx||'').split(/\n+/).filter(l=>l.trim());
-  return L_.map(l=>`<p${src==='gharib'?' class="gh"':''}>`+esc(l).replace(/\[\[([\s\S]*?)\]\]/g,'<span class="tfn" title="$1">[*]<span>$1</span></span>').replace(/﴿([^﴾]*)﴾/g,'<q class="tfq">﴿$1﴾</q>').replace(/\{([^{}]{2,120})\}/g,'<q class="tfq">{$1}</q>')+'</p>').join('')}
-async function openTafsir(s,a){if(!TF.src||!TFS_SRC.some(x=>x[0]===TF.src))TF.src=S.quran.tfsSrc||'baghawi';TF.s=s;TF.a=a;$('#tfsSheet').classList.add('on');await renderTafsir()}
+function tfsFmt(tx,src){const L_=String(tx||'').replace(/\[\[([\s\S]*?)\]\]/g,m=>m.replace(/\s*\n\s*/g,' ')).split(/\n+/).filter(l=>l.trim()&&l.trim()!=='.');   /* a note may run over several lines */
+  return L_.map(l=>/^\s*\*(\s*\*)*\s*$/.test(l)?'<hr class="tfhr">':`<p${src==='gharib'?' class="gh"':''}>`+esc(l).replace(/\[\[([\s\S]*?)\]\]/g,'<span class="tfn" title="$1">[*]<span>$1</span></span>').replace(/﴿([^﴾]*)﴾/g,'<q class="tfq">﴿$1﴾</q>').replace(/\{([^{}]{2,120})\}/g,'<q class="tfq">{$1}</q>')+'</p>').join('')}
+async function openTafsir(s,a){tfsNoJal();if(!TF.src||!TFS_SRC.some(x=>x[0]===TF.src))TF.src=TFS_SRC.some(x=>x[0]===S.quran.tfsSrc)?S.quran.tfsSrc:'baghawi';TF.s=s;TF.a=a;$('#tfsSheet').classList.add('on');await renderTafsir()}
 async function renderTafsir(){const {s,a,src}=TF,body=$('#tfsBody');$('#tfsT').textContent=`${qSurahName(s)} · ${t('q.ayahN',a)}`;$('#tfsSub').textContent=tfsName(src);
   $('#tfsSeg').innerHTML=TFS_SRC.map(([k])=>`<button data-s="${k}" class="${k===src?'on':''}">${tfsName(k)}</button>`).join('');
   $$('#tfsSeg button').forEach(b=>b.onclick=()=>{TF.src=b.dataset.s;if(TF.src!=='gharib'){S.quran.tfsSrc=TF.src;save()}TF.a=TF.from||TF.a;renderTafsir()});

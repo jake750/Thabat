@@ -5,7 +5,7 @@
 const QFQ={st:0,a:{}};
 function qfqNew(){const Q=S.quran;if(!Q||Q.qfq||S._demo||S._slim)return false;
   return!(Q.page||Q.kStart||Q.hplan||Q.rdT||(Q.khatmas||[]).length||(Q.memorized||[]).length||(Q.qlog||[]).length||Object.values(S.days||{}).some(d=>d&&d.quran&&(d.quran.pgs||[]).length))}
-{hookFn('showView',()=>showView,f=>{showView=f},'post',function(v){if(v==='quran'&&qfqNew())setTimeout(()=>{try{if(curView()==='quran'&&qfqNew()&&!$('.modal.on')&&!$('#wntOv'))qfqOpen()}catch(e){}},700)})}
+{hookFn('showView',()=>showView,f=>{showView=f},'post',function(v){if(v==='quran'&&qfqNew())setTimeout(()=>{try{if(curView()==='quran'&&qfqNew()&&!$('.modal.on,.sheet.on')&&!$('#wntOv'))qfqOpen()}catch(e){}},700)})}
 function qfqOpen(){S.quran.qfq=1;save();QFQ.st=0;QFQ.a={r:S.quran.riwaya,h:null,w:null};qfqPaint()}
 function qfqDays(p){const n=Math.ceil(604/Math.max(1,p));let c='other';try{c=new Intl.PluralRules(LANG).select(n)}catch(e){}if(!['one','two','few','many'].includes(c))c='other';return t('qfq.d.'+c,n)}
 function qfqPaint(){const st=QFQ.st,A=QFQ.a,W=[1,2,4,5,10,20];

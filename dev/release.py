@@ -23,7 +23,7 @@ What it does:
 
 It never commits, pushes or publishes; see CLAUDE.md for those steps.
 """
-import os, re, shutil, subprocess, sys, tempfile, time, zipfile
+import copy, os, re, shutil, subprocess, sys, tempfile, time, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HTML = os.path.join(ROOT, 'Thabat', 'Thabat.html')
@@ -45,17 +45,48 @@ def run(cmd, **kw):
     return r.stdout
 
 
+def keep(zi, zo, it):
+    """Copy an entry with its compressed bytes as they are (3.235: compressing 35 MB of tafsir again on every pass took minutes)."""
+    f = zi.fp
+    f.seek(it.header_offset)
+    h = f.read(30)
+    assert h[:4] == b'PK\x03\x04', it.filename
+    f.seek(it.header_offset + 30 + int.from_bytes(h[26:28], 'little') + int.from_bytes(h[28:30], 'little'))
+    data = f.read(it.compress_size)
+    assert len(data) == it.compress_size, it.filename
+    ni = copy.copy(it)
+    ni.flag_bits &= ~0x08   # sizes and CRC go in the header itself
+    zo.fp.seek(zo.start_dir)
+    ni.header_offset = zo.fp.tell()
+    zo.fp.write(ni.FileHeader(zip64=False))
+    zo.fp.write(data)
+    zo.start_dir = zo.fp.tell()
+    zo.filelist.append(ni)
+    zo.NameToInfo[ni.filename] = ni
+    zo._didModify = True
+
+
+def whole(path):
+    """Every entry of the zip reads back with its own CRC."""
+    with zipfile.ZipFile(path) as z:
+        bad = z.testzip()
+    assert bad is None, f'{path}: {bad} is damaged'
+
+
 def swap(src, out, name, html, drop_meta=False):
     n = 0
-    with zipfile.ZipFile(src) as zi, zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zo:
+    tmp = out + '.tmp'   # an interrupted run must not leave half a zip under the real name
+    with zipfile.ZipFile(src) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zo:
         for it in zi.infolist():
             if drop_meta and it.filename.startswith('META-INF/'):
                 continue
-            d = zi.read(it)
             if it.filename == name:
-                d, n = html, n + 1
-            zo.writestr(it, d, compress_type=it.compress_type)
+                n += 1
+                zo.writestr(it, html, compress_type=it.compress_type)
+            else:
+                keep(zi, zo, it)
     assert n == 1, f'{name} not found in {src}'
+    os.replace(tmp, out)
 
 
 def put_files(path, folder, prefix):
@@ -65,7 +96,7 @@ def put_files(path, folder, prefix):
     with zipfile.ZipFile(path) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zo:
         for it in zi.infolist():
             if it.filename not in new:
-                zo.writestr(it, zi.read(it), compress_type=it.compress_type)
+                keep(zi, zo, it)
         for name, src in sorted(new.items()):
             it = zipfile.ZipInfo(name, date_time=time.localtime(os.path.getmtime(src))[:6])
             it.create_system = 3
@@ -86,7 +117,7 @@ def put_tree(path, folder, prefix):
     with zipfile.ZipFile(path) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zo:
         for it in zi.infolist():
             if it.filename not in new:
-                zo.writestr(it, zi.read(it), compress_type=it.compress_type)
+                keep(zi, zo, it)
         for name, src in sorted(new.items()):
             it = zipfile.ZipInfo(name, date_time=time.localtime(os.path.getmtime(src))[:6])
             it.create_system = 3
@@ -103,7 +134,7 @@ def linux_zip():
     with zipfile.ZipFile('Thabat-Mac.zip') as zi, zipfile.ZipFile('Thabat-Linux.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as zo:
         for it in zi.infolist():
             if it.filename not in mac_only:
-                zo.writestr(it, zi.read(it), compress_type=it.compress_type)
+                keep(zi, zo, it)
     put_files('Thabat-Linux.zip', os.path.join(ROOT, 'dev', 'linux'), 'Thabat/')
     put_tree('Thabat-Linux.zip', os.path.join(ROOT, 'dev', 'linux', 'topbar'), 'Thabat/topbar/')   # 3.187: the next prayer in the top bar
     with zipfile.ZipFile('Thabat-Linux.zip') as z:
@@ -159,6 +190,8 @@ def main():
         put_tree(z, VENDOR, 'Thabat/pdfjs/')
         put_files(z, DATA, 'Thabat/')
     linux_zip()
+    for z in ('Thabat-Windows.zip', 'Thabat-Mac.zip', 'Thabat-Linux.zip'):
+        whole(z)
     print('Thabat-Linux.zip built')
     if not no_apk:
         if not os.environ.get('THABAT_KS_PASS'):

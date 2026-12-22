@@ -1,5 +1,5 @@
 /* ============ quran study: sources, notes, marks, hide mode, audio, search ============ */
-const TFS_SRC=[['baghawi','ar-tafsir-al-baghawi'],['saadi','ar-tafsir-as-saadi'],['muyassar','ar-tafsir-muyassar'],['jalalayn','ar-tafsir-al-jalalayn'],['ibnkathir','ar-tafsir-ibn-kathir'],['gharib','al-muyassar-fi-al-gharib']];
+const TFS_SRC=[['baghawi','ar-tafsir-al-baghawi'],['saadi','ar-tafsir-as-saadi'],['muyassar','ar-tafsir-muyassar'],['tabari','ar-tafsir-al-tabari'],['ibnkathir','ar-tafsir-ibn-kathir'],['gharib','al-muyassar-fi-al-gharib']];
 const tfsSlug=k=>(TFS_SRC.find(x=>x[0]===k)||TFS_SRC[0])[1];
 function tfsName(k){return t('tfs.'+k)}
 /* ---- ayah index from the Hafs pack ---- */

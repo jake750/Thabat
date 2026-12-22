@@ -1,0 +1,10 @@
+/* ============ v3.235.0 al-Tabari: the line between two parts of an entry («* *» in the text) ============ */
+.tfhr{border:0;height:1px;width:38%;margin:.4em auto 1.1em;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 45%,transparent),transparent)}
+/* the title and the close button share the first row, the other buttons come under them (the close button stood alone on the last row, or in the middle of it) */
+.tfsbox .sheet-head .tfst{flex:1 1 calc(100% - 64px);min-width:0;order:-2}.tfsbox .sheet-head #tfsClose{order:-1}
+/* a tafsir is not Quran text: the mushaf's font turned its numbers and note marks into ayah ornaments in the search results */
+.qtxs.tfxs{font-family:inherit;font-size:15px}
+/* phone: the riwaya's short name needs little room, the surah's name was cut to three letters («آل…») beside it */
+@media(max-width:700px){#qbTop .qbriw{flex-basis:88px}}
+/* light glass: the page of tafsir stood grey over the dark mushaf behind it; a long text needs a paper-like ground (the sheet covers the page, nothing is lost behind it) */
+html.st-glass.mode-light .tfsbox{background:color-mix(in srgb,#fff 96%,transparent)!important}
