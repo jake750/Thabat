@@ -4,7 +4,7 @@
    22 the matching runs in a worker (blob URL); main thread fallback  19 a word → its occurrences, then its root
    18 Ctrl+K: «البقرة 255», «2:255», «ص 300», «ج 15»  21 «عُد» after any jump (more than two pages), the phone's back button does the same
    23 your own links between ayat  24 your tags (the older «موضوع» lists) are on by default and get a browser  25 surah sections with your titles */
-const QB2={sc:'all',a:1,b:114,ja:1,jb:30,whole:false,jz:0,w:null,wq:0,wcb:{},L:null,seq:0,root:null,rootFor:'',from:0,to:0,noJ:0};
+const QB2={sc:'all',a:1,b:114,ja:1,jb:30,whole:false,pos:'',jz:0,w:null,wq:0,wcb:{},L:null,seq:0,root:null,rootFor:'',from:0,to:0,noJ:0};
 function qb2AyL(k){const[s,a]=String(k).split(':').map(Number);return`${qSurahName(s)} ${a}`}
 function qb2Snip(k,n){const[s,a]=String(k).split(':').map(Number);let tx='';try{tx=qAyahText(s,a,'hafs')||''}catch(e){}n=n||120;return tx.length>n?tx.slice(0,n)+'…':tx}
 function qb2Links(){const Q=S.quran;if(!Array.isArray(Q.links))Q.links=[];return Q.links}
@@ -14,8 +14,10 @@ function qb2CloseInfo(){const m=$('#infoModal');if(m)m.classList.remove('on')}
 
 /* ---- 22 the matcher (also the worker's body) ---- */
 function qb2Match(L,o){const q=o.q,out=[];if(!q)return out;const ws=o.whole?' '+q+' ':null;
+  /* 3.236: pos 's' = the ayah starts with it, 'e' = it ends with it */
+  const at=o.pos==='s'?y=>o.whole?(y+' ').startsWith(q+' '):y.startsWith(q):o.pos==='e'?y=>o.whole?(' '+y).endsWith(' '+q):y.endsWith(q):null;
   for(let i=0;i<L.length;i++){const x=L[i];if(x[2]<o.s0||x[2]>o.s1||x[3]<o.j0||x[3]>o.j1)continue;
-    if(ws?((' '+x[0]+' ').includes(ws)||(' '+x[1]+' ').includes(ws)):(x[0].includes(q)||x[1].includes(q)))out.push(i)}
+    if(at?(at(x[0])||at(x[1])):ws?((' '+x[0]+' ').includes(ws)||(' '+x[1]+' ').includes(ws)):(x[0].includes(q)||x[1].includes(q)))out.push(i)}
   return out}
 function qb2List(){if(!QB2.L)QB2.L=QIX.list.map(o=>[o.n1,o.n2,o.s,qJuzAt(o.p)]);return QB2.L}
 function qb2Worker(){if(QB2.w!==null)return QB2.w;
@@ -27,7 +29,7 @@ function qb2Worker(){if(QB2.w!==null)return QB2.w;
   return QB2.w}
 function qb2Find(o){return new Promise(res=>{const sync=()=>res(qb2Match(qb2List(),o));const w=qb2Worker();if(!w){sync();return}
   const id=++QB2.wq;let done=false;QB2.wcb[id]=r=>{if(done)return;done=true;if(r)res(r);else sync()};
-  try{w.postMessage({id,q:o.q,whole:o.whole,s0:o.s0,s1:o.s1,j0:o.j0,j1:o.j1})}catch(e){delete QB2.wcb[id];done=true;sync();return}
+  try{w.postMessage({id,q:o.q,whole:o.whole,pos:o.pos,s0:o.s0,s1:o.s1,j0:o.j0,j1:o.j1})}catch(e){delete QB2.wcb[id];done=true;sync();return}
   setTimeout(()=>{if(!done){done=true;delete QB2.wcb[id];sync()}},4000)})}
 
 /* ---- 16 the range ---- */
@@ -40,13 +42,14 @@ function qb2FHTML(){const jo=Array.from({length:30},(_,i)=>`<option value="${i+1
   return`<div class="qb2f" id="qb2F"><select id="qb2Sc" aria-label="${esc(t('qb2.scope'))}">${['all','sur','juz','sr','jr'].map(k=>`<option value="${k}">${esc(t('qb2.sc.'+k))}</option>`).join('')}</select>
     <span class="qb2rg" data-r="sr"><select id="qb2A" aria-label="${esc(t('qb2.sc.sr'))}">${so}</select><i>–</i><select id="qb2B" aria-label="${esc(t('qb2.sc.sr'))}">${so}</select></span>
     <span class="qb2rg" data-r="jr"><select id="qb2JA" aria-label="${esc(t('qb2.sc.jr'))}">${jo}</select><i>–</i><select id="qb2JB" aria-label="${esc(t('qb2.sc.jr'))}">${jo}</select></span>
+    <select id="qb2Pos" aria-label="${esc(t('r36.pos'))}">${['','s','e'].map(k=>`<option value="${k}">${esc(t('r36.pos.'+(k||'a')))}</option>`).join('')}</select>
     <button type="button" class="qaopt" id="qb2Wh">${esc(t('qb2.whole'))}<i></i></button></div>`}
-function qb2FSync(){const f=$('#qb2F');if(!f)return;$('#qb2Sc').value=QB2.sc;$('#qb2A').value=QB2.a;$('#qb2B').value=QB2.b;$('#qb2JA').value=QB2.ja;$('#qb2JB').value=QB2.jb;
+function qb2FSync(){const f=$('#qb2F');if(!f)return;$('#qb2Sc').value=QB2.sc;$('#qb2Pos').value=QB2.pos;$('#qb2A').value=QB2.a;$('#qb2B').value=QB2.b;$('#qb2JA').value=QB2.ja;$('#qb2JB').value=QB2.jb;
   f.querySelectorAll('.qb2rg').forEach(r=>r.hidden=r.dataset.r!==QB2.sc);const w=$('#qb2Wh');w.classList.toggle('on',QB2.whole);w.setAttribute('aria-pressed',QB2.whole);
   f.hidden=typeof QRS!=='undefined'&&QRS.on}
 function qb2Rerun(){QB2.jz=0;qb2FSync();const i=$('#qSrch');if(i)qSearchRun(i.value)}
 function qb2FWire(){const f=$('#qb2F');if(!f||f._w)return;f._w=1;
-  $('#qb2Sc').onchange=e=>{QB2.sc=e.target.value;qb2Rerun()};
+  $('#qb2Sc').onchange=e=>{QB2.sc=e.target.value;qb2Rerun()};$('#qb2Pos').onchange=e=>{QB2.pos=e.target.value;qb2Rerun()};
   [['qb2A','a'],['qb2B','b'],['qb2JA','ja'],['qb2JB','jb']].forEach(([id,k])=>{$('#'+id).onchange=e=>{QB2[k]=+e.target.value;qb2Rerun()}});
   $('#qb2Wh').onclick=()=>{QB2.whole=!QB2.whole;qb2Rerun()};
   const m=$('#qsMode');if(m)m.addEventListener('click',()=>setTimeout(qb2FSync,0))}
@@ -65,13 +68,14 @@ function qb2MineBind(box){box.querySelectorAll('.qb2m').forEach(b=>b.onclick=()=
   if(k==='n')openNote(id);else if(k==='b'){showView('quran');qbmGo(id)}else if(k==='t')qb2TagsOpen(id);else{const[s,a]=id.split(':').map(Number);qGoAyah(s,a)}})}
 
 /* ---- 16 17 the search itself ---- */
-function qb2Marked(o,q,whole){const qs=q.split(' ').filter(Boolean);let first=-1;
-  const ws=o.w.map((w,i)=>{const n=qNorm(w),hit=qs.some(x=>whole?(n[0]===x||n[1]===x):(n[0].includes(x)||n[1].includes(x)));if(hit&&first<0)first=i;return hit?`<mark>${esc(w)}</mark>`:esc(w)});
+function qb2Marked(o,q,whole,pos){const qs=q.split(' ').filter(Boolean);let first=-1,ok=null;
+  if(pos){const L=o.w.map((w,i)=>[i,qNorm(w)[0]]).filter(x=>x[1]).map(x=>x[0]);ok=new Set(pos==='s'?L.slice(0,qs.length):L.slice(-qs.length))}
+  const ws=o.w.map((w,i)=>{const n=qNorm(w),hit=(!ok||ok.has(i))&&qs.some(x=>whole?(n[0]===x||n[1]===x):(n[0].includes(x)||n[1].includes(x)));if(hit&&first<0)first=i;return hit?`<mark>${esc(w)}</mark>`:esc(w)});
   if(ws.length<=30)return ws.join(' ');const st=Math.max(0,first-10),en=Math.min(ws.length,st+30);return(st?'… ':'')+ws.slice(st,en).join(' ')+(en<ws.length?' …':'')}
 qSearchRun=async function(v){const box=$('#qSres');if(!box)return;if(typeof QRS!=='undefined'&&QRS.on)return;const q=qNorm(v||'')[0],mine=qb2Mine(v);
   if(q.length<2){box.innerHTML=mine+`<div class="empty">${t('q.searchHint')}</div>`;qb2MineBind(box);return}
   if(!QIX){try{await qIndex()}catch(e){return}}
-  const seq=++QB2.seq,R=qb2Range(),idx=await qb2Find({q,whole:QB2.whole,...R});if(seq!==QB2.seq||!$('#qSres'))return;
+  const seq=++QB2.seq,R=qb2Range(),idx=await qb2Find({q,whole:QB2.whole,pos:QB2.pos,...R});if(seq!==QB2.seq||!$('#qSres'))return;
   const all=idx.map(i=>QIX.list[i]),dist=new Array(30).fill(0);all.forEach(o=>dist[qJuzAt(o.p)-1]++);
   if(QB2.jz&&!dist[QB2.jz-1])QB2.jz=0;
   const hits=QB2.jz?all.filter(o=>qJuzAt(o.p)===QB2.jz):all,mx=Math.max(1,...dist);
@@ -79,7 +83,7 @@ qSearchRun=async function(v){const box=$('#qSres');if(!box)return;if(typeof QRS!
   const G=new Map();hits.forEach(o=>{if(!G.has(o.s))G.set(o.s,[]);G.get(o.s).push(o)});
   let left=400,groups='';
   for(const[s,L]of G){if(left<=0)break;const show=L.slice(0,Math.min(30,left));left-=show.length;
-    groups+=`<div class="qb2g"><button type="button" class="qb2gh" aria-expanded="true"><b>${esc(qSurahName(s))}</b><span>${L.length}</span></button><div class="qb2gl">${show.map(o=>`<button class="suitem qsr" data-k="${o.s}:${o.a}"><b>${esc(qSurahName(o.s))} ${o.a} <small>· ${t('q.page')} ${o.p}</small></b><span class="qtxs" dir="rtl">${qb2Marked(o,q,QB2.whole)}</span></button>`).join('')}${L.length>show.length?`<div class="qb2mo">${esc(t('qb2.more',L.length-show.length))}</div>`:''}</div></div>`}
+    groups+=`<div class="qb2g"><button type="button" class="qb2gh" aria-expanded="true"><b>${esc(qSurahName(s))}</b><span>${L.length}</span></button><div class="qb2gl">${show.map(o=>`<button class="suitem qsr" data-k="${o.s}:${o.a}"><b>${esc(qSurahName(o.s))} ${o.a} <small>· ${t('q.page')} ${o.p}</small></b><span class="qtxs" dir="rtl">${qb2Marked(o,q,QB2.whole,QB2.pos)}</span></button>`).join('')}${L.length>show.length?`<div class="qb2mo">${esc(t('qb2.more',L.length-show.length))}</div>`:''}</div></div>`}
   const rootB=QB2.root&&QB2.rootFor===q?`<button type="button" class="btn sm ghost qb2rt" id="qb2Rt">${uicSvg('sprout','')} ${esc(t('qb2.byRoot',qRootSpaced(QB2.root.r)))}</button>`:'';
   box.innerHTML=mine+`<div class="qscount">${t('q.searchN',hits.length)}${QB2.jz?` · <button type="button" class="link" id="qb2JzX">${esc(t('qb2.jzOn',QB2.jz))}</button>`:''}</div>${rootB}${strip}${groups}`;
   qb2MineBind(box);
@@ -96,7 +100,7 @@ async function qb2RootOf(s,a,word){try{const I=await qRootIdx();await qIndex();c
   return bd<=2?best:null}catch(e){return null}}
 async function qb2WordOcc(s,a,word){const w=String(word||'').replace(/[0-9٠-٩۰-۹۝﴾﴿()]/g,'').trim();if(!w)return;
   await qSearchOpen();if(typeof QRS!=='undefined'&&QRS.on){const b=$('#qsMode [data-m="w"]');if(b)b.click()}
-  const inp=$('#qSrch');if(!inp)return;inp.value=w;QB2.whole=true;QB2.sc='all';QB2.jz=0;qb2FSync();QB2.rootFor=qNorm(w)[0];QB2.root=null;
+  const inp=$('#qSrch');if(!inp)return;inp.value=w;QB2.whole=true;QB2.pos='';QB2.sc='all';QB2.jz=0;qb2FSync();QB2.rootFor=qNorm(w)[0];QB2.root=null;
   await qSearchRun(w);QB2.root=await qb2RootOf(s,a,w);if(QB2.root&&$('#qSrch')&&$('#qSrch').value===w)qSearchRun(w)}
 function qb2ToRoot(){const o=QB2.root;if(!o)return;QRS.on=true;$$('#qsMode [data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m==='r'));const inp=$('#qSrch');if(inp){inp.value=o.r;inp.placeholder=t('qr.ph')}qb2FSync();qRootShow(o)}
 

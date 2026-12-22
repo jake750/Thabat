@@ -3,7 +3,8 @@ const TFS={};window.TAFSIR_CB=(name,s,arr)=>{(TFS[name]=TFS[name]||{})[s]=arr};
 async function tfsGet(s,src){src=src||TF.src||'baghawi';const B=TFS[src]||(TFS[src]={});if(B[s])return B[s];
   if(await tfsPackRead(s,src))return tfsFix(src,B[s]);
   try{const c=await idbGet('tfs:'+src+':'+s);if(c){B[s]=tfsFix(src,c);return B[s]}}catch(e){}
-  const r=await fetch('https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir/'+tfsSlug(src)+'/'+s+'.json');if(!r.ok)throw new Error('net');const d=await r.json(),raw=[];d.forEach(x=>raw[x.ayah-1]=x.text);const arr=[];let f=0;for(let j=0;j<raw.length;j++){if(j&&raw[j]&&raw[j]===raw[j-1])arr.push(f+1);else{f=j;arr.push(raw[j]||'')}}B[s]=tfsFix(src,arr);try{idbSet('tfs:'+src+':'+s,arr)}catch(e){}return arr}
+  const qe=src==='mukhtasar';   /* 3.236: al-Mukhtasar is read from its publisher's own channel */
+  const r=await fetch(qe?'https://quranenc.com/api/v1/translation/sura/arabic_mokhtasar/'+s:'https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir/'+tfsSlug(src)+'/'+s+'.json');if(!r.ok)throw new Error('net');const d=await r.json(),raw=[];if(qe)d.result.forEach(x=>raw[x.aya-1]=x.translation);else d.forEach(x=>raw[x.ayah-1]=x.text);const arr=[];let f=0;for(let j=0;j<raw.length;j++){if(j&&raw[j]&&raw[j]===raw[j-1])arr.push(f+1);else{f=j;arr.push(raw[j]||'')}}B[s]=tfsFix(src,arr);try{idbSet('tfs:'+src+':'+s,arr)}catch(e){}return arr}
 function qSurahName(s){return QS[s-1]?(LANG==='ar'?QS[s-1][0]:QS[s-1][1]):''}
 function qAyahText(s,a,r){const B=QB[r]||QB.hafs;if(!B)return'';const w=[];for(let p=QS[s-1][2];p<=604;p++){const g=B.pages[p];if(!g)continue;let past=false;for(const x of g.ay){if(x.s===s&&x.a===a)w.push(...x.w);if(x.s>s||(x.s===s&&x.a>a))past=true}if(past)break}
   if(!w.length)return'';w[w.length-1]=qCopyWord(w[w.length-1]);return w.join(' ').replace(/ /g,' ').replace(/\s+/g,' ').trim()}

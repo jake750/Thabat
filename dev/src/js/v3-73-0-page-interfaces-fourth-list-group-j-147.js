@@ -1,10 +1,13 @@
 /* ============ v3.73.0 page interfaces (fourth list, group J: 147 149 151 154 155 156 159–163 165 166 167 169 170) ============ */
 /* ---- Quran ---- */
 /* 147. a thin bar above the mushaf: where you are inside the current juz' */
-function qjBar(){const v=$('#v-quran');if(!v||typeof QJ==='undefined'||!QJ.length)return;const p=+S.quran.page||1,j=qJuzAt(p),a=QJ[j-1]||1,b=(QJ[j]||((typeof qPagesN==='function'&&qPagesN())||604)+1)-1,pc=Math.max(0,Math.min(1,(p-a+1)/(b-a+1)));
+/* 3.236: the page on the screen, not the khatma's page (it said «الجزء 1» while another juz was open) */
+function qjPg(){const Q=S.quran,one=MOB.matches||document.documentElement.classList.contains('qfs-one');return Math.max(1,Math.min(604,(one?+Q.pv:0)||+Q.view||+Q.page||1))}
+function qjBar(){const v=$('#v-quran');if(!v||typeof QJ==='undefined'||!QJ.length)return;const p=qjPg(),j=qJuzAt(p),a=QJ[j-1]||1,b=(QJ[j]||((typeof qPagesN==='function'&&qPagesN())||604)+1)-1,pc=Math.max(0,Math.min(1,(p-a+1)/(b-a+1)));
   let el=$('#qjBar');if(!el){el=document.createElement('div');el.id='qjBar';el.className='qjbar';el.innerHTML='<i><b></b></i><span></span>';}{const qb=$('#qbTop'),bar=qb&&qb.closest('.qbar');if(bar&&bar.nextElementSibling!==el)bar.after(el);else if(!bar&&!el.parentNode){const w=v.querySelector('.qwrap');if(!w)return;w.prepend(el)}}
   el.querySelector('i>b').style.width=(pc*100).toFixed(1)+'%';el.querySelector('span').textContent=t('qj.l',j,p-a+1,b-a+1);el.title=t('qj.t',j,Math.round(pc*100))}
 {hookFn('renderQuran',()=>renderQuran,f=>{renderQuran=f},'post',function(){try{qjBar()}catch(e){}})}
+{hookFn('qBarUpdate',()=>qBarUpdate,f=>{qBarUpdate=f},'post',function(){try{qjBar()}catch(e){}})}
 setInterval(()=>{try{if(curView()==='quran'&&!document.hidden)qjBar()}catch(e){}},4000);
 /* 149. while you read (not full screen), the tool bars step aside; a tap on the page brings them back */
 {let y0=0,acc=0;const m=$('main');if(m)m.addEventListener('scroll',()=>{if(curView()!=='quran'||document.documentElement.classList.contains('qfs'))return;const y=m.scrollTop,dy=y-y0;y0=y;acc=(Math.sign(acc)===Math.sign(dy))?acc+dy:dy;

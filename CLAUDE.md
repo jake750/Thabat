@@ -1,7 +1,7 @@
 # Thabat (ثبات): guide for Claude
 
 Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HTML file (no framework, works from `file://`) + Android WebView shell + Windows helper.
-- Version: **3.235.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 48, bridge 16 (launcher icon = 9 `Ic_<colour>` aliases, `IconSw.java`, `dev/android/mkicons.py`).
+- Version: **3.236.0** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 48, bridge 16 (launcher icon = 9 `Ic_<colour>` aliases, `IconSw.java`, `dev/android/mkicons.py`).
 - History, design notes per release, finished lists and **rejected suggestions** are in `CLAUDE_ARCHIVE.md` — grep it, never load it whole.
 
 ## Active
@@ -36,7 +36,7 @@ Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HT
 ## Code layout
 - Source of truth: `dev/src/` (parts joined by `order.txt`). `dev/src.html` is generated; never edit it or `Thabat/Thabat.html`.
 - `dev/build.py` builds; `dev/release.py` builds, checks, packages zips + APK + setup exe, updates his copies.
-- `dev/modules/` = merged modules (latest g211). `dev/win/` helper/library scripts; `dev/mac/`; `dev/linux/` (its zip = Mac zip minus Mac launchers + `topbar/`; shares `thabat-library.py`, `thabat-helper.py`; `rpm/` built by `.github/workflows/rpm.yml` on release); `dev/android/` (shell sources, `build_win.py`); `dev/i18n/` language packs; `dev/data/` side files; `tafsir/` lives only in the packages (`dev/mktafsir.py`, 3.235).
+- `dev/modules/` = merged modules (latest g211). `dev/win/` helper/library scripts; `dev/mac/`; `dev/linux/` (its zip = Mac zip minus Mac launchers + `topbar/`; shares `thabat-library.py`, `thabat-helper.py`; `rpm/` built by `.github/workflows/rpm.yml` on release); `dev/android/` (shell sources, `build_win.py`); `dev/i18n/` language packs; `dev/data/` side files; `tafsir/` lives only in the packages (`dev/mktafsir.py`, 3.235). A new `setInterval(` needs a line in the Quran edition's `edition/timers.txt`.
 - State: global `S` in IndexedDB `thabat`/`kv` (+ quick-start copy in localStorage). Days via `day(key)`.
 - Strings: `t(key)`; every visible string goes through it.
 - PC servers: helper 47813, library 47815. Every route needs the key check and refuses web origins.

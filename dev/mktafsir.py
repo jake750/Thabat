@@ -2,6 +2,8 @@
 
   python dev/mktafsir.py tabari ar-tafsir-al-tabari --drop jalalayn            packages: Thabat-Windows.zip, Thabat-Mac.zip, android/base.apk
   python dev/mktafsir.py tabari ar-tafsir-al-tabari --into "C:/…/Thabat"       a folder that runs the app (adds tafsir/tabari/, removes nothing)
+  python dev/mktafsir.py mukhtasar quranenc:arabic_mokhtasar                    3.236: al-Mukhtasar from its publisher's channel, QuranEnc.com (its terms:
+                                                                                unchanged text, the source and its version V1.0.0 named: tfs.src.mukhtasar)
   --json DIR   the source's 114 files already on disk (<surah>.json); otherwise they are downloaded
 
 tafsir/<name>/NNN.js = TAFSIR_CB("<name>",surah,[…]): one text per ayah; a number = «same entry as ayah n» (the source repeats a
@@ -18,6 +20,9 @@ def fetch(slug, s, folder):
         return open(os.path.join(folder, f'{s}.json'), encoding='utf-8').read()
     for k in range(4):
         try:
+            if slug.startswith('quranenc:'):
+                q = urllib.request.Request(f'https://quranenc.com/api/v1/translation/sura/{slug[9:]}/{s}', headers={'User-Agent': 'Mozilla/5.0'})
+                return urllib.request.urlopen(q, timeout=60).read().decode('utf-8')
             return urllib.request.urlopen(f'https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir/{slug}/{s}.json', timeout=60).read().decode('utf-8')
         except OSError:
             if k == 3: raise
@@ -29,7 +34,8 @@ def make(name, slug, folder):
     with cf.ThreadPoolExecutor(8) as x:
         texts = list(x.map(lambda s: fetch(slug, s, folder), range(1, 115)))
     for s, tx in enumerate(texts, 1):
-        m = {x['ayah']: x['text'] for x in json.loads(tx)}
+        d = json.loads(tx)
+        m = {int(x['aya']): x['translation'] for x in d['result']} if isinstance(d, dict) else {x['ayah']: x['text'] for x in d}
         assert set(m) == set(range(1, AY[s - 1] + 1)), f'surah {s}: its ayat do not match'
         assert all(isinstance(v, str) and v.strip() for v in m.values()), f'surah {s}: an empty entry'
         arr, first = [], 1

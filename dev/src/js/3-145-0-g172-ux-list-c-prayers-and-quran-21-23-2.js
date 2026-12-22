@@ -51,7 +51,7 @@ function ux3Dur(ms){const m=Math.max(0,Math.round(ms/6e4));return m>=60?t('dur.h
   box.insertAdjacentHTML('afterbegin',`<div class="ux3pm"><b>${on}</b><span>${esc(t('ux3.pmOf',all))}</span><small>${esc(t('ux3.pmT',L().months[d0.getMonth()]))}</small></div>`)}catch(e){console.error(e)}})}
 
 /* 31. near the end of a juz' the bar says how many pages are left to the next one */
-{hookFn('qjBar',()=>qjBar,f=>{qjBar=f},'post',function(){try{const el=$('#qjBar');if(!el)return;const p=+S.quran.page||1,j=qJuzAt(p),b=(QJ[j]||605)-1,n=b-p+1;
+{hookFn('qjBar',()=>qjBar,f=>{qjBar=f},'post',function(){try{const el=$('#qjBar');if(!el)return;const p=qjPg(),j=qJuzAt(p),b=(QJ[j]||605)-1,n=b-p+1;
   let s=el.querySelector('.ux3jn');const show=j<30&&n>=1&&n<=3;el.classList.toggle('ux3near',show);
   if(!show){if(s)s.remove();return}if(!s){s=document.createElement('em');s.className='ux3jn';el.append(s)}s.textContent=t(n===1?'ux3.jn1':'ux3.jn',n,j+1)}catch(e){}})}
 

@@ -1,0 +1,42 @@
+/* ============ v3.236.0 his picks from the Quran review list ============ */
+/* 1 the tafsir sheet on the phone: one row at the top (title, source, close), the buttons at the bottom */
+.r36src,.r36bar{display:none}
+@media(max-width:700px){
+.tfsbox .sheet-head{flex-wrap:nowrap;gap:8px;padding:8px 14px}
+.tfsbox .sheet-head>.btn{display:none!important}
+.tfsbox .sheet-head .tfst{flex:1 1 0;min-width:0;order:0}.tfsbox .sheet-head #tfsClose{order:2;flex:none}
+.tfst b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tfsbox .tfst small{display:none}
+.r36src{display:inline-flex;align-items:center;gap:6px;order:1;flex:0 1 auto;min-width:0;max-width:46%;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--accent);font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer}
+.r36src span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r36src i,.r36bar i{display:inline-flex;flex:none}.r36src .uic{width:14px;height:14px}.r36src i{transform:rotate(90deg)}
+#tfsSeg{display:none}
+.r36bar{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none;padding:6px 10px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
+.r36bar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border:0;border-radius:14px;background:none;color:var(--text);font-size:14.5px;font-weight:500;font-family:inherit;cursor:pointer;transition:transform .2s var(--apm-snappy,ease),background .2s}
+.r36bar .r36s{padding:0 12px;min-width:88px}.r36bar .r36i{width:48px;color:var(--muted)}.r36bar .uic{width:20px;height:20px}
+.r36bar .r36s .uic{width:16px;height:16px}.r36bar button:active{transform:scale(.94);background:color-mix(in srgb,var(--accF) 14%,transparent)}
+.r36bar button:disabled{opacity:.35}
+html[dir=rtl] .r36bar .r36n,html[dir=ltr] .r36bar .r36p{transform:scaleX(-1)}
+/* a short tafsir keeps the bar at the bottom of the screen */
+#tfsBody{flex:1 1 auto}
+}
+.r36pop{min-width:230px}
+.r36pop button{display:flex;align-items:center;gap:10px}.r36pop button>span{flex:1;min-width:0;text-align:start}.r36pop button .uic{width:18px;height:18px;flex:none;color:var(--muted)}.r36pop button.on .uic{color:var(--accent)}
+.r36pop .r36hr{border-top:1px solid var(--line);border-radius:0 0 9px 9px}
+.r36pop .r36fs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:2px 2px 6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.r36pop .r36fs button{justify-content:center;border-radius:10px;background:var(--panel2);font-weight:600;color:var(--text)}.r36pop .r36fs b{min-width:32px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+/* 4 the turn arrows */
+@media(max-width:700px){.mushaf .qnav{transition:opacity .28s ease}html:not(.qfs) #v-quran .mushaf.r36off>.qnav{opacity:0;pointer-events:none}}
+/* 15 look-alike ayat */
+.r36lk{display:flex;flex-direction:column;gap:10px;min-width:0}.r36lk>p{margin:0}
+.r36me{padding:10px 12px;border-radius:12px;background:var(--panel2);line-height:2;max-height:24vh;overflow:auto}
+.r36ll{display:flex;flex-direction:column;gap:6px}
+.r36r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.r36r .suitem{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:start}.r36r .suitem small{color:var(--muted);font-weight:400}
+.r36r mark{background:color-mix(in srgb,var(--accF) 30%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+.r36r .btn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}.r36r .btn .uic{width:18px;height:18px}
+.r36src2{font-size:12px}
+/* settings on a wide screen: the line under a group's title stood at the far edge, away from its centred card */
+@media(min-width:701px){#v-set[data-sg=group] .sg7d{max-width:760px;margin-inline:auto}}
+/* Arabic typed in an English or Turkish search field: the word stood under the clear button (its room follows the page's side now, not the text's) */
+html[dir=ltr] input.has-srchx{padding-right:34px}html[dir=rtl] input.has-srchx{padding-left:34px}
+/* the «back to page» pill belongs to the page: it stood over the open windows (search, tafsir) */
+.qb2back{z-index:54}

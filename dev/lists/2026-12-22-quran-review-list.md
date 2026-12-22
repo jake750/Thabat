@@ -44,4 +44,4 @@ Compared with: quran.com, Baḥūth, الباحث القرآني, Ayaty, Greente
 27. ودجت الورد على شاشة الهاتف في نسخة القرآن.
 28. الضغط على يوم في خريطة سنة القراءة يفتح تفاصيله ويسمح بتصحيحه.
 
-Picks: (waiting)
+Picks (his «نفّذ الموصى به», 2026-12-22): 1 «ب», 3, 4, 6, 9, 15 shipped in Thabat 3.236.0 and Thabat Quran 4.0.0; 26 in Thabat Quran 4.0.0. The other 21 are not picked (not rejected either): offer again only if he asks.

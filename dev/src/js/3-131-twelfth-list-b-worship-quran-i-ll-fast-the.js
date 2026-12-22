@@ -54,7 +54,7 @@ function kmapOpen(){const N=604,cov=qCovered(+S.quran.page||0),rd=p=>qCovered(p)
 
 /* 12th-25: with the hizb/athman division (S.quran.div==='hizb') the reading bar follows the hizb and its eight athman */
 {hookFn('qjBar',()=>qjBar,f=>{qjBar=f},'post',function(){try{const el=$('#qjBar');if(!el)return;const on=S.quran.div==='hizb'&&typeof qAthman==='function';el.classList.toggle('qhz',on);let tk=el.querySelector('.qhzt');
-  if(!on){tk&&tk.remove();return}const p=+S.quran.page||1,h=qHizbAt(p),a=qHizbStart(h-1),b=(h<60?qHizbStart(h):605)-1,th=qThumnIdx(p)%8+1,pc=Math.max(0,Math.min(1,(p-a+1)/(b-a+1)));
+  if(!on){tk&&tk.remove();return}const p=qjPg(),h=qHizbAt(p),a=qHizbStart(h-1),b=(h<60?qHizbStart(h):605)-1,th=qThumnIdx(p)%8+1,pc=Math.max(0,Math.min(1,(p-a+1)/(b-a+1)));
   el.querySelector('i>b').style.width=(pc*100).toFixed(1)+'%';el.querySelector('span').textContent=t('qhz.l',h,th);el.title=t('qhz.t',h,th,Math.round(pc*100));
   if(!tk){tk=document.createElement('u');tk.className='qhzt';el.querySelector('i').append(tk)}tk.innerHTML=Array.from({length:7},(_,i)=>`<s style="inset-inline-start:${((i+1)/8*100).toFixed(2)}%"></s>`).join('')}catch(e){}})}
 
