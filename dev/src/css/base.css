@@ -1063,7 +1063,7 @@ html.mode-light .hm.l1{background:#b7e4c7}html.mode-light .hm.l2{background:#52b
 html.qfs .qplayer{position:fixed;bottom:14px;left:50%;transform:translateX(-50%)}
 .qst{margin-top:4px}.qstl{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px}.qstl span{color:var(--muted)}
 .qsq{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--accF) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent)}.qsq div:first-child{display:flex;flex-direction:column;gap:2px}.qsq small{font-size:11.5px;color:var(--muted)}
-.qsres{max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:6px}.qscount{font-size:12px;color:var(--muted);margin-bottom:4px}
+.qsres{max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:6px}.qscount{font-size:12px;color:var(--muted);margin-bottom:4px}#qrBack{margin-inline-end:10px}
 .qsr{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:start}.qsr b small{color:var(--muted);font-weight:400}
 .qtxs{font-family:"Q_hafs","IBM Plex Sans Arabic",serif;font-size:16px;line-height:1.9;color:var(--text);display:block}
 .b-ayah{background:var(--panel);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);overflow:hidden;cursor:move}
