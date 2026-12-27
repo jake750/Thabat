@@ -69,3 +69,4 @@
  #detail .dnfc [data-dnf]{min-width:44px;min-height:44px}#detail .dclockw .link{position:relative}#detail .dclockw .link::after{content:"";position:absolute;inset:-13px -6px}
 }
 #detail .dnfc [data-dnf]{display:inline-flex;align-items:center;justify-content:center;padding-inline:0}
+@media (max-width:700px){:is(#calPrev,#calNext,#calToday){position:relative}:is(#calPrev,#calNext,#calToday)::after{content:"";position:absolute;inset:-4px}}

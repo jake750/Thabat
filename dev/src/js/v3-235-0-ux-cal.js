@@ -210,8 +210,8 @@ hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'post',function(){if(!calWkOn(
   document.querySelectorAll('#cal .wkgi[data-ev]').forEach(el=>{const e=EVS().find(x=>x.id===el.dataset.ev);if(!e||String(e.id).startsWith('ics:')||e.rep&&e.rep!=='none')return;el.draggable=true;el.classList.add('wkdrag');
     el.ondragstart=ev=>{ev.dataTransfer.setData('text/thabat-ev',e.id+'|'+el.closest('.wkc').dataset.k);ev.dataTransfer.effectAllowed='move';el.classList.add('wkdragging')};el.ondragend=()=>el.classList.remove('wkdragging')})});
 /* PC: holding what you drag over ‹ or › turns to the next month or week, so it can be dropped there */
-{let tm=null,on=null;const stop=()=>{clearInterval(tm);tm=null;if(on)on.classList.remove('uxcdrg');on=null};
-  document.addEventListener('dragover',e=>{const b=e.target.closest&&e.target.closest('#calPrev,#calNext');if(!b){if(on)stop();return}e.preventDefault();if(on===b)return;stop();on=b;b.classList.add('uxcdrg');let n=0;tm=setInterval(()=>{if(++n>24){stop();return}b.click()},750)});
+{let tm=null,on=null;const stop=()=>{clearTimeout(tm);tm=null;if(on)on.classList.remove('uxcdrg');on=null};
+  document.addEventListener('dragover',e=>{const b=e.target.closest&&e.target.closest('#calPrev,#calNext');if(!b){if(on)stop();return}e.preventDefault();if(on===b)return;stop();on=b;b.classList.add('uxcdrg');let n=0;const go=()=>{if(++n>24){stop();return}b.click();tm=setTimeout(go,750)};tm=setTimeout(go,750)});
   ['dragend','drop'].forEach(k=>document.addEventListener(k,()=>{stop();document.documentElement.classList.remove('uxcdragging')},true));
   document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('#v-cal'))document.documentElement.classList.add('uxcdragging')})}
 /* the agenda: a day or a task goes to its day; closing an event opened from it comes back to the list, at the same place */
