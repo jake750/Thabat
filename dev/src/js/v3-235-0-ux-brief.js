@@ -229,6 +229,7 @@ uxrKeep('qtrOpen',()=>qtrOpen,f=>{qtrOpen=f});
 uxrKeep('hyrOpen',()=>hyrOpen,f=>{hyrOpen=f});
 uxrKeep('gyrOpen',()=>gyrOpen,f=>{gyrOpen=f});
 uxrKeep('openPrayMap',()=>openPrayMap,f=>{openPrayMap=f},b=>{uxrSeg(b.querySelector('.pmseg'),t('pm.t'));const m=b.querySelector('.pmap');if(m)readSoon('uxrPm',()=>{m.scrollLeft=m.scrollWidth})});
+hookFn('openMonthReview',()=>openMonthReview,f=>{openMonthReview=f},'post',function(){$$('#infoBox [data-mr]').forEach(a=>{const l=a.parentElement.querySelector('label');if(l)a.setAttribute('aria-label',l.textContent.trim())})});
 hookFn('hmReview',()=>hmReview,f=>{hmReview=f},'post',function(){const h=$('#infoBox .hmcmp');if(h){uxrSeg(h,t('crx.cmp'));h.addEventListener('click',()=>uxrSeg(h))}});
 hookFn('sm13RecLog',()=>sm13RecLog,f=>{sm13RecLog=f},'post',function(){$$('#infoBox .sm13rl li').forEach(l=>{if(l.dataset.uxrm&&S.settings.brHijri){delete l.dataset.uxrm;return}uxrBtnLike(l)})});
 hookFn('catSessOpen',()=>catSessOpen,f=>{catSessOpen=f},'post',function(){const c=$('#infoBox .cses');if(!c)return;c.querySelectorAll('.csesr').forEach(r=>uxrBtnLike(r));const h=c.querySelectorAll('.csesr[hidden]');if(h.length){c.insertAdjacentHTML('beforeend',`<button type="button" class="btn sm" id="uxrRest">${esc(t('uxr.rest',h.length))}</button>`);$('#uxrRest').onclick=()=>{h.forEach(x=>x.hidden=false);$('#uxrRest').remove();h[0].focus({preventScroll:true})}}});
