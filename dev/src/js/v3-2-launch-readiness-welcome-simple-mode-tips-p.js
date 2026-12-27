@@ -105,6 +105,6 @@ function openConflicts(){const L_=S.syConf||[];$('#infoBox').innerHTML=`<h2 styl
 function renderV38Set(){toggle($('#simpleT'),!!S.settings.simple,v=>{S.settings.simple=v;setTimeout(applySimple,0)});toggle($('#tipsT'),!S.settings.tipsOff,v=>{S.settings.tipsOff=!v});
   $('#pvBtn').onclick=openPrivacy;$('#wnBtn').onclick=openWhatsNew;$('#bugBtn').onclick=openBug;$('#hlBtn').onclick=openHealth;$('#cfBtn').onclick=openConflicts;$('#cfBtn').textContent=t('cf.t')+((S.syConf||[]).length?' ('+S.syConf.length+')':'');
   const u=$('#updUrl');u.value=S.settings.updUrl||'';u.onchange=()=>{S.settings.updUrl=u.value.trim();save()};$('#updNow').onclick=e=>uxsBusyB(e.currentTarget,updCheck(true));$('#wkBkNow').onclick=async e=>toast(await uxsBusyB(e.currentTarget,weeklyBackup(true))?t('bk.done'):t('bk.noFolder'));
-  $('#aboutV').textContent=`${t('app')} ${APP_VER} · ${t('ab.open',S.perfOpen||'?')}`}
+  $('#aboutV').textContent=`${t('app')} ${APP_VER}`;let o=$('#uxsOpen');if(!o){$('#aboutV').insertAdjacentHTML('afterend','<small id="uxsOpen"></small>');o=$('#uxsOpen')}o.textContent=S.perfOpen?t('uxs.open',(S.perfOpen/1000).toFixed(1)):''}
 {hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){try{renderV38Set()}catch(e){console.error(e)}})}
 

@@ -8570,7 +8570,12 @@
   "uxs.icN": "Takvim adı",
   "uxs.icU": "Takvim bağlantısı",
   "uxs.blk": "Engelli",
-  "uxs.blkS": "Tarayıcı engelliyor. Adresin yanındaki kilit simgesinden ya da site ayarlarından izin verin."
+  "uxs.blkS": "Tarayıcı engelliyor. Adresin yanındaki kilit simgesinden ya da site ayarlarından izin verin.",
+  "uxs.open": "{0} saniyede açılıyor",
+  "uxs.cCol": "“{0}” rengi",
+  "uxs.cSub": "“{0}” için alt kategori ekle",
+  "uxs.cDel": "“{0}” sil",
+  "uxs.cLast": "En az bir kategori gerekir."
  },
  "extra": {
   "Muslim World League": "Müslüman Dünya Birliği",

@@ -199,3 +199,15 @@ function uxsBusyB(b,p){if(!b)return Promise.resolve(p);b.disabled=true;b.classLi
 {hookFn('icsBoxPaint',()=>icsBoxPaint,f=>{icsBoxPaint=f},'post',function(){try{const b=$('#icsBox');if(!b)return;b.querySelectorAll('#icsN,#icsU').forEach(i=>{i.setAttribute('aria-label',t(i.id==='icsN'?'uxs.icN':'uxs.icU'));i.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();if(i.id==='icsN'&&!$('#icsU').value.trim())$('#icsU').focus();else $('#icsA').click()})});if(UXS.ic){const f=b.querySelector(UXS.ic);if(f)f.focus({preventScroll:true})}}catch(e){console.error(e)}})}
 /* notifications blocked in the browser: the button says so and tells where to allow them (pressing it did nothing) */
 {hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){try{const b=$('#notifBtn');if(!b||!('Notification' in window))return;const p=Notification.permission,f=b.closest('.field'),s=f&&f.querySelector('small');b.disabled=p==='granted';if(p!=='denied'){if(b._uxs&&s){s.textContent=b._uxs;b._uxs=''}return}b.textContent=t('uxs.blk');if(s&&!b._uxs){b._uxs=s.textContent;s.textContent=t('uxs.blkS')}}catch(e){}})}
+
+/* ---- categories, general, language, size ---- */
+function uxsCats(){const G=[...$$('#catEdit .catgrp')];G.forEach(g=>{const r=g.querySelector('.r'),nm=r&&r.querySelector('input.in');if(!nm)return;const n=nm.value,set=(q,k)=>{const e=r.querySelector(q);if(e)e.setAttribute('aria-label',t(k,n))};nm.setAttribute('aria-label',t('uxs.nName'));set('input[type=color]','uxs.cCol');set('[data-sub]','uxs.cSub');set('[data-del]','uxs.cDel');
+    const d=r.querySelector('[data-del]');if(d){d.disabled=G.length<2;d.title=G.length<2?t('uxs.cLast'):''}g.style.setProperty('--c',r.querySelector('input[type=color]').value);
+    g.querySelectorAll('.kid').forEach(k=>{const i=k.querySelector('input'),x=k.querySelector('button');i.setAttribute('aria-label',n+' — '+t('uxs.nName'));x.setAttribute('aria-label',t('uxs.cDel',i.value))})});
+  ['learnGoalIn','weekGoalIn'].forEach(id=>{const i=document.getElementById(id);if(i)i.placeholder='—'})}
+{hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){try{uxsCats()}catch(e){console.error(e)}})}
+/* changing the language reloads the app: it comes back to the same group instead of «Today» */
+document.addEventListener('change',e=>{if(e.target.id==='langIn')try{sessionStorage.setItem('uxsLang',JSON.stringify({g:SG.cur||'',at:Date.now()}))}catch(x){}},true);
+setTimeout(()=>{try{const s=sessionStorage.getItem('uxsLang');if(!s)return;sessionStorage.removeItem('uxsLang');const x=JSON.parse(s);if(Date.now()-x.at>3e4)return;showView('set');if(x.g){SG.cur=x.g;sgApply()}}catch(e){}},0);
+/* the size slider stays under the finger when the page changes size */
+document.addEventListener('change',e=>{const i=e.target;if(i.id!=='zoomIn')return;const y=i.getBoundingClientRect().top;setTimeout(()=>{const m=$('main');m.scrollTop+=(i.getBoundingClientRect().top-y)/(uiZoom()||1)},0)},true);

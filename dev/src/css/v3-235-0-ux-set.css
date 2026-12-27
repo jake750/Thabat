@@ -105,3 +105,13 @@ html.st-glass #sgBar.crumbs{background:color-mix(in srgb,var(--panel) 97%,var(--
 @media(max-width:700px){#setupBox .link,#setupBox .su7ch{min-width:44px;min-height:44px}#setupBox .suitem{min-height:52px}.tourx{width:44px;height:44px;top:6px;inset-inline-end:6px}.tipbar .link{min-width:44px;min-height:44px;margin:-8px}
  #v-set .bkrow .btn,#v-set #uxsEye{min-width:44px;min-height:44px}#v-set .icsdot{width:26px;height:26px;position:relative;margin:0 6px}#v-set .icsdot::after{content:"";position:absolute;inset:-9px}#v-set .icsrow .lshm{width:44px;height:44px}
 }
+
+/* ---- categories, general ---- */
+#v-set .field:has(>#langIn){padding-bottom:12px!important}#v-set #digField,#v-set #gmnRow{padding:12px 0!important}
+#v-set .lnghelp{margin:8px 0 10px}
+#uxsOpen{display:block}
+@media(max-width:700px){
+ #v-set .catedit{gap:12px}#v-set .catgrp{border:1px solid var(--line);border-inline-start:3px solid var(--c);border-radius:12px;padding:10px}
+ #v-set .catgrp .kids{margin:4px 0 0;gap:8px}#v-set .kid button{min-width:44px;min-height:44px;font-size:14px}#v-set .kid .in{width:104px;font-size:14px;min-height:42px}
+ #v-set .field small a,#v-set .syhow a{position:relative}#v-set .field small a::after,#v-set .syhow a::after{content:"";position:absolute;inset:-12px -8px}
+}
