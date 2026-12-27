@@ -27,7 +27,7 @@ function cd13PrName(k){return k==='jumua'?t('cd13.jum'):t('pr.'+k)}
 function cd13Age(e,k){try{const y=evYears(e,k);return y>0?y:0}catch(x){return 0}}
 /* 99: today's finished events faded in the day panel; 97 move all; 102 copy from Google */
 {hookFn('renderDetail',()=>renderDetail,f=>{renderDetail=f},'post',function(k){try{const box=$('#detail');if(!box)return;const tk=todayKey(),now=new Date(),nm=now.getHours()*60+now.getMinutes();
-  if(k===tk){const L_=evsOn(k);box.querySelectorAll('.evli[data-ev]').forEach(el=>{const e=L_.find(x=>x.id===el.dataset.ev);if(!e||!e.time)return;const end=cd13Min(e.end)??(cd13Min(e.time)+30);el.classList.toggle('cd13past',end<=nm)})}
+  if(k===tk){const L_=evsOn(k);box.querySelectorAll('.evli[data-ev]').forEach(el=>{const e=L_.find(x=>x.id===el.dataset.ev);if(!e||!e.time)return;const st=cd13Min(e.time),en=cd13Min(e.end),end=en==null?st+30:en<st?1440:en;el.classList.toggle('cd13past',end<=nm)})}
   box.querySelectorAll('.evli[data-ev],.evbig[data-ev]').forEach(el=>{const e=evsOn(k).find(x=>x.id===el.dataset.ev);if(!e)return;if(e.pr&&e.pr.k&&!el.querySelector('.cd13prb'))el.insertAdjacentHTML('beforeend',`<span class="cd13prb">${esc(t('cd13.after',cd13PrName(e.pr.k)))}</span>`)});
   const own=EVS().filter(e=>cd13Own(e)&&(!e.rep||e.rep==='none')&&e.date===k),row=box.querySelector('.evaddrow');
   if(row&&own.length>=1&&!$('#cd13Mv')){row.insertAdjacentHTML('beforeend',`<button class="btn sm" id="cd13Mv" title="${esc(t('cd13.mvT'))}">⇢ ${esc(t('cd13.mv',own.length))}</button>`);$('#cd13Mv').onclick=()=>cd13MoveDay(k)}

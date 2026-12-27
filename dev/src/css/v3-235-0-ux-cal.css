@@ -24,3 +24,14 @@
 .tcpg button.uxcsrc{border-style:dashed;opacity:.5}
 @media (max-width:700px){#evBox .evcols{gap:8px;justify-content:space-between}#evBox .evc{width:32px;height:32px}#evBox .evc::after{content:"";position:absolute;inset:-6px}#evBox .evtc,#evBox .evtrow .chip{min-height:40px}#evBox .chk{min-height:44px;align-items:center}#evBox .chk input{width:22px;height:22px}#evBox .evmore>summary{min-height:44px;display:flex;align-items:center}#evBox .uxchb{min-height:42px}.tcpg button{height:44px}}
 #infoModal.uxcup{z-index:61}
+/* 4. the week, its hours, the agenda and dragging */
+#cal :is(.wki,.wkgi):focus-visible,#infoBox :is(.agi,.agh):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.wki.ev{cursor:pointer}
+.wkgi.uxcs{display:flex;gap:4px;align-items:center;padding-block:0}.wkgi.uxcs time{flex:none}.wkgi.uxcs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wkgp u{position:absolute;inset-inline-end:2px;bottom:1px;text-decoration:none;font-size:9.5px;font-weight:500;line-height:1.2;color:var(--muted);pointer-events:none}
+.wkgn{transition:top .6s var(--apm-smooth)}
+.uxcdrg{outline:2px dashed var(--accent);outline-offset:2px}
+.uxcdragging .ux4card{display:none!important}
+[data-agk]{cursor:pointer}
+@media (hover:hover){#infoBox :is(.agi.ev,[data-agk]):hover{background:var(--panel2);border-radius:8px}#cal .wki.ev:hover,#cal .wkgi[data-ev]:hover{filter:brightness(1.12)}}
+@media (max-width:700px){.agi{min-height:44px;padding-inline:6px}.agh{min-height:40px;align-items:center}#cal .wki.ev{min-height:40px;justify-content:center}}

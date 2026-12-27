@@ -4,20 +4,20 @@ const m2hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padSt
 
 /* 11th-29: the week view on an hours axis (S.settings.calWkH) */
 function cwhPaint(){if(!calWkOn()||!S.settings.calWkH)return;const cols=$$('#cal .wkc[data-k]');if(!cols.length)return;const H=44;
-  const data=cols.map(c=>{const k=c.dataset.k,its=[];evsOn(k).forEach(e=>{if(e.d2&&(!e.rep||e.rep==='none'))return;const a=hm2m(e.time);if(a==null)return;const b=hm2m(e.end);its.push({a,b:b!=null&&b>a?b:a+30,tx:e.title||'',c:e.color||'',ev:e.id})});
+  const data=cols.map(c=>{const k=c.dataset.k,its=[];evsOn(k).forEach(e=>{if(e.d2&&(!e.rep||e.rep==='none'))return;const a=hm2m(e.time);if(a==null)return;const b=hm2m(e.end);its.push({a,b:b==null||b===a?a+30:b>a?b:1440,tx:e.title||'',c:e.color||'',ev:e.id})});
     ((S.days[k]||{}).tasks||[]).forEach(x=>{const a=hm2m(x.at);if(a!=null)its.push({a,b:a+(+x.est||30),tx:x.text,tk:1,done:x.done})});
     try{(typeof stuToday==='function'?stuToday(k):[]).forEach(s=>{const a=hm2m(s.a),b=hm2m(s.b);if(a!=null)its.push({a,b:b>a?b:a+45,tx:s.n,cls:1})})}catch(e){}
     let pt={};try{const T=prayerTimes(keyToDate(k));PRAYERS.forEach(p=>{const d=new Date(T[p]);pt[p]=d.getHours()*60+d.getMinutes()})}catch(e){}return{c,k,its,pt}});
   let lo=6*60,hi=23*60;data.forEach(d=>{d.its.forEach(x=>{lo=Math.min(lo,x.a);hi=Math.max(hi,Math.min(24*60,x.b))});Object.values(d.pt).forEach(v=>{lo=Math.min(lo,v-30);hi=Math.max(hi,v+30)})});lo=Math.max(0,Math.floor(lo/60)*60);hi=Math.min(24*60,Math.ceil(hi/60)*60);
   const nowM=(()=>{const n=new Date();return n.getHours()*60+n.getMinutes()})(),tk=todayKey();
   data.forEach(({c,k,its,pt},ci)=>{c.classList.add('wkhr');c.querySelectorAll('.wkl .wki').forEach(w=>{if(!w.classList.contains('mds')&&!w.classList.contains('mdm')&&!w.classList.contains('mde'))w.remove()});
-    its.sort((x,y)=>x.a-y.a||y.b-x.b);const lanes=[];its.forEach(x=>{let l=lanes.findIndex(e=>e<=x.a);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=x.b;x.l=l});const nl=Math.max(1,lanes.length);
-    let g=`<div class="wkg" style="height:${(hi-lo)/60*H}px">`;for(let m=lo;m<=hi;m+=60)g+=`<i class="wkgl" style="top:${(m-lo)/60*H}px">${ci===0?`<em>${m2hm(m).replace(/:00$/,'')}</em>`:''}</i>`;
-    Object.entries(pt).forEach(([p,v])=>{if(v>=lo&&v<=hi)g+=`<b class="wkgp" style="top:${(v-lo)/60*H}px" title="${esc(t('pr.'+p))}"></b>`});
+    its.sort((x,y)=>x.a-y.a||y.b-x.b);uxcLay(its);
+    let g=`<div class="wkg" data-lo="${lo}" style="height:${(hi-lo)/60*H}px">`;for(let m=lo;m<=hi;m+=60)g+=`<i class="wkgl" style="top:${(m-lo)/60*H}px">${ci===0||MOB.matches?`<em>${m2hm(m).replace(/:00$/,'')}</em>`:''}</i>`;
+    Object.entries(pt).forEach(([p,v])=>{if(v>=lo&&v<=hi)g+=`<b class="wkgp" style="top:${(v-lo)/60*H}px" title="${esc(t('pr.'+p)+' '+m2hm(v))}"><u>${esc(t('pr.'+p))}</u></b>`});
     if(k===tk&&nowM>=lo&&nowM<=hi)g+=`<b class="wkgn" style="top:${(nowM-lo)/60*H}px"></b>`;
-    its.forEach(x=>{const top=(x.a-lo)/60*H,h=Math.max(16,(x.b-x.a)/60*H-2);g+=`<div class="wkgi ${x.tk?'tk':''} ${x.cls?'cls':''} ${x.done?'done':''}"${x.ev?` data-ev="${esc(x.ev)}"`:''} style="top:${top}px;height:${h}px;inset-inline-start:${x.l/nl*100}%;width:calc(${100/nl}% - 2px)${x.c?`;--c:${esc(x.c)}`:''}" title="${esc(m2hm(x.a)+' '+x.tx)}"><time>${m2hm(x.a)}</time><span dir="auto">${esc(x.tx)}</span></div>`});
+    its.forEach(x=>{const top=(x.a-lo)/60*H,h=Math.max(16,(x.b-x.a)/60*H-2);g+=`<div class="wkgi ${h<34?'uxcs':''} ${x.tk?'tk':''} ${x.cls?'cls':''} ${x.done?'done':''}"${x.ev?` data-ev="${esc(x.ev)}"`:''} style="top:${top}px;height:${h}px;inset-inline-start:${x.l/x.n*100}%;width:calc(${100/x.n}% - 2px)${x.c?`;--c:${esc(x.c)}`:''}" title="${esc(m2hm(x.a)+' '+x.tx)}"><time>${m2hm(x.a)}</time><span dir="auto">${esc(x.tx)}</span></div>`});
     g+='</div>';const old=c.querySelector('.wkg');if(old)old.remove();(c.querySelector('.wkt')||c.lastElementChild).insertAdjacentHTML('beforebegin',g)});
-  $$('#cal .wkgi[data-ev]').forEach(el=>el.onclick=e=>{e.stopPropagation();openEv(el.dataset.ev)})}
+  $$('#cal .wkgi[data-ev]').forEach(el=>el.onclick=e=>{e.stopPropagation();openEv(el.dataset.ev,el.closest('.wkc').dataset.k)})}
 function cwhBtn(){const tb=$('#calTools3'),wb=$('#calWkBtn');if(!tb||!wb)return;let b=$('#calWkHBtn');if(!calWkOn()){if(b)b.remove();return}
   if(!b){wb.insertAdjacentHTML('afterend','<button class="btn sm ghost" id="calWkHBtn"></button>');b=$('#calWkHBtn');b.onclick=()=>{S.settings.calWkH=!S.settings.calWkH;save();renderCal()}}b.textContent=S.settings.calWkH?t('cwh.list'):t('cwh.hours');b.classList.toggle('on',!!S.settings.calWkH)}
 

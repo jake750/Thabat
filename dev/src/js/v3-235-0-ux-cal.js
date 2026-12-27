@@ -34,11 +34,11 @@ function uxcRefocus(f){const n=document.activeElement;if(!f||n&&n!==document.bod
 function uxcHold(){const d=$('#detail'),i=$('#dTaskIn');UXC.f=uxcFocus();UXC.sp=VKP.prep?null:uxcSpots();UXC.d=i&&i.value&&d?{k:d.dataset.k,v:i.value}:null}
 function uxcBack(){const d=$('#detail'),i=$('#dTaskIn');if(UXC.d&&i&&!i.value&&d&&d.dataset.k===UXC.d.k)i.value=UXC.d.v;UXC.d=null;uxcRefocus(UXC.f);UXC.f=null;const o=UXC.sp;UXC.sp=null;uxcGlide(o)}
 /* the first and last things a drawing does: the hooks below run outside all the others */
-hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'pre',function(){UXC.ln=null;if(UXC.n++)return;setTimeout(()=>{UXC.n=0},0);UXC.go=0;uxcSumGo();uxcHold();
+hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'pre',function(){UXC.ln=null;if(UXC.n++)return;setTimeout(()=>{UXC.n=0},0);UXC.go=0;uxcSumGo();uxcHold();{const c=$('#cal');UXC.wx=c&&c.classList.contains('calwk')&&MOB.matches?{w:c.dataset.uxw,x:c.scrollLeft}:null}
   if(VKP.prep||curView()!=='cal'){UXC.at=null;return}
   const o=UXC.at,v=UXC.at=uxcView();if(!o)return;if(o.v!==v.v)UXC.sw=1;else if(o.a!==v.a)APM.cal={d:v.a>o.a?1:-1,t:performance.now()}});
 hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'post',function(){if(--UXC.n>0)return;UXC.n=0;uxcRove();uxcBack();uxcNameSoon();
-  if(UXC.sw){UXC.sw=0;const w=$('#calSkyWrap');if(w&&!apmRM())apmAnim(w,[{opacity:0,transform:'scale(.975)'},{opacity:1,transform:'none'}],{duration:420})}});
+  if(UXC.sw){UXC.sw=0;if(calWkOn()&&S.settings.calWkH)readSoon('uxcNow',uxcToNow);const w=$('#calSkyWrap');if(w&&!apmRM())apmAnim(w,[{opacity:0,transform:'scale(.975)'},{opacity:1,transform:'none'}],{duration:420})}});
 hookFn('renderDetail',()=>renderDetail,f=>{renderDetail=f},'pre',function(){if(!UXC.n){uxcSumGo();uxcHold()}});
 hookFn('renderDetail',()=>renderDetail,f=>{renderDetail=f},'post',function(){if(!UXC.n)uxcBack()});
 
@@ -190,3 +190,31 @@ document.addEventListener('keydown',e=>{const m=$('#evModal');if(e.key==='Enter'
 /* a question asked from inside the editor stands over it */
 function uxcAsk(...a){uiAsk(...a);$('#infoModal').classList.add('uxcup')}
 hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'pre',function(){$('#infoModal').classList.remove('uxcup')});
+
+/* ---- 4. the week, its hours, the agenda and dragging ---- */
+/* things at the same time share the width; the rest of the day keeps all of it (one overlap made every event of the day narrow) */
+function uxcLay(its){let g=[],end=-1,la=[];const close=()=>{g.forEach(x=>{x.n=la.length});g=[];la=[]};
+  its.forEach(x=>{const b=Math.max(x.b,x.a+30);if(x.a>=end)close();let l=la.findIndex(e=>e<=x.a);if(l<0){l=la.length;la.push(0)}la[l]=b;x.l=l;g.push(x);end=Math.max(end,b)});close()}
+/* phone: the week stays where it was scrolled when something in it changes; another week starts at the chosen day */
+function uxcWkAt(box,cur,wk){const o=UXC.wx;UXC.wx=null;box.dataset.uxw=wk;requestAnimationFrame(()=>{if(!cur.isConnected)return;if(o&&o.w===wk){box.scrollLeft=o.x;return}
+    const b=box.getBoundingClientRect(),c=cur.getBoundingClientRect();box.scrollLeft+=(c.left+c.width/2-b.left-b.width/2)/(uiZoom()||1)})}
+/* the hours open at the time it is now (or at the day's first event), not at five in the morning */
+function uxcToNow(){const n=document.querySelector('#cal .wkgn')||document.querySelector('#cal .wkc.sel .wkgi')||document.querySelector('#cal .wkgi');if(!n)return;const y=n.getBoundingClientRect().top;if(y>innerHeight*.8)n.scrollIntoView({block:'center',behavior:apmRM()?'auto':'smooth'})}
+hookFn('ux4Week',()=>ux4Week,f=>{ux4Week=f},'post',function(){const n=document.querySelector('#cal .wkgn');if(!n)return;const d=new Date(),lo=+n.parentElement.dataset.lo||0;n.style.top=(d.getHours()*60+d.getMinutes()-lo)/60*44+'px'});
+/* a tap on an event in the week's list opens it, as it does in the hours (it only chose the day) */
+$('#cal').addEventListener('click',e=>{const i=e.target.closest('.wki.ev[data-ev]');if(!i)return;e.stopImmediatePropagation();openEv(i.dataset.ev,i.closest('.wkc').dataset.k)},true);
+hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'post',function(){if(!calWkOn())return;document.querySelectorAll('#cal .wki.ev[data-ev],#cal .wkgi[data-ev]').forEach(el=>uxcRow(el,((el.querySelector('time')||{}).textContent+' '+(el.querySelector('span')||{}).textContent).trim()));
+  if(MOB.matches)return;
+  /* PC: an event in the hours moves to another day like the one in the list */
+  document.querySelectorAll('#cal .wkgi[data-ev]').forEach(el=>{const e=EVS().find(x=>x.id===el.dataset.ev);if(!e||String(e.id).startsWith('ics:')||e.rep&&e.rep!=='none')return;el.draggable=true;el.classList.add('wkdrag');
+    el.ondragstart=ev=>{ev.dataTransfer.setData('text/thabat-ev',e.id+'|'+el.closest('.wkc').dataset.k);ev.dataTransfer.effectAllowed='move';el.classList.add('wkdragging')};el.ondragend=()=>el.classList.remove('wkdragging')})});
+/* PC: holding what you drag over ‹ or › turns to the next month or week, so it can be dropped there */
+{let tm=null,on=null;const stop=()=>{clearInterval(tm);tm=null;if(on)on.classList.remove('uxcdrg');on=null};
+  document.addEventListener('dragover',e=>{const b=e.target.closest&&e.target.closest('#calPrev,#calNext');if(!b){if(on)stop();return}e.preventDefault();if(on===b)return;stop();on=b;b.classList.add('uxcdrg');let n=0;tm=setInterval(()=>{if(++n>24){stop();return}b.click()},750)});
+  ['dragend','drop'].forEach(k=>document.addEventListener(k,()=>{stop();document.documentElement.classList.remove('uxcdragging')},true));
+  document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('#v-cal'))document.documentElement.classList.add('uxcdragging')})}
+/* the agenda: a day or a task goes to its day; closing an event opened from it comes back to the list, at the same place */
+hookFn('openAgenda',()=>openAgenda,f=>{openAgenda=f},'post',function(){const b=$('#infoBox');b.querySelectorAll('.agi.ev').forEach(el=>{uxcRow(el);const o=el.onclick;el.onclick=e=>{UXC.ag={y:(b.querySelector('.infob')||b).scrollTop,b:b.scrollTop};o.call(el,e)}});
+  b.querySelectorAll('[data-agk]').forEach(el=>{const k=el.dataset.agk;uxcRow(el);el.title=t('uxc.goDay',dayLabel(k));el.onclick=()=>{closeInfo2();if(curView()!=='cal')showView('cal');const q=keyToDate(k);calM=new Date(q.getFullYear(),q.getMonth(),1);selKey=k;renderCal()}});
+  const a=UXC.agAt;UXC.agAt=null;if(a){const i=b.querySelector('.infob');if(i)i.scrollTop=a.y;b.scrollTop=a.b}});
+new MutationObserver(()=>{if($('#evModal').classList.contains('on')||!UXC.ag)return;const a=UXC.ag;UXC.ag=null;if(document.querySelector('.modal.on'))return;UXC.agAt=a;openAgenda()}).observe($('#evModal'),{attributes:true,attributeFilter:['class']});

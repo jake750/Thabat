@@ -39,6 +39,7 @@
   ]
  },
  "strings": {
+  "uxc.goDay": "{0} gününü takvimde aç",
   "uxc.cols": "Mavi|Yeşil|Turuncu|Kırmızı|Mor|Pembe|Turkuaz|Gri",
   "uxc.hD": "Gün",
   "uxc.hM": "Hicri ay",
