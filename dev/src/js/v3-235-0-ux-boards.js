@@ -77,3 +77,106 @@ function uxnSelEnd(){if(!NSEL.on)return false;NSEL.on=false;NSEL.ids.clear();nse
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!NSEL.on||$('.modal.on')||$('#ppPop'))return;e.preventDefault();e.stopPropagation();uxnSelEnd()},true);
 {const _b=window.thabatBack;window.thabatBack=function(){if(typeof NSEL!=='undefined'&&NSEL.on&&!$('.modal.on')&&!$('#ppPop'))return uxnSelEnd();return _b?_b():false}}
 {hookFn('showView',()=>showView,f=>{showView=f},'pre',function(v){if(v!=='boards')uxnSelEnd()})}
+
+/* ============ B. the note editor ============ */
+/* 41-47: every tool writes through here, so Ctrl+Z (and the phone's undo button) can take it back. Only the part that changed is replaced; the caret moves with its text. */
+function uxnPut(ta,nv,keep){const v=ta.value;if(v===nv)return;let a=0,n=Math.min(v.length,nv.length);while(a<n&&v[a]===nv[a])a++;let e=0;while(e<n-a&&v[v.length-1-e]===nv[nv.length-1-e])e++;
+  const s0=ta.selectionStart,s1=ta.selectionEnd,ins=nv.slice(a,nv.length-e),d=nv.length-v.length,mp=p=>p<=a?p:p>=v.length-e?p+d:Math.min(p,a+ins.length);let ok=false;
+  if(!ta.hidden&&ta.offsetParent&&(!keep||document.activeElement===ta))try{ta.focus({preventScroll:true});ta.setSelectionRange(a,v.length-e);ok=ins?document.execCommand('insertText',false,ins):document.execCommand('delete')}catch(x){}
+  if(!ok||ta.value!==nv)ta.value=nv;try{ta.setSelectionRange(mp(s0),mp(s1))}catch(x){}
+  if(!ok)ta.dispatchEvent(new Event('input',{bubbles:true}))}
+const UXN_PRE=/^(\s*)(?:#{1,6} |[-*•] \[[ xX]\] |[-*•] |\d+[.)] )/;
+/* 48-52: H, • and ☑ go on and off and work on every selected line; B takes its stars off again and works on the word under the caret */
+function mdApply(k){const ta=$('#neBody');if(!ta)return;const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;
+  if(k==='h'||k==='li'||k==='chk'){const ls=v.lastIndexOf('\n',a-1)+1,e0=b>a&&v[b-1]==='\n'?b-1:b,x=v.indexOf('\n',e0),le=x<0?v.length:x,L_=v.slice(ls,le).split('\n');
+    const has={h:/^\s*#{1,6} /,li:/^\s*[-*•] (?!\[[ xX]\] )/,chk:/^\s*[-*•] \[[ xX]\] /}[k],p={h:'## ',li:'- ',chk:'- [ ] '}[k],full=L_.filter(l=>l.trim()),off=full.length&&full.every(l=>has.test(l));
+    const out=L_.map(l=>L_.length>1&&!l.trim()?l:off?l.replace(UXN_PRE,'$1'):has.test(l)?l:(/^\s*/.exec(l)[0])+p+l.replace(UXN_PRE,'$1').trimStart()),tx=out.join('\n');uxnPut(ta,v.slice(0,ls)+tx+v.slice(le));
+    if(a===b){const c=Math.max(ls,a+out[0].length-L_[0].length);ta.setSelectionRange(c,c)}else ta.setSelectionRange(ls,ls+tx.length)}
+  else if(k==='b'){let s=a,e=b;const W=/[\p{L}\p{M}\p{N}_]/u;if(s===e){while(s>0&&W.test(v[s-1]))s--;while(e<v.length&&W.test(v[e]))e++}const sel=v.slice(s,e),c=a-s;
+    if(v.slice(s-2,s)==='**'&&v.slice(e,e+2)==='**'){uxnPut(ta,v.slice(0,s-2)+sel+v.slice(e+2));ta.setSelectionRange(a===b?a-2:s-2,a===b?a-2:e-2)}
+    else if(/^\*\*[^*]+\*\*$/.test(sel)){uxnPut(ta,v.slice(0,s)+sel.slice(2,-2)+v.slice(e));ta.setSelectionRange(s,e-4)}
+    else if(sel.includes('\n')){const o=sel.split('\n').map(l=>l.trim()?l.replace(/^(\s*(?:#{1,6} |[-*•] \[[ xX]\] |[-*•] |\d+[.)] |> )?)(.*?)(\s*)$/,(m,p,t_,z)=>t_?p+'**'+t_+'**'+z:m):l).join('\n');uxnPut(ta,v.slice(0,s)+o+v.slice(e));ta.setSelectionRange(s,s+o.length)}
+    else{uxnPut(ta,v.slice(0,s)+'**'+sel+'**'+v.slice(e));if(a===b)ta.setSelectionRange(s+2+c,s+2+c);else ta.setSelectionRange(s+2,e+2)}}
+  else{const [l,r]=k==='link'?['[[',']]']:k==='tag'?['#','']:['',''];if(!l)return;uxnPut(ta,v.slice(0,a)+l+v.slice(a,b)+r+v.slice(b));ta.setSelectionRange(a+l.length,b+l.length)}
+  ta.focus();neRead()}
+/* 58, 59: a note written in Arabic keeps every line on the right, «- [x]» and «| --- |» too; a note with whole lines in Latin letters stays line by line */
+const UXN_RTL=/[֐-ࣿיִ-﷿ﹰ-ﻼ]/,UXN_LTR=/[A-Za-zÀ-ɏЀ-ӿ]/;
+function uxnStrip(l){return l.replace(/^\s*(?:[-*•] \[[ xX]\] ?|[-*•] |#{1,6} |\d+[.)] |> ?)/,'').replace(/https?:\/\/\S+/g,'').replace(/\]\([^)]*\)/g,']').replace(/`[^`]*`/g,'')}
+function uxnDirOf(tx){let r=0,l=0;for(const x of String(tx||'').split('\n')){const m=/[A-Za-zÀ-ɏЀ-ӿ֐-ࣿיִ-﷿ﹰ-ﻼ]/.exec(uxnStrip(x));if(m)UXN_RTL.test(m[0])?r++:l++}return{r,l}}
+function uxnEdDir(){const ta=$('#neBody');if(!ta)return;const d=uxnDirOf(ta.value),w=d.r&&!d.l?'rtl':'auto';if(ta.getAttribute('dir')!==w)ta.setAttribute('dir',w)}
+/* 53: undo and redo on the phone */
+function uxnUndoPaint(){try{const u=$('#uxnUn'),r=$('#uxnRe');if(!u)return;const ta=$('#neBody'),on=document.activeElement===ta;if(on){u.disabled=!document.queryCommandEnabled('undo');r.disabled=!document.queryCommandEnabled('redo')}}catch(e){}}
+/* 60, 75: pictures are added with a sign of waiting; files can be dropped on the editor */
+async function uxnAddImgs(files){files=[...files].filter(f=>/^image\//.test(f.type)||/\.(hei[cf]|jpe?g|png|gif|webp|bmp|avif)$/i.test(f.name));if(!files.length||!NE||UXN.imgs)return;neRead();const n=NE,add=$('#neImgs .neadd');UXN.imgs=1;if(add)add.classList.add('uxnbusy');let bad=0,heic=0;
+  try{for(const f of files){try{const d=await shrinkImage(f),id=uid();await idbSet('nimg:'+id,d);nImgMem[id]=d;if(NE!==n){idbSet('nimg:'+id,null);continue}n.imgs.push(id);n._added.push(id)}catch(x){bad++;if(x&&x.message==='heic')heic++}}}finally{UXN.imgs=0}
+  if(bad)toast(t(heic?'notes.imgHeic':'notes.imgErr'));if(NE!==n)return;uxnKeepEd(()=>{if(!n._view)neRead();renderNoteEd()})}
+/* the editor is drawn again without losing the caret and the place */
+function uxnKeepEd(fn){const ta=$('#neBody'),on=ta&&document.activeElement===ta,s=ta&&[ta.selectionStart,ta.selectionEnd],bx=$('#noteBox'),y=bx?bx.scrollTop:0;fn();const t2=$('#neBody');if(bx)bx.scrollTop=y;if(t2&&s)try{t2.setSelectionRange(s[0],s[1]);if(on)t2.focus({preventScroll:true})}catch(e){}}
+/* a toast whose offer ends with the note it belongs to */
+function uxnOffer(msg,label,fn){toastAct(msg,label,fn);const l=[...document.querySelectorAll('#toasts .toast.act')].pop();if(l)(UXN.offers||(UXN.offers=[])).push(l)}
+{hookFn('renderNoteEd',()=>renderNoteEd,f=>{renderNoteEd=f},'post',function(){try{const box=$('#noteBox'),ta=$('#neBody');if(!box||!ta||!NE)return;const n=NE;
+  uxnEdDir();ta.addEventListener('input',()=>{uxnEdDir();uxnUndoPaint()});
+  const day=$('#neDay');if(day)day.setAttribute('aria-label',t('uxn.day'));const ti=$('#neTitle');if(ti)ti.setAttribute('aria-label',t('notes.titlePh'));ta.setAttribute('aria-label',t('notes.bodyPh'));
+  /* 53 */
+  if(MOB.matches&&!$('#uxnUn')){const m=$('#neMode');if(m){m.insertAdjacentHTML('afterend',`<span class="uxnur"><button type="button" class="btn sm ghost" id="uxnUn" aria-label="${esc(t('undo'))}" title="${esc(t('undo'))}" disabled><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="btn sm ghost" id="uxnRe" aria-label="${esc(t('uxn.redo'))}" title="${esc(t('uxn.redo'))}" disabled><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></span>`);
+    [['#uxnUn','undo'],['#uxnRe','redo']].forEach(([q,c])=>{$(q).onclick=()=>{ta.focus({preventScroll:true});document.execCommand(c);neRead();uxnUndoPaint()}})}}
+  /* 68: pressing a tool leaves the keyboard open */
+  const tl=box.querySelector('.netools');if(tl)tl.addEventListener('mousedown',e=>{if(document.activeElement===ta&&e.target.closest('.netb button,.uxnur button'))e.preventDefault()});
+  /* 62 */
+  const ic=(q,nm,emo)=>{const b=$(q);if(b&&!b.dataset.uxi){b.dataset.uxi=1;b.innerHTML=uicSvg(nm,emo)}};ic('#neToTask','target','🎯');ic('#neImg','camera','📸');
+  /* 56, 57 */
+  box.querySelectorAll('#neImgs .neimg').forEach(el=>{const i=+el.dataset.i,id=n.imgs[i],b=el.querySelector('[data-del]');if(b)b.onclick=e=>{e.preventDefault();uxnKeepEd(()=>{if(!n._view)neRead();n.imgs.splice(i,1);renderNoteEd()});uxnOffer(t('uxn.imgDel'),t('undo'),()=>{if(NE!==n)return;uxnKeepEd(()=>{if(!n._view)neRead();n.imgs.splice(Math.min(i,n.imgs.length),0,id);renderNoteEd()})})}});
+  const nf=$('#neFile');if(nf)nf.onchange=e=>{const f=[...e.target.files];e.target.value='';uxnAddImgs(f)};
+  /* 72 */
+  const sp=box.querySelector('.neft .nesp');if(sp&&!$('#uxnSv'))sp.innerHTML='<small id="uxnSv" role="status"></small>';
+  if(!UXN.dropped){UXN.dropped=1;const F=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');box.addEventListener('dragover',e=>{if(F(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';box.classList.add('uxndrop')}});box.addEventListener('dragleave',e=>{if(!box.contains(e.relatedTarget))box.classList.remove('uxndrop')});
+    box.addEventListener('drop',e=>{box.classList.remove('uxndrop');if(F(e)){e.preventDefault();e.stopPropagation();uxnAddImgs(e.dataTransfer.files)}})}
+}catch(e){console.error(e)}})}
+function uxnAudDel(i){const n=NE,x=n&&n.auds[i];if(!x)return;n.auds.splice(i,1);neRenderAuds();uxnOffer(t('uxn.audDel'),t('undo'),()=>{if(NE!==n)return;n.auds.splice(Math.min(i,n.auds.length),0,x);neRenderAuds()})}
+document.addEventListener('selectionchange',()=>{if(NE&&document.activeElement&&document.activeElement.id==='neBody')uxnUndoPaint()});
+/* 72, 74: the draft is saved while writing: it says so; Ctrl+S saves it now instead of opening the browser's window */
+{hookFn('ndrSave',()=>ndrSave,f=>{ndrSave=f},'post',function(){const s=$('#uxnSv');if(!s||!NE)return;s.textContent=t('uxn.draft');clearTimeout(UXN.sv);UXN.sv=setTimeout(()=>{const x=$('#uxnSv');if(x)x.textContent=''},2600)})}
+window.addEventListener('keydown',e=>{if(!NE||!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||(e.code!=='KeyS'&&e.key.toLowerCase()!=='s')||!$('#noteModal.on'))return;e.preventDefault();e.stopPropagation();ndrSave()},true);
+/* 55: «cancel» after writing offers the text back (its pictures and voice clips too) */
+function uxnNote(n){return JSON.stringify([n.title,String(n.body||'').replace(/\s+$/,''),n.imgs,(n.auds||[]).map(a=>a.id),n.day])}
+{hookFn('openNote',()=>openNote,f=>{openNote=f},'post',function(){if(NE)NE._uxn0=uxnNote(NE)})}
+{const _c=closeNote;closeNote=function(saveIt){let R=null;try{if(NE){if(!NE._view)neRead();(UXN.offers||[]).forEach(x=>x.remove());UXN.offers=[];
+    if(!saveIt&&NE._uxn0&&uxnNote(NE)!==NE._uxn0&&(NE.title.trim()||NE.body.trim()||NE.imgs.length||(NE.auds||[]).length)){R={n:JSON.parse(JSON.stringify(NE)),im:{},au:[]};(NE._added||[]).forEach(i=>{if(nImgMem[i])R.im[i]=nImgMem[i]});(NE._addedA||[]).forEach(i=>R.au.push(idbGet('naud:'+i).then(b=>[i,b]).catch(()=>[i,null])))}}}catch(e){console.error(e)}
+  const r=_c.apply(this,arguments);
+  if(R)toastAct(t('uxn.canceled'),t('uxn.restore'),async()=>{for(const i in R.im){nImgMem[i]=R.im[i];await idbSet('nimg:'+i,R.im[i])}for(const [i,b] of await Promise.all(R.au))if(b)await idbSet('naud:'+i,b);
+    if(NE)closeNote(true);const o=NOTES().find(x=>x.id===R.n.id),go=()=>{openNote(o?o.id:null,R.n.day);if(!NE)return;const z=NE._uxn0;Object.assign(NE,R.n);NE._uxn0=z;renderNoteEd()};if(o&&o.lock&&!notesUnlocked())pinAsk('check',go);else go()},12000);return r}}
+
+/* ============ C. the reading view, tables and links ============ */
+document.addEventListener('change',e=>{const c=e.target;if(c&&c.matches&&c.matches('#nePrev input[data-ln]'))UXN.ln=c.dataset.ln},true);
+function uxnRead(){const pv=$('#nePrev');if(!pv||pv.hidden||!NE)return;
+  const d=uxnDirOf(NE.body);pv.dir=d.r+d.l?(d.r>=d.l?'rtl':'ltr'):document.documentElement.dir;
+  pv.querySelectorAll('blockquote[dir=auto],[data-l][dir=auto]').forEach(x=>x.removeAttribute('dir'));
+  pv.querySelectorAll('.nchk input[data-ln]').forEach(c=>{const s=c.parentElement.querySelector(':scope>span:not(.ndh)');c.setAttribute('aria-label',s&&s.textContent.trim()||t('uxn.task'))});
+  /* 79, 80 */
+  if(UXN.ln!=null){const c=pv.querySelector(`input[data-ln="${UXN.ln}"]`);UXN.ln=null;if(c){c.focus({preventScroll:true});const li=c.closest('li');if(c.checked&&li&&!uxnRM()){li.classList.add('uxntick');setTimeout(()=>li.classList.remove('uxntick'),600)}}}
+  /* 82, 83 */
+  pv.querySelectorAll('.nfd').forEach(h=>{if(h.closest('.nsync'))return;uxnKey(h);h.setAttribute('aria-expanded',!h.classList.contains('nfdx'));if(h._uxf)return;h._uxf=1;
+    h.addEventListener('click',()=>{const was=new Set(pv.querySelectorAll('.nfdh'));setTimeout(()=>{h.setAttribute('aria-expanded',!h.classList.contains('nfdx'));let i=0;was.forEach(x=>{if(!x.classList.contains('nfdh')&&i<24)uxnMove(x,[{transform:'translateY(-8px)',opacity:0},{transform:'none',opacity:1}],180+i++*14)})},0)},true)});
+  /* 85, 86 */
+  const T=new Set(NOTES().map(n=>(n.title||'').trim().toLowerCase()));
+  pv.querySelectorAll('.nlink,.ntag').forEach(a=>{uxnKey(a);a.setAttribute('role','link');if(a.dataset.nl!=null&&a.classList.contains('nlink')){const k=a.dataset.nl.split('|')[0].split('#')[0].trim().toLowerCase(),miss=!!k&&!T.has(k);a.classList.toggle('uxnmiss',miss);if(miss)a.title=t('uxn.willMake')}});
+  /* 89 */
+  pv.querySelectorAll('.ntblw').forEach(w=>{const f=()=>{const m=w.scrollWidth-w.clientWidth,x=Math.abs(w.scrollLeft);w.classList.toggle('uxnL',m>4&&(pv.dir==='rtl'?x<m-4:x>4));w.classList.toggle('uxnR',m>4&&(pv.dir==='rtl'?x>4:x<m-4))};if(!w._uxs){w._uxs=1;w.addEventListener('scroll',f,{passive:true})}readSoon('uxnTb'+[...pv.querySelectorAll('.ntblw')].indexOf(w),f)});
+  /* 90 */
+  pv.querySelectorAll('img').forEach(i=>{if(i.onclick||i.dataset.img||i.classList.contains('nimgl'))uxnKey(i,t('lb.view'))});
+  /* 92 */
+  const em=pv.querySelector(':scope>.empty');if(em&&!NE.lock){em.classList.add('uxntap');uxnKey(em);em.onclick=()=>uxnEditAt(0)}}
+function uxnEditAt(ln){const b=$('#neMode [data-m="edit"]');if(!b)return;b.click();const ta=$('#neBody');if(!ta)return;const L_=ta.value.split('\n');let p=0;for(let i=0;i<ln&&i<L_.length;i++)p+=L_[i].length+1;p+=(L_[ln]||'').length;ta.focus();ta.setSelectionRange(p,p);setTimeout(()=>{try{kbKeep()}catch(e){}},60)}
+{hookFn('neShowMode',()=>neShowMode,f=>{neShowMode=f},'post',function(){try{uxnRead();$('#noteBox').classList.toggle('uxnview',!!(NE&&NE._view));setTimeout(uxnRead,30)}catch(e){console.error(e)}})}
+/* 91: on the phone two taps on a paragraph open the editor on that line (the PC keeps two clicks for choosing a word) */
+document.addEventListener('dblclick',e=>{if(!MOB.matches||!NE||NE.lock)return;const el=e.target.closest&&e.target.closest('#nePrev [data-l]');if(!el||e.target.closest('a,button,input,img,table,.nlink,.ntag,.nfd,.ndh'))return;e.preventDefault();const s=getSelection();if(s)s.removeAllRanges();uxnEditAt(+el.dataset.l)});
+/* 87: a note opened from a link in another one has a way back */
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#nePrev .nlink');if(a&&NE)UXN.jump=[...(NE._trail||[]),NE.id]},true);
+function uxnBackBar(){const bx=$('#noteBox');if(!bx||!NE||!NE._trail||!NE._trail.length||$('#uxnBack'))return;const id=NE._trail[NE._trail.length-1],n=NOTES().find(x=>x.id===id);if(!n)return;const b=document.createElement('button');b.type='button';b.id='uxnBack';b.className='btn sm ghost uxnback';
+  b.innerHTML=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span dir="auto">${esc(t('uxn.backTo',n.title||t('notes.untitled')))}</span>`;
+  b.onclick=()=>{const tr=NE._trail.slice(0,-1);closeNote(true);UXN.jump=tr;openNote(id)};bx.prepend(b)}
+{hookFn('openNote',()=>openNote,f=>{openNote=f},'post',function(){const j=UXN.jump;UXN.jump=null;if(NE&&j&&j.length&&j[j.length-1]!==NE.id){NE._trail=j;uxnBackBar()}})}
+{hookFn('renderNoteEd',()=>renderNoteEd,f=>{renderNoteEd=f},'post',function(){try{uxnBackBar()}catch(e){}})}
+/* 63: the highlight colours and the note's own colours are read by name */
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#nteHlB,.ntbmenu [data-i]'))setTimeout(()=>uxnColNames($('#ppPop')),0)});
+{hookFn('nteMenu',()=>nteMenu,f=>{nteMenu=f},'post',function(){uxnColNames($('#ppPop'))})}

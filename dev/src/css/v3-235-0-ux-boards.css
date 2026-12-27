@@ -38,3 +38,43 @@ html.nsel-on #notesWrap{padding-bottom:70px}
   .selbar .btn{min-height:44px;min-width:44px;padding-inline:12px}
   #nselBar{left:12px;right:12px;transform:none;max-width:none;gap:6px}
 }
+
+/* B. the note editor */
+#noteBox .netb [hidden],#noteBox.uxnview :is(.uxnur,.netb [data-md],.netb [data-nl],#ntvB,#ntbB){display:none!important}
+/* the contents stand in the empty side of the window (a later «relative» had put them back above the text) and follow the scroll */
+#noteBox .netoc.side{position:absolute;z-index:3}
+#noteBox :is(.netb .btn,#neMode button,.ntoch,.ntocl button,.neact button,#nicB,#nteFd,.neft .btn,.uxnback):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.uxnur{display:inline-flex;gap:4px;margin-inline-start:auto}.uxnur .btn{display:grid;place-items:center;transition:opacity .15s}.uxnur .btn:disabled{opacity:.32}
+.neft .nesp{min-width:0;text-align:center}#uxnSv{font-size:12px;color:var(--muted)}
+.neadd.uxnbusy{pointer-events:none;color:transparent;position:relative}.neadd.uxnbusy::after{content:"";position:absolute;inset:0;margin:auto;width:24px;height:24px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);animation:uxnspin .8s linear infinite}
+@keyframes uxnspin{to{transform:rotate(1turn)}}
+#noteBox.uxndrop{outline:2px dashed var(--accent);outline-offset:-8px}
+.uxnback{display:inline-flex;align-items:center;gap:6px;max-width:100%;margin-bottom:8px;color:var(--accent)}.uxnback span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}html[dir=rtl] .uxnback svg{transform:scaleX(-1)}
+@media (max-width:700px){
+  #noteBox .netools{gap:8px}#noteBox .netb.ntbmob{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;gap:5px;padding:2px;margin:-2px}#noteBox .netb.ntbmob::-webkit-scrollbar{display:none}
+  #noteBox .netb .btn{min-height:44px;min-width:44px;flex:none;font-size:14px;justify-content:center}#noteBox .netb .ntbmore{min-width:0;padding-inline:9px}
+  #noteBox .uxnur .btn{min-width:44px;min-height:44px;padding:0}
+  #neMode.ux5tabs button{min-height:44px;min-width:78px;padding-inline:10px}
+  #noteBox #nicB,#noteBox #nteFd,#noteBox .ntoch,#noteBox .ntocl button{min-height:44px}#noteBox #nicB{min-width:44px}
+  #noteBox .neact{overflow:visible}#noteBox .neact [data-del]{position:relative}#noteBox .neact [data-del]::after{content:"";position:absolute;inset:-10px}
+  #noteBox .neimgs:not(:has(.neimg)) .neadd{width:100%;height:46px;flex-direction:row;gap:8px}#noteBox .neimgs:not(:has(.neimg)) .neadd b{font-size:20px}
+  #noteBox .neft{position:sticky;bottom:-14px;z-index:4;margin:0 -14px -14px;padding:8px 14px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+  #noteBox .neft .btn{min-height:44px;min-width:64px}
+}
+/* C. the reading view, tables and links */
+#nePrev [data-l]:not(li),#nePrev li>span:not(.ndh),#nePrev .ntbl :is(td,th){unicode-bidi:plaintext;text-align:start}
+#nePrev{padding-inline-start:24px;overflow-x:clip}#nePrev .ndh{inset-inline-start:-21px;unicode-bidi:isolate}#nePrev ul.nchk li[data-l]>.ndh{inset-inline-start:-23px}#nePrev :is(ul:not(.nchk),ol) li[data-l]>.ndh{inset-inline-start:-42px}
+#nePrev .nchk li{padding-block:2px}#nePrev .nchk input{position:relative;width:20px;height:20px;margin-top:5px;cursor:pointer}
+#nePrev .uxntick input{animation:uxnpop .38s cubic-bezier(.3,1.6,.5,1)}#nePrev .uxntick>span:not(.ndh){animation:uxnstrike .45s ease-out}
+@keyframes uxnpop{0%{transform:scale(.7)}55%{transform:scale(1.22)}100%{transform:none}}
+@keyframes uxnstrike{0%{text-decoration-color:transparent;color:var(--text)}100%{text-decoration-color:currentColor}}
+#nePrev :is(.nlink,.ntag,.nfd,input,a,img,.n14hl,th,.empty):focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+#nePrev .nlink.uxnmiss{text-decoration-style:dashed;opacity:.75}
+#nePrev .empty.uxntap{cursor:text;min-height:120px;display:grid;place-items:center}
+#nePrev .ntblw{--uf:22px}#nePrev .ntblw.uxnL{-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--uf));mask-image:linear-gradient(to right,transparent,#000 var(--uf))}#nePrev .ntblw.uxnR{-webkit-mask-image:linear-gradient(to left,transparent,#000 var(--uf));mask-image:linear-gradient(to left,transparent,#000 var(--uf))}#nePrev .ntblw.uxnL.uxnR{-webkit-mask-image:linear-gradient(to right,transparent,#000 var(--uf),#000 calc(100% - var(--uf)),transparent);mask-image:linear-gradient(to right,transparent,#000 var(--uf),#000 calc(100% - var(--uf)),transparent)}
+@media (max-width:700px){
+  #nePrev .nchk li{padding-block:7px}#nePrev .nchk input{width:22px;height:22px;margin-top:4px}#nePrev .nchk input::after{content:"";position:absolute;inset:-11px}
+  #nePrev .n14hl{width:34px;height:34px;position:relative;z-index:1}#nePrev .n14hl::after{content:"";position:absolute;inset:-5px}
+  #nePrev :is(.nlink,.ntag),#nePrev a[href]{padding-block:9px}
+  #nePrev .ntbl th{height:44px}
+}

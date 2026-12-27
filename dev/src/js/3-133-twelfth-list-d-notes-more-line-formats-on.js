@@ -4,7 +4,7 @@
 function nlnApply(kind){const ta=$('#neBody');if(!ta)return;const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd,ls=v.lastIndexOf('\n',a-1)+1,le=(()=>{const i=v.indexOf('\n',Math.max(a,b-(b>a&&v[b-1]==='\n'?1:0)));return i<0?v.length:i})();
   const strip=s=>s.replace(/^(\s*)(#{1,6}\s+|[-*•]\s+\[[ xX]\]\s+|[-*•]\s+|\d+[.)]\s+|>\s?)/,'$1');let n=0;
   const out=v.slice(ls,le).split('\n').map(l=>{const s=strip(l);if(kind==='ol')return`${++n}. ${s}`;if(kind==='q')return`> ${s}`;return s}).join('\n');
-  ta.value=v.slice(0,ls)+out+v.slice(le);ta.selectionStart=ls;ta.selectionEnd=ls+out.length;ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}
+  uxnPut(ta,v.slice(0,ls)+out+v.slice(le));ta.selectionStart=ls;ta.selectionEnd=ls+out.length;ta.focus()}
 {hookFn('renderNoteEd',()=>renderNoteEd,f=>{renderNoteEd=f},'post',function(){try{const li=$('.netb [data-md="li"]');if(!li||$('.netb [data-nl]'))return;
   li.insertAdjacentHTML('afterend',[['ol','1.'],['q','❝'],['p','¶']].map(([k,l])=>`<button class="btn sm ghost" data-nl="${k}" title="${esc(t('nln.'+k))}">${l}</button>`).join(''));
   $$('.netb [data-nl]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>nlnApply(b.dataset.nl)});

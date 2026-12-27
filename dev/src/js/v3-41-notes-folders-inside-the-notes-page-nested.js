@@ -79,7 +79,7 @@ const NTE_WL=new Set(['id','title','body','day','imgs','created','updated','ay',
 /* ---- editor: folder chip, «⋯» menu, highlight colours, word count, contents ---- */
 function nteFdPaint(){const b=$('#nteFd');if(!b||!NE)return;const f=nfGet(NE.fd);b.innerHTML=f?`<span class="nfpdot" style="${nfSwatch(f)}"></span><span dir="auto">${esc(f.n)}</span>`:`📁 <span>${t('nfd.none')}</span>`;b.title=t('nfd.mvNote');try{uicPass&&uicPass(b)}catch(e){}}
 const NTE_HL=[['','#f5d76e'],['g','#8fd9a8'],['b','#8cc0f5'],['r','#f39a9a'],['p','#c9a7f2']];
-function nteHl(c){const ta=$('#neBody');if(!ta||ta.hidden)return;const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;if(a===b){toast(t('nte.selFirst'));return}const l='=='+(c?'{'+c+'}':''),nv=v.slice(0,a)+l+v.slice(a,b)+'=='+v.slice(b);ta.value=nv;ta.focus();ta.setSelectionRange(a+l.length,b+l.length);neRead();nteLive()}
+function nteHl(c){const ta=$('#neBody');if(!ta||ta.hidden)return;const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;if(a===b){toast(t('nte.selFirst'));return}const l='=='+(c?'{'+c+'}':''),nv=v.slice(0,a)+l+v.slice(a,b)+'=='+v.slice(b);uxnPut(ta,nv);ta.focus();ta.setSelectionRange(a+l.length,b+l.length);neRead();nteLive()}
 function nteWords(s){return(String(s||'').replace(/thabat-book:[^)]*/g,'').replace(/[#*>=`\[\]{}()_~|-]/g,' ').match(/[\p{L}\p{N}]+/gu)||[]).length}
 function nteHeads(s){const out=[];String(s||'').split('\n').forEach((l,i)=>{const m=l.match(/^(#{1,3}) (.*)$/);if(m&&m[2].trim())out.push({i,lv:m[1].length,t:m[2].trim()})});return out}
 function nteLive(){if(!NE)return;const ta=$('#neBody'),body=ta&&!ta.hidden?ta.value:NE.body;const wc=$('#nteWc');if(wc){const w=nteWords(body);wc.textContent=w?t('nte.wc',w,Math.max(1,Math.round(w/200))):''}nteToc(body)}
@@ -111,7 +111,7 @@ function nteBkPick(){const L_=(()=>{try{return bkAll()}catch(e){return[]}})();if
   const sel=$('#nteBk'),pg=$('#ntePg');sel.onchange=()=>{try{const r=(S.lib&&S.lib.bk||{})[sel.value];pg.value=r&&r.pg||1}catch(e){}};
   const ok=$('#infoX');ok.textContent=t('nte.bkIns');ok.onclick=()=>{const b=L_.find(x=>x.key===sel.value),n=Math.max(1,parseInt(pg.value)||1);$('#infoModal').classList.remove('on');if(!b||!NE)return;
     const lab=String(b.n||'').replace(/\.pdf$/i,'').replace(/[\[\]]/g,'')+' · '+t('nte.pgS')+' '+n,ins=`[📖 ${lab}](thabat-book:${b.key}#${n})`;
-    if(ta&&!ta.hidden){const v=ta.value,a=at==null?v.length:at;ta.value=v.slice(0,a)+ins+v.slice(a);neRead();ta.focus();ta.setSelectionRange(a+ins.length,a+ins.length)}else{NE.body=String(NE.body||'').replace(/\s*$/,'')+'\n'+ins;try{neShowMode()}catch(e){}}nteLive()}}
+    if(ta&&!ta.hidden){const v=ta.value,a=at==null?v.length:at;uxnPut(ta,v.slice(0,a)+ins+v.slice(a));neRead();ta.focus();ta.setSelectionRange(a+ins.length,a+ins.length)}else{NE.body=String(NE.body||'').replace(/\s*$/,'')+'\n'+ins;try{neShowMode()}catch(e){}}nteLive()}}
 async function nteBkOpen(key,pg){const b=(()=>{try{return bkAll().find(x=>x.key===key)}catch(e){return null}})();if(!b){toast(t('lb.off'));return}if(NE)closeNote(true);try{await bkOpen(b)}catch(e){console.error(e);return}
   let k=0;const go=()=>{if(BK.key&&BK.pages.length>=pg){bkGoPage(pg);return}if(++k<60)setTimeout(go,200)};go()}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.nbk[data-bk]');if(!a)return;e.preventDefault();e.stopPropagation();nteBkOpen(a.dataset.bk,+a.dataset.pg||1)},true);

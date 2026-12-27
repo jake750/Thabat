@@ -52,7 +52,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='neFile'&&NE&&
 
 /* 7: move a paragraph — Alt+↑/↓ in the editor moves the lines under the cursor; in the reading view a ⠿ handle drags a block (a line, a list item, a quote, a code block, a foldable list) */
 function nMoveLines(a,b,to){if(!NE)return false;const ta=$('#neBody');const L_=(ta?ta.value:NE.body).split('\n');if(a<0||b>=L_.length||to>=a&&to<=b+1)return false;
-  const blk=L_.splice(a,b-a+1);const t2=to>b?to-blk.length:to;L_.splice(t2,0,...blk);NE.body=L_.join('\n');if(ta)ta.value=NE.body;return t2}
+  const blk=L_.splice(a,b-a+1);const t2=to>b?to-blk.length:to;L_.splice(t2,0,...blk);NE.body=L_.join('\n');if(ta)uxnPut(ta,NE.body);return t2}
 document.addEventListener('keydown',e=>{const ta=e.target;if(!ta||ta.id!=='neBody'||!e.altKey||e.ctrlKey||e.metaKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();
   const v=ta.value,s=ta.selectionStart,en=ta.selectionEnd,a=v.slice(0,s).split('\n').length-1,b=v.slice(0,Math.max(s,en-(en>s&&v[en-1]==='\n'?1:0))).split('\n').length-1,L_=v.split('\n');
   const up=e.key==='ArrowUp';if(up&&a===0||!up&&b>=L_.length-1)return;const st=s-(v.lastIndexOf('\n',s-1)+1);
