@@ -124,7 +124,7 @@ function apmLbFly(open){const img=$('#lbImg');if(!img||!LB.w)return null;const R
   const kf=open?[{transform:from,opacity:R?1:0},{transform:end,opacity:1}]:[{transform:end,opacity:1},{transform:from,opacity:0}];
   return apmAnim(img,kf,open?{duration:560}:{duration:300,easing:APM.out,fill:'forwards'})}
 {const _c=lbClose;lbClose=function(...a){const lb=$('#lbox');if(!lb||!lb.classList.contains('on')||apmRM()||lb.classList.contains('apmclosing')||!LB.w)return _c.apply(this,a);
-  lb.classList.add('apmclosing');apmLbFly(false);apmAnim(lb,[{backgroundColor:'#050506'},{backgroundColor:'rgba(5,5,6,0)'}],{duration:300,easing:APM.out,fill:'forwards'});
+  lb.classList.add('apmclosing');apmLbFly(false);apmAnim(lb,[{backgroundColor:getComputedStyle(lb).backgroundColor},{backgroundColor:'rgba(5,5,6,0)'}],{duration:300,easing:APM.out,fill:'forwards'});
   const bar=lb.querySelector('.lbbar');if(bar)apmAnim(bar,[{opacity:1},{opacity:0}],{duration:160,easing:APM.out,fill:'forwards'});
   clearTimeout(APM.lbT);APM.lbT=setTimeout(()=>{lb.classList.remove('apmclosing');lb.getAnimations({subtree:true}).forEach(x=>x.cancel());_c.apply(this,a)},290)}}
 

@@ -78,3 +78,8 @@ html.nsel-on #notesWrap{padding-bottom:70px}
   #nePrev :is(.nlink,.ntag),#nePrev a[href]{padding-block:9px}
   #nePrev .ntbl th{height:44px}
 }
+
+/* D. the picture viewer */
+.lbox button{min-width:44px;height:44px;transition:transform .12s,background .15s}.lbox button:active{transform:scale(.92)}.lbox .lbnav:active{transform:translateY(-50%) scale(.92)}
+.lbox button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.neimg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

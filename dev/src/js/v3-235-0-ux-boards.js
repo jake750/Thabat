@@ -180,3 +180,11 @@ function uxnBackBar(){const bx=$('#noteBox');if(!bx||!NE||!NE._trail||!NE._trail
 /* 63: the highlight colours and the note's own colours are read by name */
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#nteHlB,.ntbmenu [data-i]'))setTimeout(()=>uxnColNames($('#ppPop')),0)});
 {hookFn('nteMenu',()=>nteMenu,f=>{nteMenu=f},'post',function(){uxnColNames($('#ppPop'))})}
+
+/* ============ D. the picture viewer (its gestures are in image-viewer-….js) ============ */
+/* 103, 105, 106: names, and the focus goes in and comes back */
+{hookFn('lbOpen',()=>lbOpen,f=>{lbOpen=f},'pre',function(ids){if(!ids||!ids.length)return;const lb=$('#lbox'),r=lbRtl();if(!lb.classList.contains('on'))UXN.lbBack=document.activeElement;lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label',t('lb.view'));
+  [['lbX','uxn.close'],['lbIn','uxn.zin'],['lbOut','uxn.zout'],['lbFit','uxn.fit'],['lbDl','uxn.dl'],['lbPrev',r?'uxn.nextP':'uxn.prevP'],['lbNext',r?'uxn.prevP':'uxn.nextP']].forEach(([i,k])=>{const b=$('#'+i);if(b){b.setAttribute('aria-label',t(k));b.title=t(k)}});$('#lbN').setAttribute('role','status');
+  setTimeout(()=>{if(lb.classList.contains('on')&&!lb.contains(document.activeElement))$('#lbX').focus({preventScroll:true})},60)})}
+{hookFn('lbClose',()=>lbClose,f=>{lbClose=f},'pre',function(){const b=UXN.lbBack;UXN.lbBack=null;const lb=$('#lbox');if(lb.contains(document.activeElement))document.activeElement.blur();if(b&&b.isConnected&&b!==document.body)try{b.focus({preventScroll:true})}catch(e){}})}
+{hookFn('renderNoteEd',()=>renderNoteEd,f=>{renderNoteEd=f},'post',function(){$$('#neImgs .neimg').forEach(el=>{uxnKey(el,t('lb.view'))})})}
