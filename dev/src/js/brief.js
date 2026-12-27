@@ -46,14 +46,8 @@ function renderBrief(){
   const cols=st.days.map((d,i)=>{const segs=series.map(c=>{const ms=d.by[c.id]||0;return ms>0?`<div class="sg" style="height:${ms/36e5/top*220}px;background:${c.color}"></div>`:''}).join('');
     const ov=d.past&&d.tot>d.g?`<div class="over" style="bottom:${d.g/36e5/top*220}px;height:${(d.tot-d.g)/36e5/top*220}px"></div>`:'';
     return`<div class="col ${d.k===tk?'today':''}" data-i="${i}"><div class="stk">${segs}</div>${ov}</div>`}).join('');
-  $('#bPlot').innerHTML=gl+`<div class="goal" style="bottom:${goalH/top*100}%"><span>${t('brief.goal',goalH+t('u.h'))}</span></div><div class="cols">${cols}</div><div class="tip" id="bTip"></div>`;
+  $('#bPlot').innerHTML=gl+`<div class="goal" style="bottom:${goalH/top*100}%"><span>${t('brief.goal',goalH+t('u.h'))}</span></div><div class="cols">${cols}</div>`;
   $('#bX').innerHTML=st.days.map(d=>{const dt=keyToDate(d.k);return`<span class="${d.k===tk?'today':''} ${d.past?'':'fut'}">${bMode==='week'?L().sdays[dt.getDay()]+' '+dt.getDate():dt.getDate()}</span>`}).join('');
-  const tip=$('#bTip'),plot=$('#bPlot');
-  $$('#bPlot .col').forEach(c=>{c.onmouseenter=()=>{const d=st.days[+c.dataset.i],dt=keyToDate(d.k);if(!d.past)return;
-      const rows=series.filter(x=>(d.by[x.id]||0)>0).map(x=>`<div><span><i style="background:${x.color}"></i>${esc(catName(x))}</span>${fmtHM(d.by[x.id])}</div>`+kidsOf(x.id).filter(k=>(d.byRaw[k.id]||0)>0).map(k=>`<div class="sub"><span>${esc(kidName(k))}</span>${fmtHM(d.byRaw[k.id])}</div>`).join('')).join('');
-      tip.innerHTML=`<b>${L().days[dt.getDay()]} ${gShort(dt)}</b>${rows}<div class="tt"><span>${t('brief.total2')}</span>${fmtHM(d.tot)} · ${Math.floor(d.tot/d.g*100)}%</div>`;
-      tip.style.display='block';const pr=plot.getBoundingClientRect(),cr=c.getBoundingClientRect();let x=cr.left-pr.left+cr.width/2-tip.offsetWidth/2;x=Math.max(0,Math.min(pr.width-tip.offsetWidth,x));tip.style.left=x+'px';tip.style.top='4px'};
-    c.onmouseleave=()=>tip.style.display='none'});
   const best=st.days.reduce((a,d)=>d.tot>(a?a.tot:0)?d:a,null);
   $('#bBest').innerHTML=best?t('brief.best',L().days[keyToDate(best.k).getDay()]+' '+gShort(keyToDate(best.k)),fmtHM(best.tot)):'';
   /* categories */

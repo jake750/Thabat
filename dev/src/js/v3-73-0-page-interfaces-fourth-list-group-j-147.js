@@ -70,7 +70,7 @@ ldensApply();
 /* ---- Summary ---- */
 /* 163. exact numbers on any bar of the daily chart (hover on the PC, tap on the phone) */
 function brColsTips(){const cols=$$('#bPlot .col[data-i]');if(!cols.length)return;const keys=periodKeys(bMode,bAnchor);cols.forEach(c=>{const k=keys[+c.dataset.i];if(!k)return;const {tot,by}=totals(k),top=rollBy(by);const parts=topCats().filter(x=>(top[x.id]||0)>=6e4).map(x=>kidName(x)+' '+fmtHM(top[x.id]));c.title=dayLabel(k)+' · '+fmtHM(tot)+(parts.length?'\n'+parts.join(' · '):'')});}
-document.addEventListener('click',e=>{if(!MOB.matches)return;const c=e.target.closest&&e.target.closest('#bPlot .col[data-i]');if(!c)return;const s=c.title||c.dataset.tt;if(s)toast(s.replace('\n',' — '))},true);
+/* 3.235: a tap shows the bubble of v3-235-0-ux-brief.js, not a message at the bottom */
 /* 165. the daily chart as bars, a line or a pie of categories */
 function brChartPaint(){const card=$('#bPlot')&&$('#bPlot').closest('.card');if(!card)return;const kind=S.settings.brChart||'bar',h3=card.querySelector('h3');
   if(h3&&!h3.querySelector('#brKind')){h3.insertAdjacentHTML('beforeend',`<span class="seg brkind" id="brKind">${[['bar','▮'],['line','⟋'],['pie','◔']].map(([k,l])=>`<button type="button" data-k="${k}" title="${esc(t('bk3.'+k))}">${l}</button>`).join('')}</span>`);h3.querySelectorAll('#brKind [data-k]').forEach(b=>b.onclick=()=>{S.settings.brChart=b.dataset.k;save();brChartPaint()})}

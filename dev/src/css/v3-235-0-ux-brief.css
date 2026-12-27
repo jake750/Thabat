@@ -1,0 +1,32 @@
+/* v3.235.0 the summary (prefix uxr) */
+.uxrsr{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the bubble of a chart mark */
+.uxrtip{position:fixed;top:0;left:0;z-index:9300;max-width:min(300px,calc(100vw / var(--uiz,1) - 16px));pointer-events:none;will-change:transform}
+.uxrtip.uxrpin{pointer-events:auto}
+.uxrtip.uxrmv{transition:transform .16s var(--apm-snappy,ease-out)}
+.uxrtb{background:var(--panel2);background:color-mix(in srgb,var(--panel2) 100%,var(--bg));border:1px solid color-mix(in srgb,var(--text) 14%,var(--line));border-radius:14px;padding:10px 12px;font-size:13px;color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.32);transform-origin:var(--ax,50%) 100%}
+.uxrdn .uxrtb{transform-origin:var(--ax,50%) 0}
+.uxrtip>u{position:absolute;left:calc(var(--ax,50%) - 5px);bottom:-5px;width:10px;height:10px;background:var(--panel2);border:1px solid color-mix(in srgb,var(--text) 14%,var(--line));border-width:0 1px 1px 0;transform:rotate(45deg);border-radius:0 0 3px 0}
+.uxrtip.uxrdn>u{bottom:auto;top:-5px;border-width:1px 0 0 1px;border-radius:3px 0 0 0}
+.uxrtip.uxrout>u{opacity:0}
+.uxrtt{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;white-space:nowrap}
+.uxrtt span{overflow:hidden;text-overflow:ellipsis}
+.uxrtb i{width:9px;height:9px;border-radius:3px;flex:none;display:inline-block}
+.uxrtr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;margin-top:7px;align-items:center}
+.uxrtr>span{display:flex;align-items:center;gap:7px;min-width:0;color:var(--muted)}.uxrtr>span.sub{padding-inline-start:16px;font-size:12px}
+.uxrtr em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uxrtr b,.uxrtf b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.uxrtf{display:flex;justify-content:space-between;gap:18px;margin-top:7px;white-space:nowrap}
+.uxrtr+.uxrtf{border-top:1px solid var(--line);padding-top:7px}
+.uxrtb p{margin:6px 0 0;color:var(--muted);line-height:1.55}
+.uxrtb .btn{width:100%;margin-top:10px;min-height:40px;justify-content:center}
+@media(max-width:700px){.uxrtb .btn{min-height:44px}}
+/* the chosen mark stands out, the others step back */
+#bPlot,#bX,#bHours .hrs,#bTk2 .btk,#bStart .bstl,#bSessL .crbars,#bQh .crbars,#bSlw .slwg,#bWd .wdct,#bAdh .ahmap,.crcbars,.p90ws,.pmap{touch-action:pan-y;cursor:default}
+.brpie path,#bBal .balbar i,#bPray .bprow,#bAvg8 .a8r,.skytile,#bTiles .cmpd{cursor:pointer}
+#bPlot .col .stk,#bHours .hrs>i,#bTk2 .btk>span,#bStart .bstl i,.crb i,.slwb,.wdcr em,.hm,.crcbars i,.p90w,.pmap i,.brpie path,.balbar i{transition:opacity .16s ease}
+#bPlot.uxrsel .col:not(.uxron) .stk,#bHours .hrs.uxrsel>i:not(.uxron),#bTk2 .btk.uxrsel>span:not(.uxron),#bStart .bstl.uxrsel>span:not(.uxron) i,.crbars.uxrsel .crb:not(.uxron) i,.slwg.uxrsel .slwc:not(.uxron) .slwb,.crcbars.uxrsel i:not(.uxron),.brpie svg.uxrsel path:not(.uxron),.balbar.uxrsel i:not(.uxron){opacity:.42}
+.wdcr em.uxron,.hm.uxron,.pmap i.uxron,.p90w.uxron{outline:2px solid var(--text)!important;outline-offset:1px;border-radius:4px}
+.bprow.uxron,.a8r.uxron{background:color-mix(in srgb,var(--text) 6%,transparent);border-radius:8px;box-shadow:0 0 0 5px color-mix(in srgb,var(--text) 6%,transparent)}
+#bPlot .col.uxron{background:color-mix(in srgb,var(--text) 6%,transparent);border-radius:6px}
+[data-uxrb]:focus{outline:none}[data-uxrb]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
