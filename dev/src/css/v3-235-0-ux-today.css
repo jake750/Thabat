@@ -49,7 +49,7 @@
 /* the first and last prayer under the day's bar stay inside the card */
 .dtl .pts span.uxte0{transform:none!important;text-align:start}.dtl .pts span.uxte0::before{margin-inline:0 auto}
 .dtl .pts span.uxte1{transform:translateX(-100%)!important;text-align:end}.dtl .pts span.uxte1::before{margin-inline:auto 0}
-html[dir=rtl] .dtl .pts span.uxte1{transform:translateX(100%)!important}
+html[dir=rtl] .dtl .pts span.uxte0{transform:none!important}html[dir=rtl] .dtl .pts span.uxte1{transform:translateX(100%)!important}
 @media(max-width:700px){.pdl-tk li{min-height:44px}.pdl-chip{padding:11px 14px;font-size:13px}.prxpop .prxx{min-width:44px;min-height:44px}}
 /* the day's log: its two buttons are seen on a phone, and have a size */
 #sessLog .x{min-width:30px;min-height:30px;border-radius:9px;display:inline-grid;place-items:center;padding:0;flex:none}
@@ -112,3 +112,6 @@ button.evchip{font:inherit;font-size:12px;color:inherit}
   #ppPop #nzV{height:44px}#v-today .tmradd .btn{min-height:44px}
 }
 @media(max-width:700px){html.tdc #v-today .tdev{padding-block:6px;margin-top:4px!important;margin-bottom:-4px}#v-today .pdl-add{min-width:44px;min-height:44px}#v-today .missed .btn{min-height:44px}}
+/* on the PC the card is as narrow: its title gets a line of its own there too */
+#v-today #pdlCard>h3{flex-wrap:wrap;row-gap:8px;justify-content:flex-start}#v-today #pdlCard>h3>.uxcm{margin-inline-start:auto}#v-today #pdlCard>h3>#arrBtn{margin-inline-start:0}#v-today #pdlCard>h3>span:first-child{flex:1 0 100%}
+#infoBox .evact[hidden]{display:none}
