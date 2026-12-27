@@ -612,5 +612,6 @@ js/v3-233-0-open-faster.js
 js/v3-234-0-quran-ready.js
 js/v3-235-0-tabari.js
 js/v3-236-0-quran-picks.js
+js/v3-235-0-ux-quran.js
 js/loop.js
 tail.html

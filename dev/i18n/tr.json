@@ -4104,6 +4104,8 @@
   "q.notStarted": "Henüz başlanmadı — mushafı aç ve ulaştığın sayfada “Buradayım”a bas",
   "q.notStartedS": "Başlanmadı",
   "q.open": "Mushafı aç",
+  "uxq.first": "Bu, mushafın ilk sayfası",
+  "uxq.last": "Bu, mushafın son sayfası",
   "q.page": "Sayfa",
   "q.pageAyahs": "{0}. sayfadaki ayetler — birini seç",
   "q.pageS": "s.",
