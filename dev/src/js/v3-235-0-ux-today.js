@@ -145,3 +145,18 @@ function uxtDlg(id,key){const m=$(id),b=m&&m.firstElementChild;if(!b)return;b.se
     if(on){b.setAttribute('aria-label',t(key));const a=document.activeElement;from=a&&a!==document.body&&!m.contains(a)?a:null;if(!m.contains(a))b.focus({preventScroll:true})}
     else{const a=document.activeElement,f=from;from=null;if(f&&f.isConnected&&(!a||a===document.body||m.contains(a))&&!$('.modal.on'))f.focus({preventScroll:true})}}).observe(m,{attributes:true,attributeFilter:['class']})}
 [['#adhSheet','uxt.adhW'],['#tsModal','set.tsb'],['#ibModal','ib.t'],['#planModal','plan.t'],['#glModal','gl.t'],['#wrModal','wr.t'],['#pjModal','pj.title'],['#mlogSheet','mlog.title']].forEach(a=>uxtDlg(...a));
+
+/* ---- windows drawn again after each change (tomorrow, habits, what is left of the week) ---- */
+/* the place in the list, what was typed and the field in use all stay */
+function uxtRe(fn){const sc=()=>[$('#infoBox'),$('#infoBox .infob')].filter(Boolean),top=sc().map(e=>e.scrollTop),val={};
+  $$('#infoBox .infob input[id],#infoBox .infob select[id]').forEach(e=>{if(e.type!=='checkbox')val[e.id]=e.value});
+  const a=document.activeElement,id=a&&a.closest('#infoBox')?a.id:'';fn();
+  Object.entries(val).forEach(([k,v])=>{const e=document.getElementById(k);if(e&&v&&e.value!==v){e.value=v;if(e.tagName==='SELECT'&&e.onchange)e.onchange()}});
+  sc().forEach((e,i)=>{e.scrollTop=top[i]||0});if(id){const e=document.getElementById(id);if(e)e.focus({preventScroll:true})}}
+function uxtLeftAgain(){if($('#infoModal').classList.contains('on')&&$('#infoBox .tk13lf,#infoBox .empty'))uxtRe(tk13LeftOpen)}
+/* «moved» already shows a toast of its own: «undo» joins it instead of a second one */
+function uxtMvUndo(fn){const e=$('#toasts').lastElementChild,f=()=>{fn();uxtLeftAgain()};if(!e||e.querySelector('button')){uxtUndo(t('uxt.moved'),f);return}
+  const b=document.createElement('button');b.className='btn sm ghost';b.textContent=t('undo');b.onclick=()=>{e.remove();f()};e.classList.add('act');e.append(b)}
+/* the inbox had a second row of buttons under its last one */
+hookFn('renderInbox',()=>renderInbox,f=>{renderInbox=f},'post',()=>{const b=$('#ibSdy'),e=$('#ibBox .evact');if(b&&e&&b.parentElement!==e){const w=b.parentElement;e.prepend(b);if(w&&!w.children.length)w.hidden=true}});
+uxtKeep('tdaTomorrow',()=>tdaTomorrow,f=>{tdaTomorrow=f},'#tmrPeek');

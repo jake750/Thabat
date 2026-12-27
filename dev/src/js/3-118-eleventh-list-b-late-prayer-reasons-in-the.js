@@ -32,7 +32,7 @@ function qtpSec(s){s=Math.round(s);const m=Math.floor(s/60),r=s%60;return m?t('q
   if((H.log||{})[todayKey()])d=addDays(d,1);while(left>0&&g++<4000){const k=dKey(d);if(days.includes(d.getDay())&&!off[k])left-=H.lines;if(left>0)d=addDays(d,1)}return dKey(d)}catch(e){return _f(...a)}}}
 {hookFn('hplOpen',()=>hplOpen,f=>{hplOpen=f},'post',function(){try{const H=S.quran.hplan,w=$('#infoBox .hplw');if(!H||!w||$('#hplOff'))return;const off=H.off||{},tk=todayKey(),n=Object.keys(off).filter(k=>k>=tk).length;
   w.insertAdjacentHTML('beforeend',`<div class="hploff"><button class="btn sm ghost" id="hplOff">${esc(t('hpo.b'))}</button>${n?`<small class="muted">${esc(t('hpo.n',n))}</small><button class="btn sm ghost" id="hplOffX">${esc(t('hpo.clear'))}</button>`:''}</div>`);
-  $('#hplOff').onclick=()=>{const v=+prompt(t('hpo.q'),'1');if(!(v>0))return;const o=H.off=H.off||{};for(let i=0;i<Math.min(60,v);i++)o[dKey(addDays(keyToDate(tk),i))]=1;Object.keys(o).forEach(k=>{if(k<tk)delete o[k]});save();hplOpen();try{renderToday()}catch(e){}};
+  $('#hplOff').onclick=()=>{uiAsk(t('hpo.q'),'1',s=>{const v=+s.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));if(!(v>0))return;const o=H.off=H.off||{};for(let i=0;i<Math.min(60,v);i++)o[dKey(addDays(keyToDate(tk),i))]=1;Object.keys(o).forEach(k=>{if(k<tk)delete o[k]});save();hplOpen();try{renderToday()}catch(e){}},{max:2,num:1})};
   const x=$('#hplOffX');if(x)x.onclick=()=>{H.off={};save();hplOpen()}}catch(e){console.error(e)}})}
 {hookFn('renderTodayEv',()=>renderTodayEv,f=>{renderTodayEv=f},'post',function(){try{const H=S.quran.hplan;if(H&&(H.off||{})[todayKey()])$$('#todayEv [data-hplc]').forEach(e=>e.remove())}catch(e){}})}
 

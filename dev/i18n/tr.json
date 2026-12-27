@@ -6063,6 +6063,8 @@
   "uxt.hbOff": "Alışkanlığı kapat: {0}",
   "uxt.hbOn": "Alışkanlığı aç: {0}",
   "uxt.medDel": "Bugünün kaydından silindi",
+  "uxt.hbIc": "Alışkanlık simgesi (isteğe bağlı)",
+  "uxt.moved": "Görev taşındı",
   "undo.sess": "Oturum silindi",
   "upd.check": "Şimdi denetle",
   "upd.done": "{0} sürümüne güncellendi ✓ Thabat yeniden açılıyor",

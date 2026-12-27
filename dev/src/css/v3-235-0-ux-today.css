@@ -84,3 +84,20 @@ html[dir=rtl] .dtl .pts span.uxte1{transform:translateX(100%)!important}
   #glBox .glit input[type=checkbox],#wrBox .glit input[type=checkbox]{width:24px;height:24px;margin:10px}
   #v-today .mitem :is(.edit,.del){min-width:40px;min-height:44px}
 }
+@media(max-width:700px){
+  /* the day line's title had four words on four lines beside its buttons */
+  #v-today #pdlCard>h3{flex-wrap:wrap;gap:8px}#v-today #pdlCard>h3>span:first-child{flex:1 0 100%}
+  #v-today #pdlCard>h3 :is(.btn,.uxcm,.pdl-hint){min-width:44px;min-height:44px}
+  /* tomorrow, the week's leftovers, habits, projects */
+  #infoBox :is(.tmlist,.tk13lf,.ibadd) .btn,#infoBox #tk13LfAll{min-height:44px;min-width:44px}
+  #infoBox .tmlist .link{min-width:44px;min-height:44px;margin-block:-4px}
+  .tk13lfl{min-height:44px}
+  #hbGrid .hbrow{flex-wrap:wrap;gap:2px 8px;padding:8px 10px 6px}#hbGrid .hbn{flex:1 1 calc(100% - 40px)}#hbGrid .hbdays{flex:1;gap:4px}#hbGrid .hbdays i{flex:1 1 0;width:auto;max-width:12px;height:12px}
+  #hbGrid .link{min-width:44px;min-height:44px}
+  #pjModal .btn,#planBox #planX{min-height:44px;min-width:44px}#glBox :is(#glP,#glN),#ibBox #ibDict{min-width:44px}
+  #glBox .in,#planBox .in,#pjModal .in{min-height:44px}
+  /* the listening log: tabs and ✕ on the first row, the search under them */
+  #mlogSheet .sheet-head #mlTabs{order:1;flex:1 1 calc(100% - 62px)}#mlogSheet #mlogClose{order:2;min-width:44px;min-height:44px}#mlogSheet .sheet-head>:not(#mlTabs,#mlogClose){order:3}
+  #mlogSheet .sheet-head .seg button,#mlogSheet .sheet-box .btn{min-height:44px}
+  .tqch button{min-height:44px}
+}
