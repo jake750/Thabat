@@ -83,7 +83,7 @@ with sync_playwright() as pw:
         # a fresh start: every page gets ready by itself and is what a drawing of it shows; a finger on the bar starts its page
         # (the first drawing by a tap, with nothing prepared, is what a prepared page is compared with)
         START = "()=>typeof S==='object'&&typeof vkpWarm==='function'&&window.__thSplT"; X = ['brief', 'cal', 'boards', 'set', 'lib']; H = "document.querySelectorAll('.modal.on').forEach(e=>e.classList.remove('on'))"
-        TXT = "async v=>{nbtGo(v);await new Promise(r=>setTimeout(r,1600));const c=document.querySelector('#v-'+v).cloneNode(true);c.querySelectorAll('script,style,.pgt').forEach(e=>e.remove());return[c.textContent.replace(/\\s+/g,' ').replace(/[0-9]+ ms/g,'').trim(),[...c.querySelectorAll('*')].map(e=>e.tagName+'#'+e.id+(e.hidden?'-':'')).join(' ')]}"
+        TXT = "async v=>{nbtGo(v);await new Promise(r=>setTimeout(r,1600));const c=document.querySelector('#v-'+v).cloneNode(true);c.querySelectorAll('script,style,.pgt').forEach(e=>e.remove());return[c.textContent.replace(/\\s+/g,' ').replace(/[0-9.]+ (ms|ثانية)/g,'').trim(),[...c.querySelectorAll('*')].map(e=>e.tagName+'#'+e.id+(e.hidden?'-':'')).join(' ')]}"
         pg.evaluate("VKP.at=-1e9;showView('today');save();flushSave()"); pg.wait_for_timeout(900); first = {}
         for prep in (False, True):
             pg.reload(); pg.wait_for_function(START, timeout=30000)

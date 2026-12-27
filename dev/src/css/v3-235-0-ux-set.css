@@ -111,6 +111,7 @@ html.st-glass #sgBar.crumbs{background:color-mix(in srgb,var(--panel) 97%,var(--
 #v-set .lnghelp{margin:8px 0 10px}
 #uxsOpen{display:block}
 @media(max-width:700px){
+ #v-set :is(#areasBtn,#syLink,.caticb){min-width:44px}#v-set .field:has(>* #qeT,>* #bsT,#qeT) label:has(input){display:flex;align-items:center;gap:10px;min-height:44px}
  #v-set .catedit{gap:12px}#v-set .catgrp{border:1px solid var(--line);border-inline-start:3px solid var(--c);border-radius:12px;padding:10px}
  #v-set .catgrp .kids{margin:4px 0 0;gap:8px}#v-set .kid button{min-width:44px;min-height:44px;font-size:14px}#v-set .kid .in{width:104px;font-size:14px;min-height:42px}
  #v-set .field small a,#v-set .syhow a{position:relative}#v-set .field small a::after,#v-set .syhow a::after{content:"";position:absolute;inset:-12px -8px}

@@ -204,6 +204,7 @@ function uxsBusyB(b,p){if(!b)return Promise.resolve(p);b.disabled=true;b.classLi
 function uxsCats(){const G=[...$$('#catEdit .catgrp')];G.forEach(g=>{const r=g.querySelector('.r'),nm=r&&r.querySelector('input.in');if(!nm)return;const n=nm.value,set=(q,k)=>{const e=r.querySelector(q);if(e)e.setAttribute('aria-label',t(k,n))};nm.setAttribute('aria-label',t('uxs.nName'));set('input[type=color]','uxs.cCol');set('[data-sub]','uxs.cSub');set('[data-del]','uxs.cDel');
     const d=r.querySelector('[data-del]');if(d){d.disabled=G.length<2;d.title=G.length<2?t('uxs.cLast'):''}g.style.setProperty('--c',r.querySelector('input[type=color]').value);
     g.querySelectorAll('.kid').forEach(k=>{const i=k.querySelector('input'),x=k.querySelector('button');i.setAttribute('aria-label',n+' — '+t('uxs.nName'));x.setAttribute('aria-label',t('uxs.cDel',i.value))})});
+  {const q=$('#setQ');if(q)q.setAttribute('aria-label',q.placeholder)}
   ['learnGoalIn','weekGoalIn'].forEach(id=>{const i=document.getElementById(id);if(i)i.placeholder='—'})}
 {hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){try{uxsCats()}catch(e){console.error(e)}})}
 /* changing the language reloads the app: it comes back to the same group instead of «Today» */
