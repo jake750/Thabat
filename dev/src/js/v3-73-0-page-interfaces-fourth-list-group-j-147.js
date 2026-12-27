@@ -98,11 +98,7 @@ function storyOpen(){const keys=periodKeys('week',bMode==='week'?bAnchor:keyToDa
     pages?['📖',t('sty.q'),String(pages),t('sty.qS')]:null,
     ['☑',t('sty.tasks'),String(st.tasksDone),t('brief.tasksSub',st.tasksAll)],
     ['✦',t('sty.gold'),String(st.gold),t('brief.bestRun',st.bestRun)]].filter(Boolean);
-  let i=0,tm=null;const ov=document.createElement('div');ov.className='story';ov.innerHTML=`<div class="stybars">${SL.map(()=>'<i><b></b></i>').join('')}</div><button class="styx" aria-label="${esc(t('d.close'))}">✕</button><div class="styc"></div><div class="styhit l"></div><div class="styhit r"></div>`;document.body.append(ov);
-  const show=()=>{const s=SL[i];ov.querySelector('.styc').innerHTML=`<div class="styi">${s[0]}</div><div class="styk">${s[1]}</div><div class="styv">${s[2]}</div><div class="stys">${s[3]||''}</div>`;ov.querySelectorAll('.stybars i').forEach((b,j)=>{b.classList.toggle('done',j<i);b.classList.toggle('now',j===i)});const bb=ov.querySelectorAll('.stybars i')[i].querySelector('b');bb.style.animation='none';void bb.offsetWidth;bb.style.animation='';clearTimeout(tm);tm=setTimeout(()=>step(1),5000)};
-  const close=()=>{clearTimeout(tm);ov.remove();removeEventListener('keydown',kd,true)};const step=d=>{i+=d;if(i>=SL.length){close();return}if(i<0)i=0;show()};const rtl=document.documentElement.dir==='rtl';
-  const kd=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowLeft')step(rtl?1:-1);else if(e.key==='ArrowRight')step(rtl?-1:1)};addEventListener('keydown',kd,true);
-  ov.querySelector('.styx').onclick=close;ov.querySelector('.styhit.l').onclick=()=>step(rtl?1:-1);ov.querySelector('.styhit.r').onclick=()=>step(rtl?-1:1);let sx=null;ov.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});ov.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)step((dx<0)!==rtl?1:-1);sx=null},{passive:true});show()}
+  uxrStory(SL,keys)}
 {hookFn('renderBrief',()=>renderBrief,f=>{renderBrief=f},'post',function(){try{brColsTips();brChartPaint();brCmp();const h=$('#bTtl');const row=h&&h.parentElement;if(row&&!$('#styBtn')){const b=document.createElement('button');b.id='styBtn';b.type='button';b.className='btn sm ghost';b.textContent='📖 '+t('sty.btn');b.onclick=storyOpen;row.append(b)}}catch(e){console.error(e)}})}
 
 /* ---- Timer and board ---- */

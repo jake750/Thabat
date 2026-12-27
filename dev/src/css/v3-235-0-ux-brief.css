@@ -22,7 +22,7 @@
 .uxrtb .btn{width:100%;margin-top:10px;min-height:40px;justify-content:center}
 @media(max-width:700px){.uxrtb .btn{min-height:44px}}
 /* the chosen mark stands out, the others step back */
-#bPlot,#bX,#bHours .hrs,#bTk2 .btk,#bStart .bstl,#bSessL .crbars,#bQh .crbars,#bSlw .slwg,#bWd .wdct,#bAdh .ahmap,.crcbars,.p90ws,.pmap{touch-action:pan-y;cursor:default}
+#bPlot,#bX,#bHours .hrs,#bTk2 .btk,#bStart .bstl,#bSessL .crbars,#bQh .crbars,#bSlw .slwg,#bWd .wdct,#bAdh .ahmap,.crcbars,.p90ws{touch-action:pan-y;cursor:default}
 .brpie path,#bBal .balbar i,#bPray .bprow,#bAvg8 .a8r,.skytile,#bTiles .tile:has(.cmpd){cursor:pointer}
 #bPlot .col .stk,#bHours .hrs>i,#bTk2 .btk>span,#bStart .bstl i,.crb i,.slwb,.wdcr em,.hm,.crcbars i,.p90w,.pmap i,.brpie path,.balbar i{transition:opacity .16s ease}
 #bPlot.uxrsel .col:not(.uxron) .stk,#bHours .hrs.uxrsel>i:not(.uxron),#bTk2 .btk.uxrsel>span:not(.uxron),#bStart .bstl.uxrsel>span:not(.uxron) i,.crbars.uxrsel .crb:not(.uxron) i,.slwg.uxrsel .slwc:not(.uxron) .slwb,.crcbars.uxrsel i:not(.uxron),.brpie svg.uxrsel path:not(.uxron),.balbar.uxrsel i:not(.uxron){opacity:.42}
@@ -83,9 +83,37 @@
 .glit [data-gm]:disabled{opacity:.35}
 .glit .uxrdel,.ngh [data-ngx]{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;padding:0}
 .uxrbad{border-color:var(--danger)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 22%,transparent)!important}
-.uxrerr{color:var(--danger)}.uxrerr:empty{display:none}
+.crsub.uxrerr{color:var(--danger);margin:0}.uxrerr:empty{display:none}
+.glit [data-gm],.glit [data-gp],#glP,#glN,#ngGo{display:inline-flex;align-items:center;justify-content:center}.glhead .row{align-items:center}
 #ngGo{min-height:46px}
 @media(max-width:700px){.hb7act .btn{min-height:44px}.glit [data-gm],.glit [data-gp]{min-width:44px;min-height:44px;padding:0}.glit.uxrck{min-height:48px}
 #glP,#glN{min-width:44px;min-height:44px}#glSeg button{min-height:44px;min-width:64px}#glGo,#glX{min-height:44px}
-.gladd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gladd #glIn{grid-column:1/-1;min-width:0}.gladd .num,.gladd select{width:100%;min-width:0}.gladd #glGo{grid-column:1/-1;justify-content:center}
+.gladd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gladd #glIn{grid-column:1/-1;min-width:0}.gladd .num,.gladd select{width:100%;min-width:0}.gladd #glGo,.gladd #glWhy{grid-column:1/-1;justify-content:center}
 .wrgl .glit{min-height:48px}}
+
+/* the windows and the reviews */
+.pmap{touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+.csesr,.sm13rl li[role=button]{cursor:pointer;border-radius:8px;touch-action:manipulation;transition:background-color .15s}
+.csesr{min-height:40px;align-items:center;padding:6px 8px}.csesr[hidden]{display:none}.cses{overscroll-behavior:contain}#uxrRest{margin:8px auto;min-height:44px}
+.csesr:active,.sm13rl li[role=button]:active{background:color-mix(in srgb,var(--text) 9%,transparent)}
+@media(hover:hover){.csesr:hover,.sm13rl li[role=button]:hover:not(.on){background:color-mix(in srgb,var(--text) 5%,transparent)}}
+.csesr:focus-visible,.sm13rl li[role=button]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:700px){.sm13rl li[role=button]{min-height:44px;align-content:center}.pmseg button,#rvSeg button,.hmcmp button{min-height:44px}#qrPrev,#qrNext,#hyrP,#hyrN,#gyrP,#gyrN,#p90Ed,#p90New,#rvX,#rvDl,#wrPrev,#wrLater,#wrNext,.wru .btn{min-height:44px}.p90m{min-height:44px}}
+.hmnote textarea,.wrl textarea,#infoBox textarea[data-mr]{field-sizing:content;min-height:4.6em;max-height:40vh}
+.uxrsaved{align-self:flex-start;color:var(--ok);font-size:12px;opacity:0;transition:opacity .2s;height:1.3em}.uxrsaved.on{opacity:1}
+.uxrskel{aspect-ratio:4/5;max-height:62vh;margin:14px auto;border-radius:16px;background:color-mix(in srgb,var(--text) 7%,transparent);overflow:hidden;position:relative}
+.uxrskel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--text) 8%,transparent) 50%,transparent 70%);transform:translateX(-100%);animation:uxrSk 1.2s linear infinite}
+html.rmotion .uxrskel::after{animation:none}
+@keyframes uxrSk{to{transform:translateX(100%)}}
+#rvImg{transition:opacity .2s}#rvImg.uxrdim{opacity:.45}
+.wrdots i{position:relative;cursor:pointer;transition:background-color .2s}.wrdots i::after{content:"";position:absolute;inset:-20px -3px}.wrdots i:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.uxrstep{white-space:nowrap}
+/* the week as a story */
+.uxrst{overscroll-behavior:contain;touch-action:none;user-select:none;-webkit-user-select:none}
+.uxrst .styx{width:44px;height:44px;top:calc(22px + env(safe-area-inset-top));inset-inline-end:8px;display:flex;align-items:center;justify-content:center;border-radius:50%;z-index:3}
+.uxrst .styx:active{background:color-mix(in srgb,var(--text) 14%,transparent)}
+.uxrst .styhit{border:0;background:none;padding:0;width:50%;top:76px;left:auto;right:auto;-webkit-tap-highlight-color:transparent}.uxrst .uxrb{inset-inline-start:0;width:35%}.uxrst .uxrf{inset-inline-end:0;width:65%}
+.uxrst :is(.styhit,.styx):focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:14px}
+.uxrst .stybars i b{width:100%;transform-origin:0 50%;transform:scaleX(0)}html[dir=rtl] .uxrst .stybars i b{transform-origin:100% 50%}.uxrst .stybars i.done b,.uxrst .stybars i.now b{transform:none;animation:none}
+.uxrsh{position:absolute;top:calc(28px + env(safe-area-inset-top));inset-inline:16px 60px;display:flex;gap:10px;align-items:center;min-height:32px;font-size:13px;color:var(--muted)}.uxrsh span:first-child{color:var(--text);font-weight:600}
+.uxrst .styc{animation:none}.uxrst.uxrpz .styc{opacity:.75}

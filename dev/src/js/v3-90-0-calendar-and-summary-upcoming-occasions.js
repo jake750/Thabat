@@ -68,11 +68,11 @@ function crcOpen(cat){const cs=topCats();if(!cs.length)return;cat=cat||(cs[0]&&c
   const wk=[];for(let w=11;w>=0;w--){let ms=0;for(let i=0;i<7;i++){const k=dKey(addDays(td,-(w*7+i)));ms+=catMs(k,c.id)}wk.push(ms)}
   const wdS=[0,0,0,0,0,0,0],wdN=[0,0,0,0,0,0,0];let tot=0,best=null,ns=0,sl=0,days=0;
   for(let i=0;i<84;i++){const d=addDays(td,-i),k=dKey(d),ms=catMs(k,c.id);wdS[d.getDay()]+=ms;wdN[d.getDay()]++;tot+=ms;if(ms)days++;if(ms&&(!best||ms>best.ms))best={k,ms};
-    ((S.days[k]&&S.days[k].sessions)||[]).forEach(s=>{if(s&&s.cat&&topOf(s.cat)===c.id&&s.e&&s.s){ns++;sl+=s.e-s.s}})}
+    ((S.days[k]&&S.days[k].sessions)||[]).forEach(s=>{if(s&&s.cat&&topOf(s.cat)===c.id&&s.end>s.start){ns++;sl+=s.end-s.start}})}
   const mx=Math.max(1,...wk),wmx=Math.max(1,...wdS.map((v,i)=>v/Math.max(1,wdN[i]))),order=[6,0,1,2,3,4,5];
   openInfo('📈 '+esc(t('crc.t')),`<div class="crcw"><select class="in" id="crcSel" aria-label="${esc(t('crc.cat'))}">${cs.map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(kidName(x))}</option>`).join('')}</select>
     <div class="hmtiles"><div><b>${fmtHM(tot)}</b><small>${esc(t('crc.tot'))}</small></div><div><b>${fmtHM(tot/12)}</b><small>${esc(t('crc.avgW'))}</small></div><div><b>${days}</b><small>${esc(t('crc.days'))}</small></div><div><b>${ns?fmtHM(sl/ns):'—'}</b><small>${esc(t('crc.sess',ns))}</small></div></div>
-    ${best?`<p class="crsub">${esc(t('crc.best',gShort(keyToDate(best.k)),fmtHM(best.ms)))}</p>`:''}
+    ${best?`<button type="button" class="uxrbest" data-uxrk="${best.k}">${esc(t('crc.best',gShort(keyToDate(best.k)),fmtHM(best.ms)))}</button>`:''}
     <h4>${esc(t('crc.weeks'))}</h4><div class="crcbars">${wk.map((v,i)=>`<i title="${esc(fmtHM(v))}" style="height:${Math.max(v?4:1,v/mx*100).toFixed(0)}%;background:${c.color||'var(--accent)'}"></i>`).join('')}</div>
     <h4>${esc(t('crc.wd'))}</h4><div class="crcwd">${order.map(i=>{const v=wdS[i]/Math.max(1,wdN[i]);return`<div><span>${esc(L().sdays[i])}</span><i><b style="width:${(v/wmx*100).toFixed(0)}%;background:${c.color||'var(--accent)'}"></b></i><em>${fmtHM(v)}</em></div>`}).join('')}</div></div>`);
   $('#infoBox').classList.add('crcbox');$('#crcSel').onchange=e=>crcOpen(e.target.value)}

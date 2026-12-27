@@ -71,7 +71,7 @@ async function reviewImage(mode){const R=reviewStats(mode),W=1080,H=1350,P=cvBas
   if(R.best&&R.best.tot>0){y+=10;cvText(x,t('rv.best',L().days[keyToDate(R.best.k).getDay()]+' '+gShort(keyToDate(R.best.k)),fmtHM(R.best.tot)),X,y,FONT('400 28px'),P.text,al);y+=48}
   const extra=[R.fasts?'🌙 '+t('rv.fasts',R.fasts):'',R.xb?'🧱 '+t('rv.xb',R.xb):''].filter(Boolean).join('   ');if(extra)cvText(x,extra,X,y,FONT('400 28px'),P.muted,al);
   cvText(x,'ثبات · Thabat',W/2,H-80,FONT('700 28px'),P.accent,'center');return P.c}
-async function openReview(mode){RV.mode=mode||RV.mode;$('#rvModal').classList.add('on');const c=await reviewImage(RV.mode);
+async function openReview(mode){RV.mode=mode||RV.mode;$('#rvModal').classList.add('on');const uxn=uxrWait();const c=await reviewImage(RV.mode);if(uxn!==UXR.rv)return;
   $('#rvBox').innerHTML=`<h2 style="font-size:18px">📜 ${t('rv.btn')}</h2><div class="seg" id="rvSeg" style="margin-top:8px">${['month','year'].map(m=>`<button data-k="${m}" class="${RV.mode===m?'on':''}">${t('rv.'+m)}</button>`).join('')}</div><img id="rvImg" src="${c.toDataURL('image/png')}" alt=""><div class="evact"><span style="flex:1"></span><button class="btn sm ghost" id="rvX">${t('ok')}</button><button class="btn sm pri" id="rvDl">⬇ ${t('rv.save')}</button></div>`;
   $$('#rvSeg button').forEach(b=>b.onclick=()=>openReview(b.dataset.k));$('#rvX').onclick=()=>$('#rvModal').classList.remove('on');$('#rvDl').onclick=()=>cvSave(c,`thabat-review-${RV.mode}-${todayKey()}.png`)}
 $('#rvModal').onclick=e=>{if(e.target.id==='rvModal')$('#rvModal').classList.remove('on')};
