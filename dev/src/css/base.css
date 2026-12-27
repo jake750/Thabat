@@ -157,7 +157,7 @@ textarea.summary{width:100%;min-height:110px;resize:vertical;line-height:1.7}
 .detail{align-self:start;position:sticky;top:0}
 .dow{font-size:11px;color:var(--muted);text-align:center;padding-bottom:4px}
 .cell{border-radius:12px;background:var(--panel);border:1px solid var(--line);position:relative;overflow:hidden;padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;transition:.15s;text-align:start}
-.cell:hover{border-color:var(--muted)}
+@media (hover:hover){.cell:hover{border-color:var(--muted)}}
 .cell::before{content:"";position:absolute;inset:auto 0 0 0;height:calc(var(--p,0)*100%);background:linear-gradient(to top,color-mix(in srgb,var(--water) calc(18% + var(--p,0)*52%),transparent),color-mix(in srgb,var(--water) calc(8% + var(--p,0)*24%),transparent));transition:height .5s}
 .cell>*{position:relative}
 .cell .gd{font-size:18px;font-weight:600}

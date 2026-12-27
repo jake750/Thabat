@@ -35,15 +35,15 @@ function cmkOpen(){const L_=S.calMarks||[],tk=todayKey();
 function cmkBtn(){const tb=$('#calTools3');if(!tb||$('#cmkBtn'))return;tb.insertAdjacentHTML('beforeend',`<button class="btn sm ghost" id="cmkBtn" title="${esc(t('cmk.t'))}">⚑ <span>${esc(t('cmk.b'))}</span></button>`);$('#cmkBtn').onclick=cmkOpen}
 
 /* 11th-35: multi-day events as connected pieces in the month cells (3.232: the rows are the seven days of a week; asking the page where each cell stands laid it out too early) */
-function cmbPaint(){const cells=$$('#cal .cell[data-k]');if(!cells.length)return;const evs=EVS().filter(e=>e.d2&&(!e.rep||e.rep==='none')&&e.d2>e.date);cells.forEach(c=>c.querySelectorAll('.cmb').forEach(x=>x.remove()));if(!evs.length)return;
-  cells.forEach((c,i)=>{const k=c.dataset.k,rowStart=!i||keyToDate(k).getDay()===1;const on=evs.filter(e=>k>=e.date&&k<=e.d2).slice(0,2);
-    on.forEach((e,j)=>{const pos=k===e.date?'s':k===e.d2?'e':'m';c.insertAdjacentHTML('beforeend',`<span class="cmb cmb${pos}" data-ev="${esc(e.id)}" style="--c:${esc(e.color||'var(--accent)')};--j:${j}" title="${esc(e.title||'')}">${pos==='s'||rowStart?`<em dir="auto">${esc(e.title||'')}</em>`:''}</span>`)})})}
+function cmbPaint(){const cells=$$('#cal .cell[data-k]');if(!cells.length)return;const ln=uxcLanes(),evs=EVS().filter(e=>ln.has(e.id));cells.forEach(c=>c.querySelectorAll('.cmb').forEach(x=>x.remove()));if(!evs.length)return;
+  cells.forEach((c,i)=>{const k=c.dataset.k,rowStart=!i||keyToDate(k).getDay()===1;const on=evs.filter(e=>k>=e.date&&k<=e.d2);c.classList.toggle('uxcb',on.length>0);c.classList.toggle('uxcb2',on.some(e=>ln.get(e.id)===1));
+    on.forEach(e=>{const j=ln.get(e.id),pos=k===e.date?'s':k===e.d2?'e':'m';c.insertAdjacentHTML('beforeend',`<span class="cmb cmb${pos}" data-ev="${esc(e.id)}" style="--c:${esc(e.color||'var(--accent)')};--j:${j}" title="${esc(e.title||'')}">${pos==='s'||rowStart?`<em dir="auto">${esc(e.title||'')}</em>`:''}</span>`)})})}
 
 /* 11th-34: drag across month days (mouse) to make an event spanning them */
 const CMDG={a:null,b:null,on:false,sw:false};
 function cmdClear(){$$('#cal .cell.cmdsel').forEach(c=>c.classList.remove('cmdsel'))}
 function cmdMark(){cmdClear();if(!CMDG.a||!CMDG.b)return;const[x,y]=[CMDG.a,CMDG.b].sort();$$('#cal .cell[data-k]').forEach(c=>{if(c.dataset.k>=x&&c.dataset.k<=y)c.classList.add('cmdsel')})}
-document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||calWkOn())return;const c=e.target.closest&&e.target.closest('#cal .cell[data-k]');if(!c||e.target.closest('button,.cmb'))return;CMDG.a=CMDG.b=c.dataset.k;CMDG.on=true},true);
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||calWkOn())return;const c=e.target.closest&&e.target.closest('#cal .cell[data-k]');if(!c||e.altKey||e.target.closest('.ux4log,.cevt'))return;CMDG.a=CMDG.b=c.dataset.k;CMDG.on=true},true);
 document.addEventListener('pointermove',e=>{if(!CMDG.on)return;const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest&&el.closest('#cal .cell[data-k]');if(c&&c.dataset.k!==CMDG.b){CMDG.b=c.dataset.k;cmdMark()}},true);
 document.addEventListener('pointerup',()=>{if(!CMDG.on)return;CMDG.on=false;const[x,y]=[CMDG.a,CMDG.b].sort();cmdClear();if(!x||x===y)return;CMDG.sw=true;setTimeout(()=>{CMDG.sw=false},300);openEv(null,x);EVE.d2=y;renderEvEd()},true);
 document.addEventListener('click',e=>{if(CMDG.sw&&e.target.closest&&e.target.closest('#cal')){e.stopPropagation();e.preventDefault()}},true);

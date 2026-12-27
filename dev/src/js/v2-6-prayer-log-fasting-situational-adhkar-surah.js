@@ -99,7 +99,7 @@ function evOccurs(e,k){if(k<e.date)return false;if(e.until&&k>e.until)return fal
 function evsOn(k){return EVS().filter(e=>evOccurs(e,k)).sort((a,b)=>(b.big?1:0)-(a.big?1:0)||(a.time?1:0)-(b.time?1:0)||String(a.time).localeCompare(String(b.time)))}
 function evYears(e,k){if(e.rep==='yearly')return(+k.slice(0,4))-(+e.date.slice(0,4));if(e.rep==='hyearly')return hNum(keyToDate(k)).y-hNum(keyToDate(e.date)).y;return 0}
 function evWhen(e){return e.time?(e.end?e.time+'–'+e.end:e.time):t('ev.allDay')}
-function calEvHTML(k,date){const L_=evsOn(k),big=L_.filter(e=>e.big),rest=L_.filter(e=>!e.big),d=S.days[k],fk=fastKinds(date);
+function calEvHTML(k,date){const ln=uxcLanes(),L_=evsOn(k).filter(e=>!ln.has(e.id)),big=L_.filter(e=>e.big),rest=L_.filter(e=>!e.big),d=S.days[k],fk=fastKinds(date);
   return(L_.length?`<div class="cevs">${big.slice(0,2).map(e=>`<span class="cevt" style="--c:${e.color}" title="${esc(e.title)}">${esc(e.title)}</span>`).join('')}${rest.length?`<span class="cevd">${rest.slice(0,4).map(e=>`<i style="--c:${e.color}" title="${esc(evWhen(e)+' '+e.title)}"></i>`).join('')}</span>`:''}</div>`:'')+(d&&d.fast?`<span class="cfast" title="${esc(t('fast.done'))}">🌙</span>`:fk.length&&k>=todayKey()?`<span class="cfast up" title="${esc(fastLabel(date))}">🌙</span>`:'')}
 function evDetailHTML(k){const L_=evsOn(k),date=keyToDate(k),fk=fastKinds(date),d=S.days[k];
   return`<div class="evsec">${L_.filter(e=>e.big).map(e=>`<div class="evbig" style="--c:${e.color}" data-ev="${e.id}">${esc(e.title)}${evYears(e,k)>0?` <small style="font-weight:500;color:var(--muted)">· ${t('ev.years',evYears(e,k))}</small>`:''}</div>`).join('')}

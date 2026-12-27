@@ -41,7 +41,7 @@ function cd13MoveDay(k){const own=EVS().filter(e=>cd13Own(e)&&(!e.rep||e.rep==='
 function cd13IcsView(e,k){openInfo(esc(e.title),`<p style="margin:0 0 6px">${esc(gStr(keyToDate(k)))} · ${esc(evWhen(e))}</p>${e.notes?`<p style="color:var(--muted);white-space:pre-wrap">${esc(String(e.notes).slice(0,600))}</p>`:''}<p style="color:var(--muted);font-size:13px">${esc(t('ics.ro'))}</p><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" id="cd13IcsCp">${esc(t('cd13.icsCp'))}</button></div>`);
   $('#cd13IcsCp').onclick=()=>{const n={id:uid(),title:e.title,date:k,time:e.time||'',end:e.end||'',color:e.color||EVCOLS[0],rep:'none',rem:e.rem??null,notes:e.notes||'',big:false};EVS().push(n);save();closeInfo2();try{evRefresh()}catch(x){}toast(t('cd13.icsDone'));setTimeout(()=>openEv(n.id,k),150)}}
 /* 105: drag an event in the month to another day, Ctrl copies it */
-window.addEventListener('drop',e=>{try{const c=e.target.closest&&e.target.closest('#cal .cell[data-k]');if(!c||!e.ctrlKey)return;const d=e.dataTransfer.getData('text/plain');if(!d||!d.startsWith('ev:'))return;
+window.addEventListener('drop',e=>{try{const c=e.target.closest&&e.target.closest('#cal .cell[data-k],#cal2Box .cell[data-k]');if(!c||!e.ctrlKey)return;const d=e.dataTransfer.getData('text/plain');if(!d||!d.startsWith('ev:'))return;
   e.preventDefault();e.stopImmediatePropagation();c.classList.remove('dropon');const[,id,from]=d.split(':'),ev=EVS().find(x=>x.id===id),to=c.dataset.k;if(!ev||!to)return;
   const delta=Math.round((keyToDate(to)-keyToDate(from))/864e5),n=Object.assign(JSON.parse(JSON.stringify(ev)),{id:uid(),date:dKey(addDays(keyToDate(ev.date),delta)),rep:'none'});if(n.d2)n.d2=dKey(addDays(keyToDate(n.d2),delta));delete n.until;
   EVS().push(n);save();selKey=to;renderCal();toastAct(t('cd13.copied',dayLabel(to)),t('undo'),()=>{S.events=EVS().filter(x=>x.id!==n.id);save();renderCal()})}catch(x){}},true);
@@ -90,7 +90,7 @@ function cd13HPaint(){if(CD13.busy||!cd13HOn())return;const box=$('#cal');if(!bo
   const dows=[...box.querySelectorAll('.dow')].map(x=>x.outerHTML).join(''),lead=(g0.getDay()+6)%7;
   box.innerHTML=dows+'<div class="cell out cd13blank"></div>'.repeat(lead)+ks.map(k=>(cells[k]||'').replace(/\bout\b/,'')).join('');box.classList.add('cd13hm');
   $('#calTtl').textContent=lx(HMN11)[h.m-1]+' '+h.y+' '+t('hijriSuffix');$('#calSub').textContent=gStr(g0)+' – '+gStr(g1);
-  box.querySelectorAll('.cell[data-k]').forEach(c=>c.onclick=()=>{selKey=c.dataset.k;renderCal()});try{cd13CellDrag()}catch(x){}try{readSoon('placeCalSky',()=>placeCalSky())}catch(x){}}
+  try{cd13CellDrag()}catch(x){}try{readSoon('placeCalSky',()=>placeCalSky())}catch(x){}}
 document.addEventListener('click',e=>{if(!cd13HOn())return;const b=e.target.closest&&e.target.closest('#calPrev,#calNext,#calToday');if(!b)return;e.stopImmediatePropagation();e.preventDefault();
   const{ks}=cd13HMonth(CD13.anc||selKey||todayKey());CD13.anc=b.id==='calToday'?todayKey():b.id==='calPrev'?dKey(addDays(keyToDate(ks[0]),-1)):dKey(addDays(keyToDate(ks[ks.length-1]),1));if(b.id==='calToday')selKey=todayKey();renderCal()},true);
 /* 87: a small month in the week view to jump to any week */

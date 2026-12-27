@@ -21,7 +21,6 @@ function cwkPaint(){const box=$('#cal');if(!box||CAL2.busy)return;const html=doc
       <div class="wkl">${items.map(x=>`<div class="wki ${x.ev?'ev':''} ${x.cls?'cls':''} ${x.md?'md'+x.md:''} ${x.done?'done':''}"${x.c?` style="--c:${esc(x.c)}"`:''}${x.id?` data-ev="${esc(x.id)}"`:''}><time>${esc(x.tm||'')}</time><span dir="auto">${esc(x.tx)}${x.md&&x.md!=='s'?` <small>${x.mi}/${x.mn}</small>`:''}</span></div>`).join('')}
       ${loose.length?`<div class="wkt">${loose.slice(0,6).map(x=>`<span class="${x.done?'done':''}" dir="auto">${esc(x.text)}</span>`).join('')}${loose.length>6?`<small>+${loose.length-6}</small>`:''}</div>`:''}
       ${!items.length&&!loose.length?`<div class="wke">—</div>`:''}</div></div>`}).join('');
-  box.querySelectorAll('.wkc').forEach(c=>c.onclick=()=>{selKey=c.dataset.k;renderCal()});
   const cur=box.querySelector('.wkc.sel')||box.querySelector('.wkc.today');if(cur&&MOB.matches)requestAnimationFrame(()=>{try{cur.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}})}
 {hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'post',function(){try{cwkPaint();cwkBtn()}catch(e){console.error(e)}})}
 /* ‹ today › move a week while the week view is on */

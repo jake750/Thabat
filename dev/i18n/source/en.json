@@ -7904,6 +7904,7 @@
  "uxb.slotX": "No period",
  "uxb.started": "Started",
  "uxb.tl": "{0} tasks",
+ "uxc.pc": "{0}% of the goal",
  "v2.full": "Quick-start copy in browser storage: full",
  "v2.off": "Your data is still in browser storage; it moves to IndexedDB a few seconds after the app opens",
  "v2.on": "Your data is stored in IndexedDB ({0} months, last saved {1})",

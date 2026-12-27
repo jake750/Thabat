@@ -6,11 +6,10 @@ function renderCal(){const y=calM.getFullYear(),m=calM.getMonth();const first=ne
   const lead=(first.getDay()+6)%7;const tk=todayKey();const cells=[];
   [1,2,3,4,5,6,0].forEach(n=>cells.push(`<div class="dow">${L().days[n]}</div>`));
   for(let i=0;i<42;i++){const d=new Date(y,m,1-lead+i);if(i>=35&&d.getMonth()!==m&&d.getDay()===1)break;const k=dKey(d),hh=hijri(d),{tot}=totals(k),p=Math.min(1,tot/goalMs(k));
-    const fut=k>tk,gm=!fut&&tot>=goalMs(k),g4=gm&&tot-goalMs(k)>=4*36e5;cells.push(`<button class="cell ${d.getMonth()!==m?'out':''} ${k===tk?'today':''} ${k===selKey?'sel':''} ${fut?'fut':''} ${gm?'gold':''} ${fut?'':['','q1','q2','q3'][qGlow(k)]} ${isVac(k)?'vac':''} ${!fut&&p>=.45?'fl':''}" style="--p:${p}" data-k="${k}">${isVac(k)?`<span class="vtag">${t('vac.tag')}</span>`:''}${LT().some(x=>x.deadline===k&&x.status==='active')?`<span class="dlm" title="${esc(LT().filter(x=>x.deadline===k&&x.status==='active').map(x=>x.text).join('، '))}">${ICON_CLOCK}</span>`:''}${!fut&&S.days[k]&&adhLvl(S.days[k].adh)?`<span class="msb l${adhLvl(S.days[k].adh)}" title="${t('adh.lvl'+adhLvl(S.days[k].adh))}">${ICON_MISBAHA}</span>`:''}<div class="gd">${d.getDate()}</div><div class="hd">${hh.day===1?`<b title="${esc(hh.month)}">1<span class="hmn"> ${hh.month}</span></b>`:hh.day}</div>${calEvHTML(k,d)}${tot>0?`<span class="pc">${Math.floor(tot/goalMs(k)*100)}%</span>`:''}</button>`)}
+    const fut=k>tk,gm=!fut&&tot>=goalMs(k),g4=gm&&tot-goalMs(k)>=4*36e5;cells.push(`<button class="cell ${d.getMonth()!==m?'out':''} ${k===tk?'today':''} ${k===selKey?'sel':''} ${fut?'fut':''} ${gm?'gold':''} ${fut?'':['','q1','q2','q3'][qGlow(k)]} ${isVac(k)?'vac':''} ${!fut&&p>=.45?'fl':''}" style="--p:${p}" data-k="${k}" aria-pressed="${k===selKey}"${k===tk?' aria-current="date"':''}>${isVac(k)?`<span class="vtag">${t('vac.tag')}</span>`:''}${LT().some(x=>x.deadline===k&&x.status==='active')?`<span class="dlm" title="${esc(LT().filter(x=>x.deadline===k&&x.status==='active').map(x=>x.text).join('، '))}">${ICON_CLOCK}</span>`:''}${!fut&&S.days[k]&&adhLvl(S.days[k].adh)?`<span class="msb l${adhLvl(S.days[k].adh)}" title="${t('adh.lvl'+adhLvl(S.days[k].adh))}">${ICON_MISBAHA}</span>`:''}<div class="gd">${d.getDate()}</div><div class="hd">${hh.day===1?`<b title="${esc(hh.month)}">1<span class="hmn"> ${hh.month}</span></b>`:hh.day}</div>${calEvHTML(k,d)}${tot>0?`<span class="pc">${Math.floor(tot/goalMs(k)*100)}%</span>`:''}</button>`)}
   $('#cal').innerHTML=cells.join('');
   {const mk=[];for(let d=1;d<=last.getDate();d++)mk.push(dKey(new Date(y,m,d)));$('#calCount').hidden=overBricks();$('#calCount').innerHTML=`<span class="skl">${t('sky.month')}</span>${skyLine(skyCount(mk))}<span class="sep"></span><span class="skl">${t('sky.year',y)}</span>${skyLine(skyCount(yearKeys(y)))}`;$('#calCount').title=t('sky.sub')}
   readSoon('placeCalSky',()=>placeCalSky());
-  $$('#cal .cell').forEach(c=>c.onclick=()=>{selKey=c.dataset.k;renderCal()});
   renderDetail(selKey||tk);}
 let detailWeek=[];
 function renderDetail(k){const d=S.days[k],date=keyToDate(k),{tot,by}=totals(k),g=goalMs(k);
@@ -45,8 +44,8 @@ function renderDetail(k){const d=S.days[k],date=keyToDate(k),{tot,by}=totals(k),
   $('#detail [data-vd]').onclick=()=>setVacRange([k],!isVac(k));$('#detail [data-vw]').onclick=()=>setVacRange(detailWeek,!detailWeek.every(isVac));
   $$('#detail [data-editm]').forEach(b=>b.onclick=()=>openMediaEdit(k,b.dataset.editm));
   const dsc=$('#dScene');if(dsc)dsc.onclick=()=>openDayScene(k);
-  const ti=$('#dTaskIn');if(ti){const addT=()=>{const v=ti.value.trim();if(!v)return;day(k).tasks.push({id:uid(),text:v,done:true,doneAt:keyToDate(k).getTime()+12*36e5,created:Date.now()});save();renderCal();if(k===todayKey())renderTasks()};$('#dTaskAdd').onclick=addT;ti.onkeydown=e=>{if(e.key==='Enter')addT()}}
-  const ds=$('#dSum');if(ds)ds.oninput=()=>{day(k).summary=ds.value;save();if(k===todayKey())$('#summary').value=ds.value};}
+  const ti=$('#dTaskIn');if(ti){const addT=()=>{const v=ti.value.trim();if(!v)return;day(k).tasks.push({id:uid(),text:v,done:true,doneAt:keyToDate(k).getTime()+12*36e5,created:Date.now()});ti.value='';save();renderCal();if(k===todayKey())renderTasks()};$('#dTaskAdd').onclick=addT;ti.onkeydown=e=>{if(e.key==='Enter')addT()}}
+  const ds=$('#dSum');if(ds)ds.oninput=()=>uxcSum(k,ds.value);}
 let dayAdd=null;
 function openDayAdd(k,kind){const pop=kind==='act'?$('#manPop'):$('#mediaPop');dayAdd={pop,parent:pop.parentElement,next:pop.nextSibling,k};
   $('#dmT').textContent=(kind==='act'?t('d.addAct'):t('d.addMedia'))+' — '+gStr(keyToDate(k));$('#dmBody').append(pop);pop.classList.add('on');
@@ -55,8 +54,8 @@ function openDayAdd(k,kind){const pop=kind==='act'?$('#manPop'):$('#mediaPop');d
   $('#dayModal').classList.add('on')}
 function dayModalDone(){if(!dayAdd)return;if(mEdit)mFormReset();const {pop,parent,next}=dayAdd;pop.classList.remove('on');parent.insertBefore(pop,next);dayAdd=null;$('#dayModal').classList.remove('on');if(curView()==='cal')renderCal()}
 $('#dayModal').onclick=e=>{if(e.target.id==='dayModal')dayModalDone()};
-$('#calPrev').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal()};
-$('#calNext').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal()};
+$('#calPrev').onclick=()=>uxcMonth(-1);
+$('#calNext').onclick=()=>uxcMonth(1);
 $('#calLeg').onclick=e=>calLegend(e.currentTarget);$('#calLeg').title=t('lg.title');
 $('#calToday').onclick=()=>{calM=new Date();calM.setDate(1);selKey=null;renderCal()};
 

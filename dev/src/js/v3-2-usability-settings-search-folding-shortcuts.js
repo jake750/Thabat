@@ -16,7 +16,6 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return
 /* 29. drag tasks between calendar days */
 {const _rd=renderDetail;renderDetail=function(k){_rd(k);try{const d=S.days[k];$$('#detail li.dtask').forEach(li=>{const b=li.querySelector('[data-pp]');if(!b||!d)return;li.draggable=true;li.title=t('dd.tip');li.ondragstart=e=>{e.dataTransfer.setData('text/plain',JSON.stringify({k,id:b.dataset.pp}));li.classList.add('drag')};li.ondragend=()=>li.classList.remove('drag')})}catch(e){}}}
 function moveTask(from,id,to){if(from===to)return;const a=S.days[from],x=a&&a.tasks.find(q=>q.id===id);if(!x)return;a.tasks=a.tasks.filter(q=>q!==x);day(to).tasks.push(x);save();renderCal();renderDetail(selKey);if(from===todayKey()||to===todayKey())renderTasks();toastAct(t('dd.moved',dayLabel(to)),t('undo'),()=>{day(to).tasks=day(to).tasks.filter(q=>q!==x);day(from).tasks.push(x);save();renderCal();renderDetail(selKey);renderTasks()},8000)}
-{hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'post',function(){$$('#cal .cell[data-k]').forEach(c=>{c.ondragover=e=>{e.preventDefault();c.classList.add('dropon')};c.ondragleave=()=>c.classList.remove('dropon');c.ondrop=e=>{e.preventDefault();c.classList.remove('dropon');try{const o=JSON.parse(e.dataTransfer.getData('text/plain'));moveTask(o.k,o.id,c.dataset.k)}catch(x){}}})})}
 /* 30. global undo / redo */
 const UNDO={st:[],rd:[],last:null,busy:false,t:null};
 /* 3.189: a step keeps the data as parts (core, notes, one per month, from snapParts); parts that did not change are the same strings

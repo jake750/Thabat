@@ -30,8 +30,8 @@ html.comfy .nebody{font-size:17px!important}
 .agh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:6px}.agh span{font-size:11.5px;color:var(--muted)}
 .agi{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 2px}.agi i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}.agi b{font-size:12px;color:var(--muted);font-weight:500}.agi.ev{cursor:pointer}
 .caltools3{display:inline-flex;gap:6px}
-#v-cal.cl-no-ev .cell .cevs{display:none!important}
-#v-cal.cl-no-fill .cell .gd,#v-cal.cl-no-fill .cell .pc{display:none!important}
+#v-cal.cl-no-ev .cell .cevs,#v-cal.cl-no-ev .cmb{display:none!important}
+#v-cal.cl-no-fill .cell::before,#v-cal.cl-no-fill .cell .pc{display:none!important}
 #v-cal.cl-no-sky #calSky{display:none!important}
 #v-cal.cl-no-fast .cfast{display:none!important}
 #detail .evli[draggable=true]{cursor:grab}#detail .evli.drag{opacity:.4}

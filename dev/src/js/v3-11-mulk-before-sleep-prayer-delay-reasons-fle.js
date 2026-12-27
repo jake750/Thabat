@@ -190,15 +190,13 @@ function openAgenda(){const tk=todayKey(),rows=[];for(let i=0;i<14;i++){const k=
 /* ---- calendar layers: show or hide events, the productivity fill, stars and moons, fasting marks ---- */
 function calLayers(){const L_=S.settings.calLayers||{},v=$('#v-cal');if(!v)return;['ev','fill','sky','fast'].forEach(k=>v.classList.toggle('cl-no-'+k,L_[k]===false))}
 function calTools(){const head=$('#v-cal .calhead');if(!head||$('#calTools3'))return;const row=head.querySelector('.row')||head;const w=document.createElement('span');w.id='calTools3';w.className='caltools3';
-  w.innerHTML=`<button class="btn sm ghost" id="agBtn">📋 ${t('ag.btn')}</button><button class="btn sm ghost" id="clBtn" title="${esc(t('cl.t'))}">🗂</button>`;row.append(w);
+  w.innerHTML=`<button class="btn sm ghost" id="agBtn">📋 ${t('ag.btn')}</button><button class="btn sm ghost" id="clBtn" title="${esc(t('cly.t'))}">🗂</button>`;row.append(w);
   $('#agBtn').onclick=openAgenda;$('#clBtn').onclick=e=>{const L_=S.settings.calLayers||(S.settings.calLayers={}),r=e.currentTarget.getBoundingClientRect();const p=qPopAt(`<div class="aymh">🗂 ${t('cly.t')}</div>${['ev','fill','sky','fast'].map(k=>`<button data-l="${k}">${L_[k]===false?'☐':'☑'} ${t('cl.'+k)}</button>`).join('')}`,r.left+r.width/2,r.bottom-8,'aymenu');
     p.querySelectorAll('[data-l]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const k=b.dataset.l;L_[k]=L_[k]===false;save();calLayers();b.textContent=(L_[k]===false?'☐ ':'☑ ')+t('cl.'+k)})}}
 
 /* ---- calendar: drag an event from the day panel onto another day (PC) ---- */
 {const _rd=renderDetail;renderDetail=function(k){_rd(k);try{$$('#detail .evli[data-ev]').forEach(el=>{el.draggable=true;el.title=t('evd.tip');el.ondragstart=e=>{e.dataTransfer.setData('text/plain','ev:'+el.dataset.ev+':'+k);el.classList.add('drag')};el.ondragend=()=>el.classList.remove('drag')})}catch(e){}}}
-{const _rc=renderCal;renderCal=function(...a){const r=_rc(...a);try{calTools();calLayers();$$('#cal .cell[data-k]').forEach(c=>{if(c._evd)return;c._evd=1;c.addEventListener('drop',e=>{const d=e.dataTransfer.getData('text/plain');if(!d||!d.startsWith('ev:'))return;e.preventDefault();e.stopImmediatePropagation();c.classList.remove('dropon');
-  const [,id,from]=d.split(':'),ev=EVS().find(x=>x.id===id),to=c.dataset.k;if(!ev||from===to)return;const old=ev.date,delta=Math.round((keyToDate(to)-keyToDate(from))/864e5);ev.date=dKey(addDays(keyToDate(ev.date),delta));save();selKey=to;renderCal();renderDetail(to);
-  toastAct(t('evd.moved',dayLabel(to)),t('undo'),()=>{ev.date=old;save();renderCal();renderDetail(selKey)})},true)})}catch(e){console.error(e)}return r}}
+{const _rc=renderCal;renderCal=function(...a){const r=_rc(...a);try{calTools();calLayers();}catch(e){console.error(e)}return r}}
 
 /* ---- PC: drop a file or text on Today ---- */
 (()=>{const v=$('#v-today');if(!v)return;let over=0;

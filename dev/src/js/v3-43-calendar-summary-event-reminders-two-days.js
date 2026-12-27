@@ -30,7 +30,7 @@ function crDayCol(k,i){const s=crDay(k),dt=keyToDate(k),pc=s.g?Math.round(s.tot/
 function crTwoDays(a,b){a=a||selKey||todayKey();b=b||dKey(addDays(keyToDate(a),-1));openInfo('⇆ '+t('crx.two'),`<div class="cr2" id="cr2">${crDayCol(a,0)}${crDayCol(b,1)}</div>`);$('#infoBox').classList.add('cr2box');
   const L_=[a,b];$$('#cr2 [data-cr2]').forEach(i=>i.onchange=()=>{if(!i.value)return;L_[+i.dataset.cr2]=i.value;crTwoDays(L_[0],L_[1])});
   const ok=$('#infoX');if(ok){const _c=ok.onclick;ok.onclick=()=>{$('#infoBox').classList.remove('cr2box');_c&&_c()}}}
-{hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'post',function(){try{const f=$('#detail [data-fast]');if(!f||$('#cr2Btn'))return;f.insertAdjacentHTML('afterend',`<button class="btn sm ghost" id="cr2Btn" title="${esc(t('crx.two'))}">⇆ ${t('crx.cmp')}</button>`);$('#cr2Btn').onclick=()=>crTwoDays(selKey)}catch(e){console.error(e)}})}
+{hookFn('renderDetail',()=>renderDetail,f=>{renderDetail=f},'post',function(){try{const f=$('#detail [data-fast]');if(!f||$('#cr2Btn'))return;f.insertAdjacentHTML('afterend',`<button class="btn sm ghost" id="cr2Btn" title="${esc(t('crx.two'))}">⇆ ${t('crx.cmp')}</button>`);$('#cr2Btn').onclick=()=>crTwoDays(selKey)}catch(e){console.error(e)}})}
 /* 65 records, 69 session length, 71 when you read Quran: Summary cards after the learning card */
 function crRecords(){const ks=Object.keys(S.days).filter(k=>k<=todayKey()).sort();const R={day:null,week:null,month:null,run:0,runEnd:null,sess:null,pg:null,prRun:0,prEnd:null};const W={},M={};let run=0,pr=0,prev=null;
   ks.forEach(k=>{const {tot}=totals(k),d=S.days[k];if(!R.day||tot>R.day.v)R.day={v:tot,k};const wk=periodKeys('week',keyToDate(k))[0];W[wk]=(W[wk]||0)+tot;M[k.slice(0,7)]=(M[k.slice(0,7)]||0)+tot;
