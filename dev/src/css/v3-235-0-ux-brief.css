@@ -23,10 +23,41 @@
 @media(max-width:700px){.uxrtb .btn{min-height:44px}}
 /* the chosen mark stands out, the others step back */
 #bPlot,#bX,#bHours .hrs,#bTk2 .btk,#bStart .bstl,#bSessL .crbars,#bQh .crbars,#bSlw .slwg,#bWd .wdct,#bAdh .ahmap,.crcbars,.p90ws,.pmap{touch-action:pan-y;cursor:default}
-.brpie path,#bBal .balbar i,#bPray .bprow,#bAvg8 .a8r,.skytile,#bTiles .cmpd{cursor:pointer}
+.brpie path,#bBal .balbar i,#bPray .bprow,#bAvg8 .a8r,.skytile,#bTiles .tile:has(.cmpd){cursor:pointer}
 #bPlot .col .stk,#bHours .hrs>i,#bTk2 .btk>span,#bStart .bstl i,.crb i,.slwb,.wdcr em,.hm,.crcbars i,.p90w,.pmap i,.brpie path,.balbar i{transition:opacity .16s ease}
 #bPlot.uxrsel .col:not(.uxron) .stk,#bHours .hrs.uxrsel>i:not(.uxron),#bTk2 .btk.uxrsel>span:not(.uxron),#bStart .bstl.uxrsel>span:not(.uxron) i,.crbars.uxrsel .crb:not(.uxron) i,.slwg.uxrsel .slwc:not(.uxron) .slwb,.crcbars.uxrsel i:not(.uxron),.brpie svg.uxrsel path:not(.uxron),.balbar.uxrsel i:not(.uxron){opacity:.42}
 .wdcr em.uxron,.hm.uxron,.pmap i.uxron,.p90w.uxron{outline:2px solid var(--text)!important;outline-offset:1px;border-radius:4px}
 .bprow.uxron,.a8r.uxron{background:color-mix(in srgb,var(--text) 6%,transparent);border-radius:8px;box-shadow:0 0 0 5px color-mix(in srgb,var(--text) 6%,transparent)}
 #bPlot .col.uxron{background:color-mix(in srgb,var(--text) 6%,transparent);border-radius:6px}
 [data-uxrb]:focus{outline:none}[data-uxrb]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+
+/* the shape of the charts */
+#bX .uxrxd{font-weight:inherit}
+@media(max-width:700px){#bX .uxrxd{display:block;line-height:1.35}#bX span{line-height:1.35}}
+#v-brief .chart{padding-top:8px}
+#bHours .hrs i.top{margin:0;display:block;padding:0}
+#bHours .hrx span{overflow:visible;white-space:nowrap}#bHours .hrx .uxrbh{color:var(--accent);font-weight:700;font-size:11px;line-height:1}
+#v-brief .crbars,#v-brief .crax,.crcbars{direction:inherit}
+#bBal .balbar .w,#bBal .fyleg i.balw{background:var(--ok)}
+.wdcr em small{font-size:.78em;margin-inline-start:1px;opacity:.75}
+@supports(grid-template-columns:subgrid){
+#bPray .bpr{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:8px 10px}#bPray .bpr>*{grid-column:1/-1}#bPray .bprow{grid-template-columns:subgrid}
+#bAvg8 .a8l{grid-template-columns:minmax(0,max-content) minmax(0,1fr) auto;column-gap:10px}#bAvg8 .a8r{grid-column:1/-1;grid-template-columns:subgrid}
+}
+/* the header and the way between the periods */
+#bNext[aria-disabled=true],#bNow[aria-disabled=true]{opacity:.45}
+#bNow[aria-disabled=false]{border-color:color-mix(in srgb,var(--accent) 60%,var(--line));color:var(--accent)}
+#styBtn{margin-top:10px}
+@media(max-width:700px){
+#bPrev,#bNow,#bNext,#btTools,#styBtn,#ux4OrdB{min-height:44px}#bNow{min-width:56px}
+#bSeg button{min-height:44px;min-width:56px}
+#brKind button{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+}
+/* the tools menu */
+.btpanel.card{overscroll-behavior:contain}
+.btpanel .btitem{min-height:48px;touch-action:manipulation;transition:background-color .15s,transform .18s var(--apm-snappy,ease-out)}
+.btpanel .btitem:active{transform:scale(.98);background:color-mix(in srgb,var(--accF) 16%,transparent)!important}
+.btpanel .btitem:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.btpanel .btitem.on{color:var(--accent)}
+.btpanel.uxrbye{pointer-events:none}
+.uxrfade{position:sticky;bottom:-8px;flex:none;display:block;height:34px;margin:-34px -8px 0;background:linear-gradient(transparent,var(--panel));pointer-events:none;opacity:0;transition:opacity .18s;border-radius:0 0 var(--radius) var(--radius)}.uxrfade.on{opacity:1}

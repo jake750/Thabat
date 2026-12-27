@@ -17,13 +17,16 @@ function periodStats(keys){const tk=todayKey();const r={gold:0,run:0,bestRun:0,k
       (d.media||[]).forEach(m=>{r.media.push(Object.assign({k},m));const ms=m.minutes*6e4;r.mHow[m.how]=(r.mHow[m.how]||0)+ms;r.mHowN[m.how]=(r.mHowN[m.how]||0)+1;const ty=r.mType[m.type]||(r.mType[m.type]={n:0,ms:0});ty.n++;ty.ms+=ms})}});
   return r}
 function niceStep(maxH){return maxH<=4?1:maxH<=8?2:maxH<=16?4:6}
+/* 3.235: the title on its own, so a tap on previous/next answers before the cards are drawn (v3-235-0-ux-brief.js) */
+function brHead(){const keys=periodKeys(bMode,bAnchor),s=keyToDate(keys[0]),e=keyToDate(keys[keys.length-1]);
+  $$('#bSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===bMode));
+  $('#bTtl').textContent=bMode==='week'?(s.getMonth()===e.getMonth()?s.getDate()+' – '+gStr(e):gShort(s)+' – '+gStr(e)):L().months[s.getMonth()]+' '+s.getFullYear();
+  $('#bSub').textContent=(bMode==='week'?t('brief.wTitle'):t('brief.mTitle'))+' · '+(bMode==='week'?(()=>{const h1=hijri(s),h2=hijri(e);return h1.month===h2.month?h1.day+' – '+h2.day+' '+h2.month+' '+h2.year+' '+t('hijriSuffix'):h1.day+' '+h1.month+' – '+h2.day+' '+h2.month+' '+h2.year+' '+t('hijriSuffix')})():hRange(s,e));}
 function renderBrief(){
   const keys=periodKeys(bMode,bAnchor),st=periodStats(keys);st.byRaw=st.by;st.by=rollBy(st.by);st.days.forEach(d=>{d.byRaw=d.by;d.by=rollBy(d.by)});
   const pv=periodStats(brPrevKeys());
   const s=keyToDate(keys[0]),e=keyToDate(keys[keys.length-1]);
-  $$('#bSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===bMode));
-  $('#bTtl').textContent=bMode==='week'?(s.getMonth()===e.getMonth()?s.getDate()+' – '+gStr(e):gShort(s)+' – '+gStr(e)):L().months[s.getMonth()]+' '+s.getFullYear();
-  $('#bSub').textContent=(bMode==='week'?t('brief.wTitle'):t('brief.mTitle'))+' · '+(bMode==='week'?(()=>{const h1=hijri(s),h2=hijri(e);return h1.month===h2.month?h1.day+' – '+h2.day+' '+h2.month+' '+h2.year+' '+t('hijriSuffix'):h1.day+' '+h1.month+' – '+h2.day+' '+h2.month+' '+h2.year+' '+t('hijriSuffix')})():hRange(s,e));
+  brHead();
   /* tiles */
   let delta='';if(pv.tot>0){const pc=Math.round((st.tot-pv.tot)/pv.tot*100);delta=t('brief.vsPrev',`<span class="${pc>=0?'up':'dn'}">${pc>=0?'▲':'▼'} ${Math.abs(pc)}%</span>`,brPrevLbl())}else delta=t('brief.noPrev');
   const avg=st.elapsed?st.tot/st.elapsed:0;
@@ -47,7 +50,7 @@ function renderBrief(){
     const ov=d.past&&d.tot>d.g?`<div class="over" style="bottom:${d.g/36e5/top*220}px;height:${(d.tot-d.g)/36e5/top*220}px"></div>`:'';
     return`<div class="col ${d.k===tk?'today':''}" data-i="${i}"><div class="stk">${segs}</div>${ov}</div>`}).join('');
   $('#bPlot').innerHTML=gl+`<div class="goal" style="bottom:${goalH/top*100}%"><span>${t('brief.goal',goalH+t('u.h'))}</span></div><div class="cols">${cols}</div>`;
-  $('#bX').innerHTML=st.days.map(d=>{const dt=keyToDate(d.k);return`<span class="${d.k===tk?'today':''} ${d.past?'':'fut'}">${bMode==='week'?L().sdays[dt.getDay()]+' '+dt.getDate():dt.getDate()}</span>`}).join('');
+  $('#bX').innerHTML=st.days.map(d=>{const dt=keyToDate(d.k);return`<span class="${d.k===tk?'today':''} ${d.past?'':'fut'}">${bMode==='week'?`<b class="uxrxd">${L().sdays[dt.getDay()]}</b> `+dt.getDate():dt.getDate()}</span>`}).join('');
   const best=st.days.reduce((a,d)=>d.tot>(a?a.tot:0)?d:a,null);
   $('#bBest').innerHTML=best?t('brief.best',L().days[keyToDate(best.k).getDay()]+' '+gShort(keyToDate(best.k)),fmtHM(best.tot)):'';
   /* categories */
@@ -67,8 +70,8 @@ function renderBriefQuran(st){const mem=qMem().length;
    <div class="mtile"><div class="k">${t('brief.qHifz')}</div><div class="v">${st.q.hifz}<small style="font-size:13px;color:var(--muted)"> / ${st.elapsed}</small></div><div class="s">&nbsp;</div></div>
    <div class="mtile"><div class="k">${t('brief.qReview')}</div><div class="v">${st.q.review}<small style="font-size:13px;color:var(--muted)"> / ${st.elapsed}</small></div><div class="s">&nbsp;</div></div>
    <div class="mtile"><div class="k">${t('brief.qMem')}</div><div class="v">${mem}</div><div class="s">${t('brief.qMemSub',Math.round(mem/604*1000)/10)}</div></div></div>`}
-$$('#bSeg button').forEach(b=>b.onclick=()=>{bMode=b.dataset.m;renderBrief()});
-$('#bPrev').onclick=()=>{shiftAnchor(-1);renderBrief()};
-$('#bNext').onclick=()=>{shiftAnchor(1);renderBrief()};
-$('#bNow').onclick=()=>{bAnchor=logicalDate(Date.now());renderBrief()};
+$$('#bSeg button').forEach(b=>b.onclick=()=>uxrMode(b.dataset.m));
+$('#bPrev').onclick=()=>uxrShift(-1);
+$('#bNext').onclick=()=>uxrShift(1);
+$('#bNow').onclick=()=>uxrNow();
 

@@ -46,7 +46,7 @@ function ux4Top(){const keys=periodKeys(bMode,bAnchor),prevA=bMode==='week'?addD
   else if(pv.tot>0)html=esc(t('ux4.topSame',ux4Prev()));
   let el=$('#ux4Top');if(!el){$('#bTiles').insertAdjacentHTML('beforebegin','<div class="ux4top" id="ux4Top"></div>');el=$('#ux4Top')}
   el.innerHTML=`<span class="ux4tx">${html}</span><button class="btn sm ghost ux4ob ${S.settings.brOrd?'on':''}" id="ux4OrdB">${esc(t(S.settings.brOrd?'ux4.pin':'ux4.ord'))}</button>`;el.classList.toggle('ux4e',!html);
-  $('#ux4OrdB').onclick=()=>{S.settings.brOrd=!S.settings.brOrd;save();renderBrief()}}
+  $('#ux4OrdB').setAttribute('aria-pressed',!!S.settings.brOrd);$('#ux4OrdB').onclick=()=>uxrSlide(()=>{S.settings.brOrd=!S.settings.brOrd;save();renderBrief()})}
 function ux4Chart(){const plot=$('#bPlot');if(!plot)return;const g=plot.querySelector('.goal');const gp=g?parseFloat(g.style.bottom)||0:0;const tk=todayKey(),keys=periodKeys(bMode,bAnchor);
   plot.querySelectorAll('.col[data-i]').forEach(c=>{const k=keys[+c.dataset.i];if(k>tk&&!c.querySelector('.ux4fu'))c.insertAdjacentHTML('beforeend',`<i class="ux4fu" style="height:${gp}%"></i>`)})}
 function ux4Refs(){const w=t('ux4.vs',ux4Prev());$$('#v-brief .cmpd').forEach(x=>{if(!x.querySelector('.ux4ref'))x.insertAdjacentHTML('beforeend',`<i class="ux4ref">${esc(w)}</i>`)})}

@@ -8,5 +8,5 @@ function a11yPass2(){try{
 {domIdle(()=>a11yPass2())   /* 3.178: the shared page watcher */}
 setTimeout(a11yPass2,1500);
 /* the Summary «🧰 Tools» menu is built once: keep its texts in the current language */
-{hookFn('btPanel',()=>btPanel,f=>{btPanel=f},'post',function(...a){try{const tb=$('#btTools');if(tb){const sp=tb.querySelector('span');if(sp)sp.textContent='🧰 '+t('bt.t');$$('#btPanel .btgrp').forEach(g=>{const b=g.querySelector(':scope > b');if(b)b.textContent=t('bt.g.'+g.dataset.g)});Object.entries(BT_INFO).forEach(([id,k])=>{const s=document.querySelector('#btPanel #'+id+' > small');if(s)s.textContent=t(k)})}}catch(e){}})}
+{hookFn('btPanel',()=>btPanel,f=>{btPanel=f},'post',function(...a){try{const tb=$('#btTools');if(tb){const sp=tb.querySelector('span');if(sp)sp.textContent='🧰 '+t('bt.t');$$('#btPanel .btgrp').forEach(g=>{const b=g.querySelector(':scope > b');if(b)b.textContent=t(g.dataset.g==='uxr'?'uxr.gView':'bt.g.'+g.dataset.g)});Object.entries(BT_INFO).forEach(([id,k])=>{const s=document.querySelector('#btPanel #'+id+' > small');if(s)s.textContent=t(k)})}}catch(e){}})}
 

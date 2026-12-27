@@ -72,15 +72,17 @@ function uxrToMonth(ym){bMode='month';bAnchor=new Date(+ym.slice(0,4),+ym.slice(
 /* ---- 4. touch, mouse and keys on the charts ---- */
 document.addEventListener('click',e=>{const tg=e.target;if(!tg.closest||tg.closest('#uxrTip'))return;if(UXR.eat>Date.now()){UXR.eat=0;if(uxrOf(tg)){e.stopPropagation();return}}
   const o=uxrOf(tg);if(o){const m=uxrAt(o,e.clientX,e.clientY,tg);if(!m){if(UXR.pin)uxrHide();return}if(UXR.pin&&UXR.pin.m===m){uxrHide();return}if(uxrShow(o,m,true))vib(6);return}
-  const one=tg.closest(UXR_1);if(one&&one.closest('#v-brief')){if(UXR.pin&&UXR.pin.m===one)uxrHide();else uxrOne(one);return}
+  const one=uxrOneOf(tg);if(one){if(UXR.pin&&UXR.pin.m===one)uxrHide();else uxrOne(one);return}
   if(UXR.pin)uxrHide()});
+/* a tile with ▲▼ answers wherever it is touched, except on a number that switches between rounded and exact */
+function uxrOneOf(tg){if(!tg.closest)return null;const o=tg.closest('#v-brief .skytile');if(o)return o;const c=tg.closest('#bTiles .tile');return c&&!tg.closest('.ux4rd')?c.querySelector('.cmpd'):null}
 function uxrOne(el,hov){return uxrShow({b:el,say:UXR_ONE.find(o=>el.matches(o[0]))[1]},el,!hov)}
 /* a finger moved sideways over a chart walks through its marks; up and down it scrolls the page as always (touch-action:pan-y) */
 document.addEventListener('pointerdown',e=>{UXR.sc=null;if(e.pointerType==='mouse')return;const o=uxrOf(e.target);if(o&&o.c.h!=='e'&&o.c.h!=='y')UXR.sc={o,x:e.clientX,y:e.clientY,id:e.pointerId,on:false}},{passive:true});
 document.addEventListener('pointermove',e=>{const s=UXR.sc;if(s&&e.pointerId===s.id){if(!s.on){const dx=Math.abs(e.clientX-s.x);if(dx<8||dx<Math.abs(e.clientY-s.y))return;s.on=true}
     const m=uxrAt(s.o,e.clientX,s.o.c.h==='x'?s.y:e.clientY);if(m&&(!UXR.pin||UXR.pin.m!==m)&&uxrShow(s.o,m,true))vib(4);return}
   if(e.pointerType!=='mouse'||UXR.pin)return;const o=uxrOf(e.target);if(o){if(!uxrMouse())return;const m=uxrAt(o,e.clientX,e.clientY,e.target);if(m){if(!UXR.hov||UXR.hov.m!==m)uxrShow(o,m)}else if(UXR.hov)uxrHide();return}
-  const one=e.target.closest&&e.target.closest(UXR_1);if(one&&one.closest('#v-brief')){if(!UXR.hov||UXR.hov.m!==one)uxrOne(one,true)}else if(UXR.hov)uxrHide()},{passive:true});
+  const one=uxrOneOf(e.target);if(one){if(!UXR.hov||UXR.hov.m!==one)uxrOne(one,true)}else if(UXR.hov)uxrHide()},{passive:true});
 {const end=e=>{const s=UXR.sc;if(s&&s.on)UXR.eat=Date.now()+350;UXR.sc=null};document.addEventListener('pointerup',end,{passive:true});document.addEventListener('pointercancel',end,{passive:true})}
 /* the browser's own tooltip never comes on top of the bubble */
 document.addEventListener('pointerover',e=>{const o=uxrOf(e.target);if(o){const m=e.target.closest(o.c.m);if(m)uxrTxt(m)}else{const x=e.target.closest&&e.target.closest(UXR_1);if(x)uxrTxt(x)}},{capture:true,passive:true});
@@ -102,3 +104,67 @@ hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'pre',function(){if(UXR.pin||UXR.
 hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'post',function(){try{uxrCharts($('#infoBox'))}catch(e){}});
 hookFn('brChartPaint',()=>brChartPaint,f=>{brChartPaint=f},'post',function(){try{const p=$('.brpie');if(p)uxrCharts(p.parentElement)}catch(e){}});
 {const _tb=window.thabatBack;window.thabatBack=function(){if($('#uxrTip')&&uxrHide())return true;return _tb?_tb():false}}
+
+/* ---- 6. going from period to period: the title answers in the same moment, the cards follow, quick taps draw only the last one ---- */
+const UXRN={t:0,at:0,mv:false,memo:false,M:{}};
+function uxrHas(){return periodKeys(bMode,bAnchor).includes(todayKey())}
+function uxrHead(){brHead();if(brHij()){const ks=periodKeys(bMode,bAnchor),h=hijri(keyToDate(ks[Math.floor(ks.length/2)]));$('#bTtl').textContent=`${h.month} ${h.year}`}const b=$('#bHijB');if(b)b.hidden=bMode!=='month';uxrBtns()}
+function uxrBtns(){const cur=uxrHas(),fut=!cur&&periodKeys(bMode,bAnchor)[0]>todayKey(),n=$('#bNext'),w=$('#bNow');if(n)n.setAttribute('aria-disabled',cur||fut);if(w)w.setAttribute('aria-disabled',cur);$$('#bSeg button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')))}
+function uxrPaint(dir){uxrHide();uxrHead();clearTimeout(UXRN.t);cancelAnimationFrame(UXRN.r);const now=Date.now(),quick=now-UXRN.at<350;UXRN.at=now;
+  const run=()=>{clearTimeout(UXRN.t);cancelAnimationFrame(UXRN.r);UXRN.t=0;UXRN.memo=true;try{renderBrief()}finally{UXRN.memo=false}uxrGrow()};
+  if(document.hidden){run();return}
+  if(quick)UXRN.t=setTimeout(run,170);else{UXRN.r=requestAnimationFrame(()=>{clearTimeout(UXRN.t);UXRN.t=setTimeout(run,0)});UXRN.t=setTimeout(run,120)}}
+function uxrShift(d){if(d>0&&$('#bNext').getAttribute('aria-disabled')==='true'){uxrNo($('#bNext'));return}shiftAnchor(d);if(bMode==='month')UXRN.mv=true;uxrPaint(d)}
+function uxrNow(){if(uxrHas()){uxrNo($('#bNow'));return}bAnchor=logicalDate(Date.now());uxrPaint(0)}
+function uxrMode(m){if(m===bMode)return;if(m==='week'&&UXRN.mv&&uxrHas())bAnchor=logicalDate(Date.now());UXRN.mv=false;bMode=m;uxrPaint(0)}
+/* nothing further that way: the button says so with a small shake */
+function uxrNo(b){if(b&&!uxrStill())b.animate([{transform:'none'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:220,easing:'ease-out'})}
+function uxrGrow(){if(uxrStill()||document.hidden||curView()!=='brief')return;$$('#bPlot .cols>.col').forEach((c,i)=>c.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:360,delay:Math.min(i,14)*14,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'}))}
+/* the records, the weekday table and the consistency score read the whole history and do not depend on the period: kept while the data stays the same */
+function uxrMemo(k,f){if(!UXRN.memo||S.timer)return f();const key=VKP.n+todayKey(),m=UXRN.M[k];if(m&&m.key===key)return m.v;const v=f();UXRN.M[k]={key,v};return v}
+{const _r=crRecords;crRecords=function(){return uxrMemo('rec',_r)}}
+{const _w=wdStats;wdStats=function(){return uxrMemo('wd',_w)}}
+{const _c=consScore;consScore=function(k){return uxrMemo('cons'+k,()=>_c(k))}}
+
+/* the cards slide to their new places when the order changes */
+function uxrSlide(fn){const v=$('#v-brief'),H=innerHeight;if(!v||uxrStill()){fn();return}const vis=r=>r.bottom>-80&&r.top<H+80,A=new Map([...v.children].map(c=>[c,c.getBoundingClientRect()]));fn();
+  [...v.children].forEach(c=>{const a=A.get(c),b=c.getBoundingClientRect();if(!b.height||!vis(b)&&!(a&&vis(a)))return;const d=a?a.top-b.top:60;if(Math.abs(d)<2)return;c.animate([{transform:`translateY(${Math.max(-H,Math.min(H,d))/uxrZ()}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.22,1.12,.36,1)'})})}
+
+/* ---- 7. the control that had the focus keeps it when the page is drawn again ---- */
+const UXR_F='button,a[href],input,select,textarea,[tabindex="0"]';
+function uxrFoc(root){const a=document.activeElement;if(!a||a===document.body||!root||!root.contains(a)||a===root)return null;const host=a.closest('[id]')||root,id=host.id;return{a,id,n:host===a?-1:[...host.querySelectorAll(UXR_F)].indexOf(a)}}
+function uxrFocBack(f){if(!f||f.a.isConnected||document.activeElement&&document.activeElement!==document.body)return;const h=document.getElementById(f.id),e=h&&(f.n<0?h:h.querySelectorAll(UXR_F)[f.n]);if(e)e.focus({preventScroll:true})}
+hookFn('renderBrief',()=>renderBrief,f=>{renderBrief=f},'pre',function(){UXR.foc=uxrFoc($('#v-brief'))});
+
+/* ---- 8. rows of choices: which one is on is announced, the arrows move between them ---- */
+function uxrSeg(box,label){if(!box)return;const bs=[...box.querySelectorAll('button')];if(!box.dataset.uxrs){box.dataset.uxrs=1;box.setAttribute('role','group');if(label)box.setAttribute('aria-label',label);
+    box.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const L_=[...box.querySelectorAll('button')],i=L_.indexOf(e.target.closest('button'));if(i<0)return;e.preventDefault();e.stopPropagation();const n=L_[i+(getComputedStyle(box).direction==='rtl'?-d:d)];if(n){const id=n.id||null,ix=L_.indexOf(n);n.focus();n.click();setTimeout(()=>{if(!n.isConnected){const b2=box.isConnected?box:document.getElementById(box.id),q=b2&&(id?document.getElementById(id):b2.querySelectorAll('button')[ix]);if(q)q.focus({preventScroll:true})}},0)}})}
+  bs.forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')))}
+hookFn('brChartPaint',()=>brChartPaint,f=>{brChartPaint=f},'post',function(){try{const k=$('#brKind');if(k){k.querySelectorAll('button').forEach(b=>{if(!b.hasAttribute('aria-label'))b.setAttribute('aria-label',t('bk3.'+b.dataset.k))});uxrSeg(k,t('brief.daily'))}}catch(e){}});
+hookFn('renderBrief',()=>renderBrief,f=>{renderBrief=f},'post',function(){try{
+  const h=$('#bTtl');if(h&&!h.hasAttribute('aria-live')){h.setAttribute('aria-live','polite');h.setAttribute('aria-atomic','true')}
+  uxrBtns();uxrSeg($('#bSeg'),t('brief.wTitle')+' / '+t('brief.mTitle'));uxrFocBack(UXR.foc)}catch(e){console.error(e)}});
+
+/* ---- 9. the tools menu ---- */
+{const add=(g,after,ids)=>{const L_=BT_GROUPS.find(x=>x[0]===g)[1],i=after?L_.indexOf(after)+1:L_.length;L_.splice(i,0,...ids)};add('review','crWkBtn',['crrBtn']);add('review','hmBtn',['hm2Btn','hyrB','gyrB']);BT_GROUPS.push(['uxr',['bHijB']])}
+Object.assign(BT_INFO,{crrBtn:'uxr.i.crr',hm2Btn:'uxr.i.hm2',hyrB:'uxr.i.hyr',gyrB:'uxr.i.gyr',bHijB:'uxr.i.hij'});
+const UXR_IC={crrBtn:'⇆',hm2Btn:'⇆',hyrB:'🌙',gyrB:'📆',bHijB:'🌙'};
+hookFn('btSort',()=>btSort,f=>{btSort=f},'post',function(){const P=$('#btPanel');if(!P)return;P.setAttribute('role','menu');P.setAttribute('aria-label',t('bt.t'));const tb=$('#btTools');if(tb){tb.setAttribute('aria-haspopup','menu');tb.setAttribute('aria-controls','btPanel')}
+  P.querySelectorAll('.btitem').forEach(b=>{b.setAttribute('role',b.id==='bHijB'?'menuitemcheckbox':'menuitem');b.tabIndex=-1;b.removeAttribute('title');if(b.id==='bHijB')b.setAttribute('aria-checked',!!S.settings.brHijri);if(UXR_IC[b.id]&&!b.dataset.uxri){b.dataset.uxri=1;if(!b.querySelector('svg')&&!/^\s*[⇆🌙📆]/u.test(b.textContent))b.insertAdjacentHTML('afterbegin',UXR_IC[b.id]+' ')}});
+  P.querySelectorAll('.btgrp').forEach(g=>g.hidden=![...g.querySelectorAll('.btlist>button')].some(b=>!b.hidden));
+  if(!P.querySelector('.uxrfade'))P.insertAdjacentHTML('beforeend','<i class="uxrfade" aria-hidden="true"></i>')});
+const uxrItems=()=>[...$$('#btPanel .btitem')].filter(b=>!b.hidden&&b.offsetParent!==null);
+function uxrFade(P){const f=P.querySelector('.uxrfade');if(f)f.classList.toggle('on',P.scrollTop+P.clientHeight<P.scrollHeight-12)}
+function uxrHi(P,tb){if(!P.dataset.uxrw){P.dataset.uxrw=1;P.addEventListener('scroll',()=>uxrFade(P),{passive:true})}P.scrollTop=0;uxrFade(P);
+  const r=tb.getBoundingClientRect(),q=P.getBoundingClientRect();P.style.transformOrigin=((r.left+r.width/2-q.left)/uxrZ()).toFixed(0)+'px 0';
+  if(!uxrStill()&&!document.hidden)P.animate([{transform:'scale(.9) translateY(-8px)',opacity:0},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.34,1.35,.5,1)'});
+  if(UXR.key){const i=uxrItems()[0];if(i)i.focus({preventScroll:true})}}
+function uxrBye(P,tb){const foc=P.contains(document.activeElement);const end=()=>{if(!P.classList.contains('uxrbye'))return;P.classList.remove('uxrbye');P.hidden=true};P.classList.add('uxrbye');if(foc)tb.focus({preventScroll:true});
+  if(uxrStill()||document.hidden){end();return}const a=P.animate([{transform:'none',opacity:1},{transform:'scale(.94) translateY(-6px)',opacity:0}],{duration:130,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{end();a.cancel()};setTimeout(end,260)}
+document.addEventListener('keydown',e=>{UXR.key=e.key==='Enter'||e.key===' '||e.key==='ArrowDown';if(e.key==='ArrowDown'&&e.target.id==='btTools'&&!btOpen()){e.preventDefault();btToggle(true);return}
+  if(!btOpen())return;const L_=uxrItems(),i=L_.indexOf(document.activeElement);let n=null;if(e.key==='ArrowDown')n=(i+1)%L_.length;else if(e.key==='ArrowUp')n=i<=0?L_.length-1:i-1;else if(e.key==='Home')n=0;else if(e.key==='End')n=L_.length-1;else if(e.key==='Tab'){btToggle(false);return}
+  if(n==null||!L_[n])return;e.preventDefault();e.stopPropagation();L_[n].focus();L_[n].scrollIntoView({block:'nearest'})},true);
+document.addEventListener('pointerdown',()=>{UXR.key=false},{capture:true,passive:true});
+/* the touch that closes the menu does nothing else */
+document.addEventListener('click',e=>{if(!UXR.eatAll)return;const on=UXR.eatAll>Date.now();UXR.eatAll=0;if(on&&!e.target.closest('#btPanel')){e.preventDefault();e.stopPropagation()}},true);
+{const _tb=window.thabatBack;window.thabatBack=function(){if(btOpen()){btToggle(false);return true}return _tb?_tb():false}}
