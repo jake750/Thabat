@@ -8,7 +8,7 @@ function uxcPick(k){if(!k)return;const again=selKey===k,cs=uxcAt('#cal .cell[dat
   document.querySelectorAll('#cal .sel,#cal2Box .sel').forEach(c=>{c.classList.remove('sel');if(c.matches('.cell'))c.setAttribute('aria-pressed','false')});
   cs.forEach(c=>{c.classList.add('sel');if(c.matches('.cell'))c.setAttribute('aria-pressed','true')});uxcRove();
   const det=$('#detail');if(again){if(MOB.matches&&det)det.scrollIntoView({behavior:apmRM()?'auto':'smooth',block:'start'});return}
-  renderDetail(k);if(det){det.scrollTop=0;if(MOB.matches&&!apmRM())apmAnim(det,[{transform:'translateY(10px)'},{transform:'none'}],{duration:320})}}
+  renderDetail(k);if(det){readSoon('uxcTop',()=>{if(det.scrollTop)det.scrollTop=0});if(MOB.matches&&!apmRM())apmAnim(det,[{transform:'translateY(10px)'},{transform:'none'}],{duration:320})}}
 {const grid=e=>{const c=e.target.closest('.cell[data-k],.wkc[data-k]');if(!c)return;
     if(e.target.closest('.ux4log')){uxcPick(c.dataset.k);const a=$('#detail [data-add="act"]');if(a)a.click();return}
     uxcPick(c.dataset.k)};
@@ -31,8 +31,9 @@ function uxcFocus(){const e=document.activeElement,R=e&&e.closest&&e.closest('#c
 function uxcRefocus(f){const n=document.activeElement;if(!f||n&&n!==document.body&&n.isConnected)return;
   let e=f.q&&document.querySelector(f.q);if(!e&&f.n){const L_=document.querySelectorAll(f.n);e=L_[Math.min(f.i,L_.length-1)]}
   if(!e||e.disabled)return;e.focus({preventScroll:true});if(f.a!=null&&e.setSelectionRange)try{e.setSelectionRange(f.a,f.b)}catch(x){}}
-function uxcHold(){const d=$('#detail'),i=$('#dTaskIn');UXC.f=uxcFocus();UXC.sp=VKP.prep?null:uxcSpots();UXC.d=i&&i.value&&d?{k:d.dataset.k,v:i.value}:null}
-function uxcBack(){const d=$('#detail'),i=$('#dTaskIn');if(UXC.d&&i&&!i.value&&d&&d.dataset.k===UXC.d.k)i.value=UXC.d.v;UXC.d=null;uxcRefocus(UXC.f);UXC.f=null;const o=UXC.sp;UXC.sp=null;uxcGlide(o)}
+function uxcHold(){const d=$('#detail'),i=$('#dTaskIn');UXC.f=uxcFocus();{const o=UXC.at,v=uxcView();UXC.sp=VKP.prep||!d||d.dataset.k!==selKey||!o||o.v!==v.v||o.a!==v.a?null:uxcSpots()}   /* another day, month or view has nothing to glide: measuring for it laid the whole page out twice */
+  UXC.d=i&&i.value&&d?{k:d.dataset.k,v:i.value}:null}
+function uxcBack(){const d=$('#detail'),i=$('#dTaskIn');if(UXC.d&&i&&!i.value&&d&&d.dataset.k===UXC.d.k)i.value=UXC.d.v;UXC.d=null;uxcRefocus(UXC.f);UXC.f=null;const o=UXC.sp;UXC.sp=null;if(o)requestAnimationFrame(()=>uxcGlide(o))}
 /* the first and last things a drawing does: the hooks below run outside all the others */
 hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'pre',function(){UXC.ln=null;if(UXC.n++)return;setTimeout(()=>{UXC.n=0},0);UXC.go=0;uxcSumGo();uxcHold();{const c=$('#cal');UXC.wx=c&&c.classList.contains('calwk')&&MOB.matches?{w:c.dataset.uxw,x:c.scrollLeft}:null}
   if(VKP.prep||curView()!=='cal'){UXC.at=null;return}
@@ -253,7 +254,10 @@ function uxcIcs(b,rr,date,time,rep){const o={rep:rep||''},m=b.match(/^DTEND(?:;[
   if(m){let k=`${m[1]}-${m[2]}-${m[3]}`,h=m[4]?`${m[4]}:${m[5]}`:'';if(m[6]){const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));k=dKey(d);h=d.toTimeString().slice(0,5)}if(!m[4])k=dKey(addDays(keyToDate(k),-1));if(time&&h)o.end=h;if(!rep&&k>date&&!(time&&h&&h<=time&&k===dKey(addDays(keyToDate(date),1))))o.d2=k}
   if(!rep)return o;const g=x=>{const q=rr.match(new RegExp('(?:^|;)'+x+'=([^;]+)'));return q?q[1]:''},iv=+g('INTERVAL')||1,by=g('BYDAY').split(',').filter(Boolean),cnt=+g('COUNT')||0,un=g('UNTIL').match(/^(\d{4})(\d{2})(\d{2})/);let step=0;
   if(rep==='daily'){step=iv;if(iv>1){o.rep='nday';o.every=iv}}
-  else if(rep==='weekly'){step=7*iv;if(iv>1){o.rep='nday';o.every=7*iv}else if(by.length===5&&!/SA|SU/.test(by.join()))o.rep='wkdays'}
-  if(un)o.until=`${un[1]}-${un[2]}-${un[3]}`;else if(cnt){const d=keyToDate(date);if(o.rep==='wkdays'){let x=d,n=0;for(let i=0;i<4000;i++){const w=x.getDay();if(w>0&&w<6&&++n>=cnt)break;x=addDays(x,1)}o.until=dKey(x)}
+  else if(rep==='weekly'){step=7*iv;if(iv>1){o.rep='nday';o.every=7*iv}else if(by.length===5&&!/SA|SU/.test(by.join()))o.rep='wkdays';
+    if(by.length>1&&o.rep!=='wkdays'){const D=['MO','TU','WE','TH','FR','SA','SU'],s0=(keyToDate(date).getDay()+6)%7;o._by=by.map(x=>D.indexOf(x.slice(-2))).filter(i=>i>=0).map(i=>i>=s0?i-s0:7*iv-s0+i).sort((x,y)=>x-y)}}
+  if(un)o.until=`${un[1]}-${un[2]}-${un[3]}`;else if(cnt){const d=keyToDate(date);if(o._by&&o._by.length){const n=o._by.length;o.until=dKey(addDays(d,o._by[(cnt-1)%n]+7*iv*Math.floor((cnt-1)/n)))}else if(o.rep==='wkdays'){let x=d,n=0;for(let i=0;i<4000;i++){const w=x.getDay();if(w>0&&w<6&&++n>=cnt)break;x=addDays(x,1)}o.until=dKey(x)}
     else o.until=dKey(step?addDays(d,step*(cnt-1)):rep==='monthly'?new Date(d.getFullYear(),d.getMonth()+iv*(cnt-1),d.getDate()):new Date(d.getFullYear()+iv*(cnt-1),d.getMonth(),d.getDate()))}return o}
 hookFn('eclOpen',()=>eclOpen,f=>{eclOpen=f},'post',uxcGoRows);
+/* a weekly event on several days becomes one weekly event for each of its days */
+{const _p=icsParse3;icsParse3=function(x){return _p(x).flatMap(e=>{const b=e._by;delete e._by;return b&&b.length?b.map(i=>({...e,date:dKey(addDays(keyToDate(e.date),i))})).filter(q=>!q.until||q.date<=q.until):[e]})}}
