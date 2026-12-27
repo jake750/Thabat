@@ -3,7 +3,7 @@ function toggle(el,val,fn){el.classList.toggle('on',!!val);el.onclick=()=>{fn(!e
 function renderSettings(){const st=S.settings,P=st.prayer;
   {const R=adhRemCfg();toggle($('#adhRemT'),R.on,v=>{st.adhRem=Object.assign(adhRemCfg(),{on:v});if(ANDROID)androidSchedule()});$('#adhRemM').value=R.m;$('#adhRemE').value=R.e;
    $('#adhRemM').onchange=e=>{st.adhRem=Object.assign(adhRemCfg(),{m:Math.max(0,+e.target.value||0)});save();if(ANDROID)androidSchedule()};$('#adhRemE').onchange=e=>{st.adhRem=Object.assign(adhRemCfg(),{e:Math.max(0,+e.target.value||0)});save();if(ANDROID)androidSchedule()};
-   $('#tourAgain').onclick=openTour;$('#bkNow').onclick=()=>autoBackup(true);renderBkList()}
+   $('#tourAgain').onclick=openTour;$('#bkNow').onclick=e=>uxsBusyB(e.currentTarget,autoBackup(true)).then(()=>{const r=$('#bkList .bkrow');if(r)r.classList.add('uxs-new')});renderBkList()}
   $('#langIn').value=LANG;$('#langIn').onchange=e=>setLang(e.target.value);
   $('#styleSeg').innerHTML=Object.entries(STYLES).map(([k,v])=>`<button data-k="${k}" class="${st.style===k?'on':''}">${lx(v)}</button>`).join('');
   $('#perfSeg').innerHTML=[['auto','perf.auto'],['lite','perf.lite'],['mid','perf.mid'],['full','perf.full']].map(([k,l])=>`<button data-k="${k}" class="${perfGet()===k?'on':''}">${t(l)}</button>`).join('');$('#perfSub').textContent=t('perf.sub')+(perfTier()==='mid'?' — '+t('perf.nowMid'):isLite()?' — '+t('perf.nowLite')+(window.LOWP_===true&&perfGet()!=='lite'?' ('+t('perf.batt')+')':''):' — '+t('perf.nowFull'));

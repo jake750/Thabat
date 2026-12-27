@@ -15,7 +15,8 @@ function srecPaint(){const list=$('#sgList');if(!list)return;let c=$('#srecCard'
 
 /* 115. the risky actions (restore a backup, import) sit together at the end of their card, in a marked area */
 function dzPaint(){const card=[...document.querySelectorAll('#v-set .card:not(.sgsec)')].find(c=>c.querySelector('h3[data-i18n="set.backup"]'));if(!card||card.querySelector('.dzone'))return;
-  const rest=[...card.querySelectorAll('button')].filter(b=>/^(استعادة|Restore)$/.test(b.textContent.trim()));let host=null;if(rest.length){host=rest[0].parentElement;while(host&&host!==card&&!rest.every(b=>host.contains(b)))host=host.parentElement;if(host===card)host=null}
+  const rest=[...card.querySelectorAll('button')].filter(b=>b.matches('[data-bkr]')||b.textContent.trim()===t('bk.restore'));let host=$('#bkList');   /* 3.235: the saved copies always sit here, in every language */
+  if(rest.length){host=rest[0].parentElement;while(host&&host!==card&&!rest.every(b=>host.contains(b)))host=host.parentElement;if(host===card)host=null}
   const io=card.querySelector('label[data-i18n="set.io"]');const ioRow=io&&io.closest('.field');if(!host&&!ioRow)return;
   const z=document.createElement('div');z.className='dzone';z.innerHTML=`<div class="dzh">⚠ ${t('dz.t')}</div><small class="dzs">${t('dz.s')}</small>`;card.append(z);if(ioRow)z.append(ioRow);if(host&&!host.contains(z))z.append(host)}
 

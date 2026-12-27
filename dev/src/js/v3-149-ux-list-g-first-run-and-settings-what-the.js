@@ -64,7 +64,7 @@ function sg7Paint(){const bar=$('#sgBar');if(!bar)return;let p=$('#sg7d');const 
 {hookFn('sgApply',()=>sgApply,f=>{sgApply=f},'post',function(){try{sg7Paint()}catch(e){}})}
 /* 87: red only inside «منطقة الحذر»; elsewhere a destructive button looks plain and asks as before */
 function dz7Paint(){const v=$('#v-set');if(!v)return;v.querySelectorAll('.btn.danger,.btn.dng,button.dng').forEach(b=>{if(!b.closest('.dzone'))b.classList.add('dz7out')});
-  const dz=v.querySelector('.dzone');if(dz&&!dz.querySelector('.dz7h'))dz.insertAdjacentHTML('afterbegin',`<div class="dz7h">⚠ ${t('ux7.dz')}</div>`)}
+  const dz=v.querySelector('.dzone');if(dz&&!dz.querySelector('.dz7h,.dzh'))dz.insertAdjacentHTML('afterbegin',`<div class="dz7h">⚠ ${t('ux7.dz')}</div>`)}
 /* 88: switch state in words on phones */
 function sw7Words(){const r=document.documentElement.style;r.setProperty('--sw7on',JSON.stringify(t('ux7.on')));r.setProperty('--sw7off',JSON.stringify(t('ux7.off')))}
 {hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){try{sw7Words();dz7Paint();bk7Paint();sg7Paint()}catch(e){console.error(e)}})}
