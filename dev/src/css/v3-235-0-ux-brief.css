@@ -61,3 +61,31 @@
 .btpanel .btitem.on{color:var(--accent)}
 .btpanel.uxrbye{pointer-events:none}
 .uxrfade{position:sticky;bottom:-8px;flex:none;display:block;height:34px;margin:-34px -8px 0;background:linear-gradient(transparent,var(--panel));pointer-events:none;opacity:0;transition:opacity .18s;border-radius:0 0 var(--radius) var(--radius)}.uxrfade.on{opacity:1}
+
+/* the cards */
+#v-brief h3.crh,#v-brief #bLearn h3{justify-content:flex-start;gap:8px}#v-brief h3.crh>.btn,#v-brief #bLearn h3>.btn{margin-inline-start:auto}
+.cmpd.uxreq,.uxreq{color:var(--muted);font-weight:500}.cmpd{white-space:nowrap}.cmpd .ux4ref{white-space:normal}
+#v-brief .tile .s .up,#v-brief .tile .s .dn{white-space:nowrap}
+#insight3{margin-bottom:18px}
+#bPeriods .catrow{grid-template-columns:78px minmax(0,1fr) 72px}#bPeriods .catrow em{white-space:nowrap}
+#v-brief .yoy>div{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto}#v-brief .yoy .up,#v-brief .yoy .dn{white-space:nowrap;min-width:64px;text-align:end}#v-brief .yoy .yh span:last-child{min-width:64px}
+.uxrbest{border:0;background:none;color:inherit;font:inherit;text-align:start;padding:6px 8px;margin:0 -8px;border-radius:10px;cursor:pointer;min-height:36px}
+.crt:not([disabled]),.sm13m,.sm13tr,.uxrbest,#v-brief .brow[data-uxrc],.brpl [data-uxrc],#bLegend .legb,.glit.uxrck{touch-action:manipulation;transition:transform .2s var(--apm-snappy,ease-out),background-color .15s}
+.crt:not([disabled]):active{transform:scale(.97)}.sm13m:active,.sm13tr:active,.uxrbest:active,.glit.uxrck:active{transform:scale(.985);background:color-mix(in srgb,var(--text) 6%,transparent)}
+#v-brief .brow[data-uxrc],.brpl [data-uxrc],.glit.uxrck{cursor:pointer}#v-brief .brow[data-uxrc]:active,.brpl [data-uxrc]:active,#bLegend .legb:active{background:color-mix(in srgb,var(--text) 6%,transparent);border-radius:8px}
+@media(hover:hover){#v-brief .brow[data-uxrc]:hover,.brpl [data-uxrc]:hover,.uxrbest:hover{background:color-mix(in srgb,var(--text) 5%,transparent);border-radius:8px}}
+@media(hover:none){.sm13m:not(:active):hover,#bLegend span.legb:not(:active):hover{background:none}.crt:not([disabled]):hover{border-color:var(--line)}}
+#v-brief :is(.crt,.sm13m,.sm13tr,.uxrbest,.legb,.nm,.ux4rd,.mfbar button):focus-visible,.brpl [data-uxrc]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.sm13m{min-height:48px}
+@media(max-width:700px){.sm13tr,.uxrbest{min-height:44px}#mfBrief button{min-height:44px}#bLegend{gap:0 6px}#bLegend .legb{min-height:44px;padding:0 6px}.brpl span[data-uxrc]{min-height:40px}#v-brief .brow[data-uxrc]{min-height:44px;padding:4px 0}}
+/* goals and health */
+.glit input[type=checkbox]{width:22px;height:22px;flex:none}
+.glit [data-gm]:disabled{opacity:.35}
+.glit .uxrdel,.ngh [data-ngx]{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;padding:0}
+.uxrbad{border-color:var(--danger)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 22%,transparent)!important}
+.uxrerr{color:var(--danger)}.uxrerr:empty{display:none}
+#ngGo{min-height:46px}
+@media(max-width:700px){.hb7act .btn{min-height:44px}.glit [data-gm],.glit [data-gp]{min-width:44px;min-height:44px;padding:0}.glit.uxrck{min-height:48px}
+#glP,#glN{min-width:44px;min-height:44px}#glSeg button{min-height:44px;min-width:64px}#glGo,#glX{min-height:44px}
+.gladd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gladd #glIn{grid-column:1/-1;min-width:0}.gladd .num,.gladd select{width:100%;min-width:0}.gladd #glGo{grid-column:1/-1;justify-content:center}
+.wrgl .glit{min-height:48px}}

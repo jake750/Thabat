@@ -9,7 +9,7 @@ setInterval(()=>{try{wlkTick()}catch(e){}},60000);
 
 /* 12th-79: S.settings.steps={on,goal}; day.steps (typed by hand); a Today chip and a month map */
 function stpCfg(){return Object.assign({on:false,goal:8000},S.settings.steps||{})}
-function stpAsk(k){k=k||todayKey();const d=day(k),v=prompt(t('stp.ask',gShort(keyToDate(k))),d.steps||'');if(v===null)return;const n=Math.max(0,Math.min(200000,parseInt(String(v).replace(/[^\d٠-٩]/g,'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)),10)||0));if(n)d.steps=n;else delete d.steps;save();try{renderTodayEv()}catch(e){}}
+function stpAsk(k){k=k||todayKey();const d=day(k);uiAsk(t('stp.ask',gShort(keyToDate(k))),d.steps||'',v=>{const n=Math.max(0,Math.min(200000,parseInt(String(v).replace(/[^\d٠-٩]/g,'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)),10)||0));if(n)d.steps=n;else delete d.steps;save();try{renderTodayEv()}catch(e){}try{if(curView()==='brief')renderBrief()}catch(e){}},{max:7,num:1})}
 {hookFn('renderTodayEv',()=>renderTodayEv,f=>{renderTodayEv=f},'post',function(){try{const C=stpCfg(),box=$('#todayEv');if(!C.on||!box||box.querySelector('[data-stp]'))return;const n=(S.days[todayKey()]||{}).steps||0;
   box.insertAdjacentHTML('beforeend',`<span class="evchip stpc" data-stp style="--c:#22c55e"><i></i>🚶 ${esc(t('stp.chip',n.toLocaleString(LANG==='ar'?'ar-EG':lngLoc()),C.goal.toLocaleString(LANG==='ar'?'ar-EG':lngLoc())))}${n>=C.goal?' ✓':''}<button class="stpm" aria-label="${esc(t('stp.map'))}">▦</button></span>`);
   const c=box.querySelector('[data-stp]');c.onclick=e=>{if(e.target.closest('.stpm')){e.stopPropagation();stpMap();return}stpAsk()}}catch(e){}})}

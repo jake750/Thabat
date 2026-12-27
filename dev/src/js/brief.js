@@ -28,7 +28,7 @@ function renderBrief(){
   const s=keyToDate(keys[0]),e=keyToDate(keys[keys.length-1]);
   brHead();
   /* tiles */
-  let delta='';if(pv.tot>0){const pc=Math.round((st.tot-pv.tot)/pv.tot*100);delta=t('brief.vsPrev',`<span class="${pc>=0?'up':'dn'}">${pc>=0?'▲':'▼'} ${Math.abs(pc)}%</span>`,brPrevLbl())}else delta=t('brief.noPrev');
+  let delta='';if(pv.tot>0){const pc=Math.round((st.tot-pv.tot)/pv.tot*100);delta=t('brief.vsPrev',uxrPct(pc),brPrevLbl())}else delta=t('brief.noPrev');
   const avg=st.elapsed?st.tot/st.elapsed:0;
   $('#bTiles').innerHTML=`
    <div class="tile"><div class="k">${t('brief.total')}</div><div class="v">${fmtHM(st.tot)}</div><div class="s">${delta}</div></div>
@@ -52,9 +52,9 @@ function renderBrief(){
   $('#bPlot').innerHTML=gl+`<div class="goal" style="bottom:${goalH/top*100}%"><span>${t('brief.goal',goalH+t('u.h'))}</span></div><div class="cols">${cols}</div>`;
   $('#bX').innerHTML=st.days.map(d=>{const dt=keyToDate(d.k);return`<span class="${d.k===tk?'today':''} ${d.past?'':'fut'}">${bMode==='week'?`<b class="uxrxd">${L().sdays[dt.getDay()]}</b> `+dt.getDate():dt.getDate()}</span>`}).join('');
   const best=st.days.reduce((a,d)=>d.tot>(a?a.tot:0)?d:a,null);
-  $('#bBest').innerHTML=best?t('brief.best',L().days[keyToDate(best.k).getDay()]+' '+gShort(keyToDate(best.k)),fmtHM(best.tot)):'';
+  $('#bBest').innerHTML=best?`<button type="button" class="uxrbest" data-uxrk="${best.k}">${t('brief.best',L().days[keyToDate(best.k).getDay()]+' '+gShort(keyToDate(best.k)),fmtHM(best.tot))}</button>`:'';
   /* categories */
-  $('#bCats').innerHTML=st.tot>0?series.map(c=>{const ms=st.by[c.id]||0;return`<div class="brow"><span class="nm"><i style="background:${c.color}"></i>${esc(catName(c))}</span><span class="bar"><i style="width:${ms/st.tot*100}%;background:${c.color}"></i></span><span class="tm">${fmtHM(ms)}</span><span class="pc">${Math.round(ms/st.tot*100)}%</span></div>`+kidsOf(c.id).filter(k=>(st.byRaw[k.id]||0)>0).map(k=>{const m=st.byRaw[k.id];return`<div class="brow sub"><span class="nm"><i style="background:${c.color}"></i>${esc(kidName(k))}</span><span class="bar"><i style="width:${m/st.tot*100}%;background:${c.color}"></i></span><span class="tm">${fmtHM(m)}</span><span class="pc">${Math.round(m/st.tot*100)}%</span></div>`}).join('')}).join('')+`<div class="brow"><span class="nm" style="font-weight:600">${t('brief.total2')}</span><span></span><span class="tm" style="font-weight:600">${fmtHM(st.tot)}</span><span class="pc">100%</span></div>`:`<div class="empty">${t('brief.none')}</div>`;
+  $('#bCats').innerHTML=st.tot>0?series.map(c=>{const ms=st.by[c.id]||0;return`<div class="brow"${uxrCid(c)}><span class="nm"><i style="background:${c.color}"></i>${esc(catName(c))}</span><span class="bar"><i style="width:${ms/st.tot*100}%;background:${c.color}"></i></span><span class="tm">${fmtHM(ms)}</span><span class="pc">${Math.round(ms/st.tot*100)}%</span></div>`+kidsOf(c.id).filter(k=>(st.byRaw[k.id]||0)>0).map(k=>{const m=st.byRaw[k.id];return`<div class="brow sub"><span class="nm"><i style="background:${c.color}"></i>${esc(kidName(k))}</span><span class="bar"><i style="width:${m/st.tot*100}%;background:${c.color}"></i></span><span class="tm">${fmtHM(m)}</span><span class="pc">${Math.round(m/st.tot*100)}%</span></div>`}).join('')}).join('')+`<div class="brow"><span class="nm" style="font-weight:600">${t('brief.total2')}</span><span></span><span class="tm" style="font-weight:600">${fmtHM(st.tot)}</span><span class="pc">100%</span></div>`:`<div class="empty">${t('brief.none')}</div>`;
   renderBriefQuran(st);renderBriefAdh(keys);
   /* media */
   if(!st.media.length){$('#bMedia').innerHTML=`<div class="empty">${t('brief.none')}</div>`}else{

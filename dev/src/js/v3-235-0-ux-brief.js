@@ -168,3 +168,46 @@ document.addEventListener('pointerdown',()=>{UXR.key=false},{capture:true,passiv
 /* the touch that closes the menu does nothing else */
 document.addEventListener('click',e=>{if(!UXR.eatAll)return;const on=UXR.eatAll>Date.now();UXR.eatAll=0;if(on&&!e.target.closest('#btPanel')){e.preventDefault();e.stopPropagation()}},true);
 {const _tb=window.thabatBack;window.thabatBack=function(){if(btOpen()){btToggle(false);return true}return _tb?_tb():false}}
+
+/* ---- 10. the cards ---- */
+/* ▲ 17% never breaks over two lines, and «no change» is written instead of ▲ 0% */
+function uxrPct(pc){return pc?`<span class="${pc>0?'up':'dn'}">${pc>0?'▲':'▼'}\u00a0${Math.abs(pc)}%</span>`:`<span class="uxreq">${esc(t('uxr.eq'))}</span>`}
+function uxrCid(c){return c&&(S.settings.categories||[]).some(x=>x.id===c.id)?` data-uxrc="${esc(c.id)}"`:''}
+const uxrBtnLike=(e,lab)=>{if(!e.hasAttribute('role'))e.setAttribute('role','button');e.tabIndex=0;if(lab)e.setAttribute('aria-label',lab)};
+document.addEventListener('click',e=>{const tg=e.target;if(!tg.closest||!tg.closest('#v-brief,#infoBox'))return;if(tg.closest('.ux4rd'))return;const c=tg.closest('[data-uxrc]');if(c){catSessOpen(c.dataset.uxrc);return}
+  const k=tg.closest('[data-uxrk]');if(k){const m=$('#infoModal');if(m)m.classList.remove('on');crNav(k.dataset.uxrk)}});
+/* things made into buttons here answer Enter and Space like any button */
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const b=e.target;if(!b.matches||!b.matches('#v-brief [role=button]:not(button),#infoBox [role=button]:not(button)'))return;e.preventDefault();b.click()});
+function uxrCards(){
+  $$('#v-brief [data-uxrc]').forEach(r=>{const n=r.matches('.brow')?r.querySelector('.nm'):r;uxrBtnLike(n,(n.textContent||'').trim()+' — '+t('uxr.sessOf'))});
+  $$('#bLegend .legb').forEach(b=>{uxrBtnLike(b);b.setAttribute('aria-label',b.textContent.trim()+' — '+t('uxr.sessOf'))});
+  const R=UX4.rec,T=$$('#bRec .crt');T.forEach((b,i)=>{const to=(f,l)=>{b.disabled=false;b.onclick=f;b.dataset.uxrto=l};
+    if(R&&i===1&&R.week&&R.week.v)to(()=>uxrToWeek(R.week.k),'uxr.wk');if(R&&i===2&&R.month&&R.month.v&&!S.settings.brHijri)to(()=>uxrToMonth(R.month.k),'uxr.mo');
+    if(!b.disabled){const x=q=>(b.querySelector(q)||{}).textContent||'';b.setAttribute('aria-label',[x('small')+': '+x('b'),x('em'),t(b.dataset.uxrto||'uxr.open')].filter(Boolean).join('، '))}});
+  $$('#bMom .sm13m').forEach(b=>b.setAttribute('aria-label',[...b.querySelectorAll('span:not(.sm13qi),b,small')].map(x=>x.textContent).join(' ')+'، '+t('uxr.open')));
+  const an=$('#hb7SpB');if(an)an.onclick=uxrSport;uxrGoals($('#bPlan'));$$('#bNg [data-ngx]').forEach(b=>{const n=b.closest('.ngr').querySelector('.ngh b');b.setAttribute('aria-label',t('ng.del')+': '+(n?n.textContent:''))})}
+hookFn('renderBrief',()=>renderBrief,f=>{renderBrief=f},'post',function(){try{uxrCards();uxrFocBack(UXR.foc)}catch(e){console.error(e)}});
+hookFn('brChartPaint',()=>brChartPaint,f=>{brChartPaint=f},'post',function(){try{$$('.brpl [data-uxrc]').forEach(b=>uxrBtnLike(b))}catch(e){}});
+
+/* ---- 11. goals and health ---- */
+function uxrSport(){uiAsk(t('hb7.spAsk'),String(S.settings.spWk||150),v=>{const n=parseInt(String(v).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^\d]/g,''),10);if(!n)return;S.settings.spWk=Math.max(10,Math.min(3000,n));save();renderBrief();toast(t('hb7.spG',S.settings.spWk))},{max:4,num:1})}
+/* a field that is missing something: it turns red, shakes once, takes the focus, and the reason is read out */
+function uxrBad(i,msg){if(!i)return;i.classList.add('uxrbad');i.setAttribute('aria-invalid','true');if(!uxrStill())i.animate([{transform:'none'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:280});i.focus();if(msg)toast(msg);
+  const ok=()=>{i.classList.remove('uxrbad');i.removeAttribute('aria-invalid');i.removeEventListener('input',ok)};i.addEventListener('input',ok)}
+const UXRG={};
+function uxrGoals(root){if(!root)return;root.querySelectorAll('.glit').forEach(r=>{const g=GOALS().find(x=>x.id===r.dataset.id);if(!g)return;const ck=r.querySelector('[data-gck]'),m=r.querySelector('[data-gm]'),p=r.querySelector('[data-gp]'),d=r.querySelector('[data-gdel]'),nm=g.text||'';
+  if(ck){ck.setAttribute('aria-label',nm);r.classList.add('uxrck');r.addEventListener('click',e=>{if(!e.target.closest('button,input'))ck.click()})}
+  if(m){m.setAttribute('aria-label',t('uxr.minus')+': '+nm);m.disabled=!g.prog}if(p)p.setAttribute('aria-label',t('uxr.plus')+': '+nm);if(d){d.setAttribute('aria-label',t('del')+': '+nm);d.classList.add('uxrdel')}
+  const b=r.querySelector('.glbar i');if(b){const v=parseFloat(b.style.width)||0,o=UXRG[g.id];UXRG[g.id]=v;if(o!=null&&o!==v&&v>0&&!uxrStill()&&!document.hidden){b.style.transformOrigin=uxrRtl()?'100% 50%':'0 50%';b.animate([{transform:`scaleX(${(o/v).toFixed(3)})`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.22,1.2,.36,1)'})}}})}
+/* the goals window: what was typed, the place in the list and the focus stay when it is drawn again */
+hookFn('renderGoals',()=>renderGoals,f=>{renderGoals=f},'pre',function(){const b=$('#glBox'),l=b.querySelector('.gllist');UXRG.$={n:GOALS().length,v:($('#glIn')||{}).value,ty:($('#glType')||{}).value,tg:($('#glTg')||{}).value,top:l?l.scrollTop:0,foc:uxrFoc(b),open:$('#glModal').classList.contains('on')}});
+hookFn('renderGoals',()=>renderGoals,f=>{renderGoals=f},'post',function(){const o=UXRG.$||{},b=$('#glBox'),added=GOALS().length>o.n;uxrGoals(b);
+  if(o.open){if(!added&&o.v)$('#glIn').value=o.v;if(o.ty&&o.ty!==$('#glType').value){$('#glType').value=o.ty;$('#glType').onchange()}if(!added&&o.tg)$('#glTg').value=o.tg;const l=b.querySelector('.gllist');l.scrollTop=added?l.scrollHeight:o.top;if(added)$('#glIn').focus({preventScroll:true});else uxrFocBack(o.foc)}
+  $('#glP').setAttribute('aria-label',t('prev'));$('#glN').setAttribute('aria-label',t('next'));uxrSeg($('#glSeg'),t('gl.t'));$('#glIn').setAttribute('aria-label',t('gl.ph'));$('#glTg').setAttribute('aria-label',t('gl.target'));
+  /* adding without a name or a number says what is missing */
+  const chk=e=>{if(e.type==='keydown'&&e.key!=='Enter')return;const i=$('#glIn'),n=$('#glTg');let bad=null;if(!i.value.trim())bad=[i,'uxr.gName'];else if(!n.hidden&&!(+n.value>0))bad=[n,'uxr.gNum'];if(bad){e.preventDefault();e.stopImmediatePropagation();uxrBad(bad[0],t(bad[1]))}else if(e.type==='keydown'&&e.target===n){e.preventDefault();$('#glGo').click()}};
+  $('#glGo').addEventListener('click',chk,true);$('#glIn').addEventListener('keydown',chk,true);$('#glTg').addEventListener('keydown',chk,true)});
+/* a goal in hours: saving is the main button, Enter saves, and the field at fault is shown */
+hookFn('ngNew',()=>ngNew,f=>{ngNew=f},'post',function(){const go=$('#ngGo'),E=$('#ngE'),x=$('#infoX');if(!go)return;const _f=go.onclick;E.setAttribute('role','alert');E.classList.add('uxrerr');if(x){x.textContent=t('lt.cancel');x.classList.remove('pri');x.classList.add('ghost')}
+  go.onclick=()=>{E.textContent='';_f();if(E.textContent&&$('#infoModal').classList.contains('on')){const h=$('#ngH'),f=$('#ngF').value,to=$('#ngT').value;uxrBad(!$('#ngN').value.trim()?$('#ngN'):!(+h.value>0)?h:!f?$('#ngF'):$('#ngT'))}else if(!$('#infoModal').classList.contains('on'))setTimeout(()=>{const c=$('#ngAdd');if(c)c.focus({preventScroll:true})},0)};
+  $('#infoBox .ngf').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();go.click()}});if(!MOB.matches)setTimeout(()=>$('#ngN').focus(),60)});
