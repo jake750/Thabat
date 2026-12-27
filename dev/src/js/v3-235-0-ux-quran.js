@@ -82,3 +82,56 @@ document.addEventListener('keydown',e=>{const p=$('#ppPop.uxqpop')||$('#qtjBar')
   const L=[...p.querySelectorAll('button,[role=button]')].filter(b=>!b.disabled&&b.getClientRects().length);if(!L.length)return;e.preventDefault();e.stopImmediatePropagation();
   L[inn&&L.includes(e.target)?uxqNext(L,e.target,e.key):0].focus()},true);
 {const _t=qTopicMenu;qTopicMenu=function(){const r=_t.apply(this,arguments);try{const i=$('#tpNew'),b=$('#tpAdd');if(b){b.innerHTML=uicSvg('uxqplus','');b.setAttribute('aria-label',t('uxq.tagAdd'));b.title=t('uxq.tagAdd')}if(i){i.setAttribute('enterkeyhint','done');i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();b.click()}})}}catch(e){}return r}}
+
+/* ============ windows: undo, places kept, lists ============ */
+function uxqUndo(msg,fn){toastAct(msg,t('undo'),fn,7000)}
+function uxqIn(sel){const m=$('#infoModal');return!!(m&&m.classList.contains('on')&&$('#infoBox')&&$('#infoBox').querySelector(sel))}
+function uxqCol(c){const i=['#e0a800','#3d8bff','#22a35a','#e0457b','#8a5cf6','#f97316'].indexOf(c);return i<0?c:t('uxq.c'+i)}
+/* a list drawn again in the same window keeps its place; the rows that stay slide to where they go */
+const UXQ_ROW='.qbmr[data-qbm],.qb2lr,.kheWr,[data-uxqr]';
+function uxqKey(r){return r.dataset.qbm||r.dataset.uxqr||[...r.querySelectorAll('[data-go],[data-del],[data-q8ld]')].map(x=>x.dataset.go||x.dataset.del||x.dataset.q8ld).join('|')}
+function uxqFlip(fn){const b=$('#infoBox'),P=new Map();if(b)b.querySelectorAll(UXQ_ROW).forEach(r=>P.set(uxqKey(r),r.getBoundingClientRect().top));const st=b?b.scrollTop:0,r=fn();
+  const go=()=>{const x=$('#infoBox');if(!x)return;x.scrollTop=st;if(apmRM())return;const L=[...x.querySelectorAll(UXQ_ROW)].slice(0,60),D=L.map(e=>{const a=P.get(uxqKey(e));return a==null?0:a-e.getBoundingClientRect().top});
+    L.forEach((e,i)=>{if(Math.abs(D[i])>1&&e.animate)e.animate([{transform:`translateY(${D[i]/(uiZoom()||1)}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})})};
+  if(r&&r.then)r.then(go);else go();return r}
+/* the same window opened over itself (a colour, a filter, a sort): the place stays */
+{let P=null;hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'pre',function(title){const m=$('#infoModal'),b=$('#infoBox'),h=b&&b.querySelector('h2');P=null;
+    if(curView()==='quran'&&m&&m.classList.contains('on')&&h){const a=document.createElement('i');a.innerHTML=title;if(a.textContent.trim()===h.textContent.trim())P=b.scrollTop}});
+  hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'post',function(){const y=P;P=null;const b=$('#infoBox');if(!b||curView()!=='quran')return;if(y==null){b.scrollTop=0;return}if(y){b.scrollTop=y;setTimeout(()=>{if(b.scrollTop<y&&!UXQ.ix)b.scrollTop=y},0)}})}
+/* where a row sits in its scroller, whatever the opening motion does to it on the screen */
+function uxqTop(e,box){let y=0;for(let x=e;x&&x!==box;x=x.offsetParent){if(!box.contains(x)){y-=box.offsetTop;break}y+=x.offsetTop}return y}
+/* the index: each tab keeps its place, the current surah comes under the tabs once the window stands still */
+function uxqIxCur(box){const P=UXQ.ixP||(UXQ.ixP={}),k=QC2.tab,c=box.querySelector('.qc2r.cur');UXQ.ix=true;clearTimeout(UXQ.ixT);
+  const f=()=>{if(!box.contains(c)&&c)return;if(P[k]!=null&&UXQ.ixSame)box.scrollTop=P[k];else if(c){const tb=box.querySelector('.qc2tabs');box.scrollTop=Math.max(0,uxqTop(c,box)-(tb?tb.offsetHeight:0)-70)}};
+  setTimeout(f,0);UXQ.ixT=setTimeout(()=>{if(!UXQ.ixMv)f();UXQ.ix=false},420);UXQ.ixMv=false;UXQ.ixK=k;
+  if(!box._uxqS){box._uxqS=1;box.addEventListener('scroll',()=>{if(box.classList.contains('qc2box')&&UXQ.ixK&&UXQ.ixK===QC2.tab)(UXQ.ixP||(UXQ.ixP={}))[UXQ.ixK]=box.scrollTop},{passive:true});['wheel','touchmove'].forEach(e=>box.addEventListener(e,()=>{UXQ.ixMv=true},{passive:true}))}}
+{const _o=qc2IxOpen;qc2IxOpen=function(){UXQ.ixSame=uxqIn('.qc2tabs');if(!UXQ.ixSame)UXQ.ixP={};return _o.apply(this,arguments)}}
+/* arrow keys along any row of tabs or chips in the Quran's windows, up and down along its lists */
+const UXQ_TABS='.qc2tabs,.q8ctabs,#qsMode,.qc2bf,.qb2tc,.q8bfl,.qrmtabs,.hzdtabs',UXQ_LIST='.qc2l,.qbml,.qb2ll,.qb2gl';
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||!e.target.closest||!e.target.closest('#infoBox,#ltBox'))return;const b=e.target.closest('button');if(!b)return;
+  const row=b.closest(UXQ_TABS);if(row&&/^(Arrow(Left|Right)|Home|End)$/.test(e.key)){const L=[...row.querySelectorAll('button')],j=uxqNext(L,b,e.key),q=row.className.split(' ')[0]||row.id;e.preventDefault();e.stopPropagation();L[j].click();
+    const f=()=>{const r=$('#infoBox .'+q)||$('#ltBox #'+row.id),x=r&&r.querySelectorAll('button')[j];if(x)x.focus({preventScroll:true})};f();setTimeout(f,60);return}
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&b.closest(UXQ_LIST)){const L=[...b.closest('#infoBox,#ltBox').querySelectorAll('.qc2r,.qbmgo,.qb2lr .suitem,.qsr')].filter(x=>x.getClientRects().length),i=L.indexOf(b);if(i<0)return;const x=L[i+(e.key==='ArrowDown'?1:-1)];e.preventDefault();if(x){x.focus({preventScroll:true});x.scrollIntoView({block:'nearest'})}}},true);
+
+/* ---- search ---- */
+/* folding a surah's results keeps its header under the finger, and the results fade in */
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('#qSres .qb2gh');if(!h)return;const s0=$('#qSres'),g=h.parentElement,y=uxqTop(g,s0),v=s0.scrollTop,stuck=v>y;setTimeout(()=>{if(stuck)s0.scrollTop=y;
+    const l=h.nextElementSibling;if(l&&!h.parentElement.classList.contains('shut')&&!apmRM()&&l.animate)l.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'})},0)},true);
+/* «copy the results» answers on the button itself */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.q8dcp');if(!b)return;const h=b.innerHTML;b.innerHTML=uicSvg('check','')+' '+esc(t('uxq.copied'));clearTimeout(b._uxq);b._uxq=setTimeout(()=>{if(b.isConnected)b.innerHTML=h},1600)});
+/* the juz strip under a finger: the bubble names the juz and its count; lifting picks it */
+{let st=null;const bub=(b,x)=>{let u=$('#uxqBub');if(!u){u=document.createElement('div');u.id='uxqBub';u.setAttribute('aria-hidden','true');document.body.append(u)}const z=uiZoom()||1,r=b.parentElement.getBoundingClientRect();u.textContent=b.title;u.style.top=(r.top/z-38)+'px';const w=u.offsetWidth;u.style.left=Math.max(8,Math.min(innerWidth/z-w-8,x/z-w/2))+'px'},
+    near=(s,x)=>{let B=null,d=1e9;s.querySelectorAll('button:not(.z)').forEach(b=>{const r=b.getBoundingClientRect(),k=Math.abs((r.left+r.right)/2-x);if(k<d){d=k;B=b}});return d<34?B:null},off=()=>{const u=$('#uxqBub');if(u)u.remove();if(st)st.s.querySelectorAll('.uxqh').forEach(b=>b.classList.remove('uxqh'))};
+  document.addEventListener('pointerdown',e=>{const s=e.pointerType!=='mouse'&&e.target.closest&&e.target.closest('.qb2d');if(!s)return;st={s,id:e.pointerId,b:null};try{s.setPointerCapture(e.pointerId)}catch(x){}mv(e)},true);
+  const mv=e=>{if(!st||e.pointerId!==st.id)return;const b=near(st.s,e.clientX);if(b!==st.b){off();st.b=b;if(b){b.classList.add('uxqh');vib(6)}}if(b)bub(b,e.clientX)};
+  document.addEventListener('pointermove',mv,true);
+  const up=e=>{if(!st||e.pointerId!==st.id)return;const b=st.b;off();st=null;if(b&&e.type==='pointerup'){UXQ.jz=Date.now();b.onclick&&b.onclick()}};document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.qb2d')&&Date.now()-(UXQ.jz||0)<500){e.stopPropagation();e.preventDefault()}},true)}
+{const K={};const _so=qSearchOpen;qSearchOpen=async function(){const r=await _so.apply(this,arguments);try{const i=$('#qSrch'),b=$('#qSres');if(i&&!i._uxq){i._uxq=1;i.setAttribute('enterkeyhint','search');
+    /* the keyboard leaves when the results are scrolled */
+    b.addEventListener('touchmove',()=>{if(document.activeElement===i)i.blur()},{passive:true});
+    const y=K.v===i.value?K.y:0;b.addEventListener('scroll',()=>{K.v=i.value;K.y=b.scrollTop},{passive:true});if(y)[0,120,300].forEach(ms=>setTimeout(()=>{if(b.isConnected&&!b.scrollTop&&i.value===K.v)b.scrollTop=y},ms))}}catch(e){}return r}}
+
+/* ---- tafsir: the notes inside the text open with the keys too ---- */
+function uxqNotes(){$$('#tfsBody .tfn:not([role])').forEach((n,i)=>{n.setAttribute('role','button');n.tabIndex=0;n.setAttribute('aria-label',t('uxq.note',i+1));n.setAttribute('aria-expanded',String(n.classList.contains('open')));n.addEventListener('click',()=>setTimeout(()=>n.setAttribute('aria-expanded',String(n.classList.contains('open'))),0));n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();n.click()}})})}
+{const b=$('#tfsBody');if(b)new MutationObserver(()=>{clearTimeout(UXQ.nt);UXQ.nt=setTimeout(uxqNotes,60)}).observe(b,{childList:true,subtree:true})}

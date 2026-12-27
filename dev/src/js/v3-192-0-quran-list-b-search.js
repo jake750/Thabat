@@ -148,7 +148,7 @@ async function qb2LinkOpen(s,a){try{await qLoadPack('hafs')}catch(e){}const k=s+
   const S_=$('#qb2LS'),A_=$('#qb2LA'),prev=()=>{const su=+S_.value,mx=SURMETA.ay[su-1];A_.max=mx;let n=+A_.value||1;if(n>mx){n=mx;A_.value=mx}$('#qb2LP').textContent=qb2Snip(su+':'+n,160)};
   S_.value=s;A_.value=a;S_.onchange=()=>{A_.value=1;prev()};A_.oninput=prev;prev();
   $$('#infoBox [data-go]').forEach(b=>b.onclick=()=>{qb2CloseInfo();const[x,y]=b.dataset.go.split(':').map(Number);qGoAyah(x,y)});
-  $$('#infoBox [data-del]').forEach(b=>b.onclick=()=>{const i=qb2Links().findIndex(x=>x.id===b.dataset.del);if(i>=0){qb2Links().splice(i,1);save()}qb2LinkOpen(s,a)});
+  $$('#infoBox [data-del]').forEach(b=>b.onclick=()=>{const i=qb2Links().findIndex(x=>x.id===b.dataset.del);if(i<0)return;const it=qb2Links().splice(i,1)[0];save();uxqFlip(()=>qb2LinkOpen(s,a));uxqUndo(t('q8c.lDel'),()=>{qb2Links().splice(i,0,it);save();if(uxqIn('.qb2la'))qb2LinkOpen(s,a)})});
   $('#qb2LSave').onclick=()=>{const su=+S_.value,n=Math.max(1,Math.min(SURMETA.ay[su-1],+A_.value||1)),o=su+':'+n;
     if(o===k){toast(t('qb2.lnkSame'));return}if(qb2Links().some(x=>(x.a===k&&x.b===o)||(x.a===o&&x.b===k))){toast(t('qb2.lnkDup'));return}
     qb2Links().push({id:uid(),a:k,b:o,n:$('#qb2LN').value.trim(),at:Date.now()});save();toast(t('qb2.lnkOk'));qb2LinkOpen(s,a)}}
@@ -168,7 +168,8 @@ async function qb2TagsOpen(sel){try{await qLoadPack('hafs')}catch(e){}const T=TO
     <div class="qb2ll">${L.map(k=>`<div class="qb2lr"><button type="button" class="suitem" data-go="${k}"><b>${esc(qb2AyL(k))}</b><span class="qtxs" dir="rtl">${esc(qb2Snip(k,150))}</span></button><button type="button" class="btn sm ghost" data-rm="${k}" aria-label="${esc(t('qb2.del'))}" title="${esc(t('qb2.del'))}">✕</button></div>`).join('')}</div>`);
   $$('#infoBox [data-tg]').forEach(b=>b.onclick=()=>qb2TagsOpen(b.dataset.tg));
   $$('#infoBox [data-go]').forEach(b=>b.onclick=()=>{qb2CloseInfo();const[x,y]=b.dataset.go.split(':').map(Number);qGoAyah(x,y)});
-  $$('#infoBox [data-rm]').forEach(b=>b.onclick=()=>{T[sel]=(T[sel]||[]).filter(k=>k!==b.dataset.rm);if(!T[sel].length)delete T[sel];save();qb2TagsOpen(sel)})}
+  $$('#infoBox [data-rm]').forEach(b=>b.onclick=()=>{const k0=b.dataset.rm,was=(T[sel]||[]).slice();T[sel]=was.filter(k=>k!==k0);if(!T[sel].length)delete T[sel];save();uxqFlip(()=>qb2TagsOpen(sel));
+    uxqUndo(t('uxq.tagRm',qb2AyL(k0),sel),()=>{TOP()[sel]=was;save();if(uxqIn('.qb2tc,.q8ctabs'))qb2TagsOpen(sel)})})}
 
 /* ---- 25 surah sections ---- */
 function qb2SecOf(s,a){const L=qb2Secs()[s]||[];let r=null;for(const x of L){if(x.a<=a)r=x;else break}return r}
@@ -178,7 +179,7 @@ function qb2SecEdit(s,a){const L=qb2Secs()[s]||[],ex=L.find(x=>x.a===a);
   const inp=$('#qb2SN');setTimeout(()=>inp.focus(),60);
   const sv=()=>{const v=inp.value.trim();if(!v){inp.focus();return}const M=qb2Secs(),arr=M[s]||(M[s]=[]),i=arr.findIndex(x=>x.a===a);if(i>=0)arr[i].t=v;else arr.push({a,t:v});arr.sort((x,y)=>x.a-y.a);save();toast(t('qb2.secOk'));qb2CloseInfo();qb2SecPaint()};
   $('#qb2SSave').onclick=sv;inp.onkeydown=e=>{if(e.key==='Enter')sv()};
-  const d=$('#qb2SDel');if(d)d.onclick=()=>{const M=qb2Secs();M[s]=(M[s]||[]).filter(x=>x.a!==a);if(!M[s].length)delete M[s];save();toast(t('qb2.secDel'));qb2CloseInfo();qb2SecPaint()};
+  const d=$('#qb2SDel');if(d)d.onclick=()=>{const M=qb2Secs(),was=(M[s]||[]).slice();M[s]=was.filter(x=>x.a!==a);if(!M[s].length)delete M[s];save();qb2CloseInfo();qb2SecPaint();uxqUndo(t('qb2.secDel'),()=>{qb2Secs()[s]=was;save();qb2SecPaint()})};
   $('#qb2SAll').onclick=()=>qb2SecsOpen(s)}
 function qb2SecsHTML(s){const L=qb2Secs()[s]||[],n=SURMETA.ay[s-1];
   return L.length?`<div class="qb2ll">${L.map((x,i)=>`<div class="qb2lr"><button type="button" class="suitem" data-go="${s}:${x.a}"><b dir="auto">${esc(x.t)}</b><small>${esc(t('qb2.secR',x.a,i<L.length-1?L[i+1].a-1:n))}</small></button><button type="button" class="btn sm ghost" data-ed="${x.a}" aria-label="${esc(t('qb2.edit'))}" title="${esc(t('qb2.edit'))}">${uicSvg('pencil','')}</button></div>`).join('')}</div>`:`<div class="empty">${esc(t('qb2.secsNone'))}</div>`}

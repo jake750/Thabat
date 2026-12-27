@@ -63,7 +63,7 @@ function q8cTagPost(){const box=$('#infoBox');if(!box||!box.querySelector('.qb2t
   const tools=document.createElement('div');tools.className='q8ctg';
   tools.innerHTML=`<button type="button" class="btn sm ghost" data-q8tg="ren">${uicSvg('pencil','')} ${esc(t('q8c.tRen'))}</button>
     ${others.length?`<label class="q8cmg"><span>${esc(t('q8c.tMerge'))}</span><select class="in" data-q8tg="mrg"><option value="">—</option>${others.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></label>`:''}
-    <span class="q8ccol" role="radiogroup" aria-label="${esc(t('q8c.tCol'))}"><button type="button" class="q8cc0${q8cTagC(g)?'':' on'}" data-q8tc="" aria-label="${esc(t('qbv.cDef'))}"></button>${Q8C_TC.map(c=>`<button type="button" class="${q8cTagC(g)===c?'on':''}" data-q8tc="${c}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</span>
+    <span class="q8ccol" role="radiogroup" aria-label="${esc(t('q8c.tCol'))}"><button type="button" class="q8cc0${q8cTagC(g)?'':' on'}" data-q8tc="" aria-label="${esc(t('qbv.cDef'))}"></button>${Q8C_TC.map(c=>`<button type="button" class="${q8cTagC(g)===c?'on':''}" data-q8tc="${c}" style="--c:${c}" aria-label="${esc(uxqCol(c))}" title="${esc(uxqCol(c))}"></button>`).join('')}</span>
     <select class="in" data-q8tg="so" aria-label="${esc(t('q8b.sort'))}"><option value="n"${so==='n'?' selected':''}>${esc(t('q8c.tsN'))}</option><option value="a"${so==='a'?' selected':''}>${esc(t('q8c.tsA'))}</option></select>`;
   row.after(tools);
   tools.querySelector('[data-q8tg="ren"]').onclick=()=>{const v=(prompt(t('q8c.tRenQ',g),g)||'').trim();if(!v||v===g)return;const L=T[g]||[];T[v]=[...new Set([...(T[v]||[]),...L])];delete T[g];
@@ -88,7 +88,7 @@ function q8cLnPost(){const box=$('#infoBox');if(!box)return;const ll=box.querySe
   rows.forEach((r,i)=>{const x=L[i];if(!x)return;r.dataset.q8t=AR_NORM(qb2AyL(x.a)+' '+qb2AyL(x.b)+' '+(x.n||''));r.insertAdjacentHTML('beforeend',`<button type="button" class="btn sm ghost" data-q8ld="${x.id}" aria-label="${esc(t('qb2.del'))}" title="${esc(t('qb2.del'))}">${uicSvg('xClose','')}</button>`)});
   if(L.length>2){const i=document.createElement('input');i.className='in q8cq';i.type='search';i.placeholder=t('q8c.lFind');i.setAttribute('aria-label',t('q8c.lFind'));ll.before(i);
     i.oninput=()=>{const q=AR_NORM(i.value).trim();rows.forEach(r=>r.classList.toggle('q8cno',!!q&&!(r.dataset.q8t||'').includes(q)))}}
-  ll.querySelectorAll('[data-q8ld]').forEach(b=>b.onclick=e=>{e.stopPropagation();const A=qb2Links(),j=A.findIndex(x=>x.id===b.dataset.q8ld);if(j<0)return;const it=A.splice(j,1)[0];save();qb2LinksAll();
+  ll.querySelectorAll('[data-q8ld]').forEach(b=>b.onclick=e=>{e.stopPropagation();const A=qb2Links(),j=A.findIndex(x=>x.id===b.dataset.q8ld);if(j<0)return;const it=A.splice(j,1)[0];save();uxqFlip(qb2LinksAll);
     toastAct(t('q8c.lDel'),t('undo'),()=>{qb2Links().splice(j,0,it);save();qb2LinksAll()})})}
 try{hookFn('qb2LinksAll',()=>qb2LinksAll,f=>{qb2LinksAll=f},'post',function(){try{q8cLnPost()}catch(e){console.error(e)}})}catch(e){}
 
