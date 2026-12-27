@@ -75,7 +75,9 @@ function uxsRows(v){const P=S.settings.prayer,o=$('#offs');if(o){let pt=null;try
   v.querySelectorAll('.swatches .swt').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')))}
 
 function uxsPass(){const v=$('#v-set');if(!v)return;uxsNames(v);uxsStepNames(v);uxsSegs(v);uxsDepAll(v);uxsRows(v);v.querySelectorAll('.card:not(.sgsec) .field').forEach(f=>f.classList.toggle('uxs-r',!!uxsAct(f)));uxsRefocus()}
-{hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){try{uxsPass()}catch(e){console.error(e)}})}
+{hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){
+  if(BOOTM.on&&curView()!=='set'){if(!UXS.late){UXS.late=1;setTimeout(()=>{const go=()=>{if(UXS.late){UXS.late=0;try{uxsPass()}catch(e){console.error(e)}}};window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):go()},1500)}return}   /* not during the start: nobody sees the settings yet */
+  UXS.late=0;try{uxsPass()}catch(e){console.error(e)}})}
 domIdle(()=>{if(curView()==='set'){try{const v=$('#v-set');uxsStepNames(v);if(v.querySelector('.sw-toggle:not([role]),.card:not(.sgsec) .field select:not([data-uxsn])'))uxsPass()}catch(e){console.error(e)}}});
 
 /* 3, 4, 5, 27. a press on the words of a row does what its control does; a press beside a small switch still reaches it */
