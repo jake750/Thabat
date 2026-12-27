@@ -7,6 +7,7 @@
 @media(hover:hover){#v-set .field.uxs-r:has(>div:first-child:hover){--uxr:color-mix(in srgb,var(--text) 4%,transparent)}}
 /* 22. «saved» */
 .uxs-ok{display:inline-flex;align-items:center;gap:3px;margin-inline-start:8px;padding:0 7px 0 5px;height:18px;border-radius:9px;font-size:11px;line-height:18px;font-weight:600;vertical-align:middle;color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent);animation:uxsIn .34s var(--apm-snappy) both}
+.uxs-ok:not(.warn){position:absolute;white-space:nowrap;margin-top:1px}   /* outside the line: a long name no longer wraps and pushes the row */
 .uxs-ok i{font-style:normal}.uxs-ok svg{width:12px;height:12px}.uxs-ok.warn{color:#d97706;background:color-mix(in srgb,#d97706 15%,transparent);padding:0 8px;white-space:nowrap}
 .uxs-ok.bye{animation:uxsOut .24s var(--apm-smooth) both}
 @keyframes uxsIn{from{opacity:0;transform:scale(.7)}}@keyframes uxsOut{to{opacity:0;transform:scale(.8)}}
