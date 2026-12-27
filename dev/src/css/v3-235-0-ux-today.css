@@ -101,3 +101,14 @@ html[dir=rtl] .dtl .pts span.uxte1{transform:translateX(100%)!important}
   #mlogSheet .sheet-head .seg button,#mlogSheet .sheet-box .btn{min-height:44px}
   .tqch button{min-height:44px}
 }
+@media(min-width:701px){#hbGrid .hbrow .link{min-width:30px;min-height:30px;border-radius:8px}#hbGrid .hbrow .link:hover{color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}}
+button.evchip{font:inherit;font-size:12px;color:inherit}
+@media(max-width:700px){
+  /* the header's round buttons, the chips row, the filters of the media log, the day line's session button */
+  #v-today #n17TmB{position:relative}#v-today #n17TmB::before,#v-today #tdaRing::before{content:"";position:absolute;inset:-6px -5px;border-radius:50%}#v-today #tdaRing::before{inset:-14px -9px}
+  #v-today .tdev .evchip{position:relative}#v-today .tdev .evchip::before{content:"";position:absolute;inset:-7px -3px}
+  #v-today #mfToday button,#mlogSheet .sheet-box :is(#mfLog,.mfbar) button,#v-today #pdlCard .pdl .btn.sm{min-height:44px}
+  #v-today .ltask>.ck{margin:0 2px}#v-today .ltring{position:relative}#v-today .ltring::before{content:"";position:absolute;inset:-7px}
+  #ppPop #nzV{height:44px}#v-today .tmradd .btn{min-height:44px}
+}
+@media(max-width:700px){html.tdc #v-today .tdev{padding-block:6px;margin-top:4px!important;margin-bottom:-4px}#v-today .pdl-add{min-width:44px;min-height:44px}#v-today .missed .btn{min-height:44px}}

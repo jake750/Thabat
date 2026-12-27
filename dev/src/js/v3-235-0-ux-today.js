@@ -160,3 +160,4 @@ function uxtMvUndo(fn){const e=$('#toasts').lastElementChild,f=()=>{fn();uxtLeft
 /* the inbox had a second row of buttons under its last one */
 hookFn('renderInbox',()=>renderInbox,f=>{renderInbox=f},'post',()=>{const b=$('#ibSdy'),e=$('#ibBox .evact');if(b&&e&&b.parentElement!==e){const w=b.parentElement;e.prepend(b);if(w&&!w.children.length)w.hidden=true}});
 uxtKeep('tdaTomorrow',()=>tdaTomorrow,f=>{tdaTomorrow=f},'#tmrPeek');
+{const x=$('#mlogClose');if(x){x.setAttribute('aria-label',t('uxt.close'));x.title=t('uxt.close')}}

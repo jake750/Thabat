@@ -40,7 +40,7 @@ function lightDay(){const tk=todayKey();let best=null;for(let i=1;i<=7;i++){cons
 function ramadanIn(){const h=hNum(new Date());if(h.m===9)return 0;const base=new Date();base.setHours(12,0,0,0);for(let i=1;i<=360;i++){const d=addDays(base,i),x=hNum(d);if(x.m===9&&x.d===1)return i}return null}
 function hYearAgoKey(){const h=hNum(new Date()),base=new Date();base.setHours(12,0,0,0);for(let i=350;i<=360;i++){const d=addDays(base,-i),x=hNum(d);if(x.y===h.y-1&&x.m===h.m&&x.d===h.d)return dKey(d)}return null}
 {const _re=renderTodayEv;renderTodayEv=function(){_re();try{const box=$('#todayEv');if(!box)return;
-  const n=ramadanIn();if(n&&n>40&&n<=120&&!box.querySelector('.rmdc'))box.insertAdjacentHTML('afterbegin',`<span class="evchip rmdc">🌙 ${t('rmd.in',n)}</span>`);
+  const n=ramadanIn();if(n&&n>40&&n<=120&&!box.querySelector('.rmdc'))box.insertAdjacentHTML('afterbegin',`<button class="evchip rmdc">🌙 ${t('rmd.in',n)}</button>`);{const c=box.querySelector('.rmdc');if(c)c.onclick=()=>uxtNote(c,t('uxt.rmd',gStr(addDays(keyToDate(todayKey()),n))))}
   const yk=hYearAgoKey(),d=yk&&S.days[yk];if(d){const ms=totals(yk).tot,dn=(d.tasks||[]).filter(q=>q.done).length,pr=PDL_P.filter(p=>{const s=plStatus(yk,p);return s==='on'||s==='auto'}).length;if(ms>=6e4||dn){const c=document.createElement('span');c.className='evchip yago';c.innerHTML=`📜 ${t('yago.t')}: ${[ms>=6e4?fmtHM(ms):'',dn?t('yago.tasks',dn):'',pr?t('yago.pr',pr):''].filter(Boolean).join(' · ')}`;c.title=gShort(keyToDate(yk));c.style.cursor='pointer';c.onclick=()=>{selKey=yk;calM=new Date(keyToDate(yk).getFullYear(),keyToDate(yk).getMonth(),1);showView('cal')};box.append(c)}}}catch(e){console.error(e)}}}
 
 /* ---- bedtime for seven hours before Fajr, in the evening recap ---- */

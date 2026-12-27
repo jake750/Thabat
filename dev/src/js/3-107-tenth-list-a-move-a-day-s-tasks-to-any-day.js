@@ -10,7 +10,7 @@ function dmvMove(from,to,ids){if(!to||to===from)return 0;const src=day(from),dst
 function dmvOpen(from){from=from||todayKey();const L_=(S.days[from]&&S.days[from].tasks||[]).filter(x=>!x.done&&!(S.settings.mulk!==false&&/^mulk-/.test(x.id)));if(!L_.length){toast(t('dmv.none'));return}
   const base=keyToDate(todayKey()),q=[1,2,7].map(n=>dKey(addDays(base,n)));
   openInfo(t('dmv.t'),`<div class="dmv"><p class="muted">${esc(t('dmv.sub',L_.length,gStr(keyToDate(from))))}</p><div class="row dmvq">${q.map((k,i)=>`<button class="btn sm" data-dmv="${k}">${esc(t(['dmv.tm','dmv.after2','dmv.week'][i]))}<small>${esc(gShort(keyToDate(k)))}</small></button>`).join('')}</div>
-    <div class="row dmvd"><input type="date" class="in" id="dmvD" value="${q[0]}"><button class="btn pri" id="dmvGo">${esc(t('dmv.go'))}</button></div></div>`);
+    <div class="row dmvd"><input type="date" class="in" id="dmvD" aria-label="${esc(t('uxt.day'))}" value="${q[0]}"><button class="btn pri" id="dmvGo">${esc(t('dmv.go'))}</button></div></div>`);
   const go=k=>{dmvMove(from,k,L_.map(x=>x.id));$$('.modal.on').forEach(m=>m.classList.remove('on'))};
   $$('#infoBox [data-dmv]').forEach(b=>b.onclick=()=>go(b.dataset.dmv));$('#dmvGo').onclick=()=>{const v=$('#dmvD').value;if(/^\d{4}-\d{2}-\d{2}$/.test(v))go(v)}}
 {hookFn('uxTmBtn',()=>uxTmBtn,f=>{uxTmBtn=f},'post',function(){try{const b=$('#uxTmAll');if(!b)return;let c=$('#dmvBtn');if(!c){b.insertAdjacentHTML('afterend',`<button class="btn sm ghost uxtmall" id="dmvBtn" title="${esc(t('dmv.t'))}" aria-label="${esc(t('dmv.t'))}">📅</button>`);c=$('#dmvBtn');c.onclick=()=>dmvOpen(todayKey())}c.hidden=b.hidden}catch(e){}})}
