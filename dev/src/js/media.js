@@ -5,8 +5,8 @@ function renderMediaForm(){
   $('#mHow').innerHTML=MHOW.map(x=>`<button class="chip ${mSel.how===x?'on':''}" data-h="${x}">${MICON[x].replace('<svg','<svg style="width:14px;height:14px"')}${t('how.'+x)}</button>`).join('');
   $$('#mType .chip').forEach(b=>b.onclick=e=>{e.preventDefault();mSel.type=b.dataset.t;mSel.how=TYPE_HOW[mSel.type];if(mSel.type==='lesson')$('#mCat').value=S.settings.categories.some(c=>c.id==='course')?'course':$('#mCat').value;renderMediaForm()});
   $$('#mHow .chip').forEach(b=>b.onclick=e=>{e.preventDefault();mSel.how=b.dataset.h;renderMediaForm()});}
-$('#mediaAddBtn').onclick=()=>{mFormReset();const p=$('#mediaPop');p.classList.toggle('on');if(p.classList.contains('on')){$('#mDate').value=todayKey();$('#mDate').max=todayKey();$('#mStat').textContent='';renderMediaForm();$('#mUrl').focus()}};
-$('#mCancel').onclick=()=>{$('#mediaPop').classList.remove('on');mFormReset();dayModalDone()};
+$('#mediaAddBtn').onclick=()=>{mFormReset();const p=$('#mediaPop');uxtPop('#mediaPop',!p.classList.contains('on'),'#mediaAddBtn');if($('#mediaAddBtn').getAttribute('aria-expanded')==='true'){$('#mDate').value=todayKey();$('#mDate').max=todayKey();$('#mStat').textContent='';renderMediaForm();$('#mUrl').focus()}};
+$('#mCancel').onclick=()=>{uxtPop('#mediaPop',false,'#mediaAddBtn');mFormReset();dayModalDone()};
 let mEdit=null;
 function mFormReset(){mEdit=null;lastFullDur=0;$('#mGo').textContent=t('add');['mTitle','mH','mM','mUrl','mFrom','mTo'].forEach(i=>$('#'+i).value='');$('#mCount').checked=false;$('#mStat').textContent=''}
 function openMediaEdit(k,id){const d=day(k),m=d.media.find(x=>x.id===id);if(!m)return;
@@ -17,14 +17,14 @@ function openMediaEdit(k,id){const d=day(k),m=d.media.find(x=>x.id===id);if(!m)r
   $('#mUrl').value=m.url||'';$('#mTitle').value=m.title;$('#mH').value=Math.floor(m.minutes/60)||'';$('#mM').value=m.minutes%60;$('#mDate').value=k;$('#mDate').max=todayKey();$('#mFrom').value=m.to!=null?fmtTC(m.from||0):'';$('#mTo').value=m.to!=null?fmtTC(m.to):'';
   const ls=d.sessions.find(x=>x.mediaId===id);$('#mCount').checked=!!ls;if(ls)$('#mCat').value=ls.cat;$('#mStat').textContent='';$('#mGo').textContent=t('media.saveEdit');$('#mTitle').focus()}
 $('#mGo').onclick=()=>{const title=$('#mTitle').value.trim();const mins=(+$('#mH').value||0)*60+(+$('#mM').value||0);
-  if(!title){toast(t('media.needTitle'));return}if(!(mins>0)){toast(t('toast.needDur'));return}
+  if(!title){toast(t('media.needTitle'));uxtBad($('#mTitle'));return}if(!(mins>0)){toast(t('toast.needDur'));uxtBad($('#mM'));return}
   const k=$('#mDate').value||todayKey(),dur=mins*6e4,counted=$('#mCount').checked;let id=uid(),at=Date.now();const editing=!!mEdit;
   if(mEdit){const src=day(mEdit.k),old=src.media.find(x=>x.id===mEdit.id);if(old){id=old.id;at=old.at;mOldFull=old.full||0}src.media=src.media.filter(x=>x.id!==mEdit.id);src.sessions=src.sessions.filter(x=>x.mediaId!==mEdit.id)}
   const url=$('#mUrl').value.trim();const fr=parseTC($('#mFrom').value),to=parseTC($('#mTo').value);day(k).media.push({id,type:mSel.type,how:mSel.how,title,minutes:mins,at,counted,url:/^https?:\/\//.test(url)?url:'',from:to!=null?(fr||0):null,to:to!=null?to:null,...(mFull&&mFullFor===url?{full:mFull}:(editing&&mOldFull?{full:mOldFull}:{}))});mOldFull=0;day(k).media.sort((a,b)=>a.at-b.at);
   if(counted){const start=startOf(k,'',dur);day(k).sessions.push({id:uid(),cat:$('#mCat').value,start,end:start+dur,manual:true,note:title,mediaId:id});day(k).sessions.sort((a,b)=>a.start-b.start)}
-  save();mFormReset();$('#mediaPop').classList.remove('on');
-  renderMedia();renderGlass();renderLog();dayModalDone();if(curView()==='cal')renderCal();if(editing){toast(t('media.saved'));return}toast(k!==todayKey()?t('toast.addedTo',fmtHM(dur),gStr(keyToDate(k))):t('toast.added',fmtHM(dur)))};
-$('#mTitle').onkeydown=e=>{if(e.key==='Enter')$('#mGo').click()};
+  save();mFormReset();uxtPop('#mediaPop',false,'#mediaAddBtn');
+  renderMedia();renderGlass();renderLog();dayModalDone();if(curView()==='cal')renderCal();if(editing){toast(t('media.saved'));return}uxtUndo(k!==todayKey()?t('toast.addedTo',fmtHM(dur),gStr(keyToDate(k))):t('toast.added',fmtHM(dur)),()=>{const d=day(k);d.media=d.media.filter(x=>x.id!==id);d.sessions=d.sessions.filter(x=>x.mediaId!==id);save();renderMedia();renderGlass();renderLog();if(curView()==='cal')renderCal()})};
+['mTitle','mH','mM','mDate'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#mGo').click()}}));
 
 /* ---- link auto-fill ---- */
 function fetchJ(u,ms=8000){const c=new AbortController();const tm=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).then(r=>{clearTimeout(tm);if(!r.ok)throw new Error(r.status);return r.json()})}
@@ -75,9 +75,9 @@ async function doFetchLink(){const u=$('#mUrl').value.trim();if(!u||linkBusy)ret
 $('#mFetch').onclick=doFetchLink;
 $('#mUrl').addEventListener('paste',()=>setTimeout(doFetchLink,50));
 $('#mUrl').onkeydown=e=>{if(e.key==='Enter')doFetchLink()};
-function mediaLine(m){return`<li class="mitem"><span class="mic">${MICON[m.how]||MICON.watch}</span><span class="mt"><b dir="auto">${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a>`:esc(m.title)}</b><span>${t('type.'+m.type)} · ${t('how.'+m.how)}${m.to!=null?` · <span dir="ltr">${fmtTC(m.from||0)} → ${fmtTC(m.to)}</span>`:''}</span></span><span class="md">${fmtHM(m.minutes*6e4)}</span><button class="edit" data-id="${m.id}" title="${t('edit')}">✎</button><button class="del" data-id="${m.id}">✕</button></li>`}
+function mediaLine(m){return`<li class="mitem"><span class="mic">${MICON[m.how]||MICON.watch}</span><span class="mt"><b dir="auto">${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a>`:esc(m.title)}</b><span>${t('type.'+m.type)} · ${t('how.'+m.how)}${m.to!=null?` · <span dir="ltr">${fmtTC(m.from||0)} → ${fmtTC(m.to)}</span>`:''}</span></span><span class="md">${fmtHM(m.minutes*6e4)}</span><button class="edit" data-id="${m.id}" title="${t('edit')}" aria-label="${esc(t('edit')+': '+m.title)}">✎</button><button class="del" data-id="${m.id}" title="${esc(t('del'))}" aria-label="${esc(t('uxt.delT',m.title))}">✕</button></li>`}
 function renderMedia(){const d=day(todayKey());
   $('#mediaList').innerHTML=d.media.length?[...d.media].reverse().map(mediaLine).join(''):`<div class="empty">${t('media.empty')}</div>`;
   $$('#mediaList .edit').forEach(b=>b.onclick=()=>openMediaEdit(todayKey(),b.dataset.id));
-  $$('#mediaList .del').forEach(b=>b.onclick=()=>{d.media=d.media.filter(x=>x.id!==b.dataset.id);d.sessions=d.sessions.filter(s=>s.mediaId!==b.dataset.id);save();renderMedia();renderGlass();renderLog()});}
+  $$('#mediaList .del').forEach(b=>b.onclick=()=>{const om=d.media,os=d.sessions;d.media=d.media.filter(x=>x.id!==b.dataset.id);d.sessions=d.sessions.filter(s=>s.mediaId!==b.dataset.id);save();renderMedia();renderGlass();renderLog();uxtUndo(t('uxt.medDel'),()=>{d.media=om;d.sessions=os;save();renderMedia();renderGlass();renderLog()})});}
 

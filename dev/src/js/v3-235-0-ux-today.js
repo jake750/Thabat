@@ -15,7 +15,7 @@ function uxtFlip(sel,key,fn){const m=new Map(),still=apmRM();if(!still)$$(sel).f
   $$(sel).map(e=>[e,m.has(e.getAttribute(key))?(m.get(e.getAttribute(key))-e.getBoundingClientRect().top)/z:0]).forEach(([e,d])=>{if(Math.abs(d)>1&&Math.abs(d)<900)apmAnim(e,[{translate:`0 ${d}px`},{translate:'0 0'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'})})}
 
 /* ---- a redraw keeps the focus, the caret and what was being typed ---- */
-const UXT_ROW=['data-id','data-sid','data-p','data-lt','data-pk','data-hb','data-c'];
+const UXT_ROW=['data-id','data-sid','data-p','data-lt','data-pk','data-hb','data-key','data-ts','data-c'];
 function uxtSnap(root){let r=$(root);const a=document.activeElement;if(!r||!a||a===document.body||!r.contains(a))return null;
   /* the same task can sit in two lists of the page: look for it in the list it was in */
   const c=a.parentElement&&a.parentElement.closest('[id]');if(c&&c!==r&&r.contains(c)){r=c;root='#'+CSS.escape(c.id)}
@@ -44,9 +44,9 @@ document.addEventListener('click',e=>{if(!e.isTrusted||!e.detail)return;const b=
   UXT_T.id=id;UXT_T.at=n;UXT_T.x=e.clientX;UXT_T.y=e.clientY},true);
 
 /* ---- everything that answers a tap also answers Enter and Space, and says it is a button ---- */
-const UXT_TAP='#v-today .evchip,#v-today .pr,#v-today .pdl-h[data-tog],#v-today .pdl-chip,#v-today .pdl-tk .tx,#v-today .pdlb,#v-today .pdl-ev,#v-today .pda-r .tx,#v-today .kcard,#v-today .mxit>span,#v-today .tk3.nt,#v-today .mxtag,#v-today .tpr,#aydBox,#adhBox .dh,#tsTap';
+const UXT_TAP='#v-today .evchip,#v-today .pr,#v-today .pdl-h[data-tog],#v-today .pdl-chip,#v-today .pdl-tk .tx,#v-today .pdlb,#v-today .pdl-ev,#v-today .pda-r .tx,#v-today .kcard,#v-today .mxit>span,#v-today .tk3.nt,#v-today .mxtag,#v-today .tpr,#aydBox,#adhList .dh,#tsTap';
 function uxtKeys(){$$(UXT_TAP).forEach(e=>{if(e._uxt||!e.onclick)return;e._uxt=1;if(!e.hasAttribute('role')&&!e.querySelector('button,a[href],input'))e.setAttribute('role','button');if(e.tabIndex<0)e.tabIndex=0})}
-document.addEventListener('keydown',e=>{if((e.key!=='Enter'&&e.key!==' ')||e.ctrlKey||e.metaKey||e.altKey)return;const el=e.target;if(!el||!el._uxt||el.isContentEditable)return;e.preventDefault();if(!e.repeat)el.click()});
+document.addEventListener('keydown',e=>{if((e.key!=='Enter'&&e.key!==' ')||e.ctrlKey||e.metaKey||e.altKey)return;const el=e.target;if(!el||!el.matches||!el.onclick||el.isContentEditable||!el.matches(UXT_TAP))return;e.preventDefault();if(!e.repeat)el.click()});
 domIdle(uxtKeys);
 
 /* ---- tasks ---- */
@@ -111,7 +111,7 @@ function uxtPop(sel,on,btn){const p=$(sel),b=$(btn);if(!p)return;if(b)b.setAttri
   if(!p.classList.contains('on'))return;if(apmRM()){p.classList.remove('on');return}
   const a=p._uxa=apmAnim(p,[{opacity:1,translate:'0 0'},{opacity:0,translate:'0 -8px'}],{duration:130,fill:'forwards'});if(!a){p.classList.remove('on');return}/* a timer, not onfinish: a page that is not painted never finishes an animation */setTimeout(()=>{if(p._uxa!==a)return;p.classList.remove('on');p._uxa=null;a.cancel()},130)}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||curView()!=='today'||$('#ppPop'))return;
-  [['#manPop','#manualBtn'],['#brkPop','#tBtns [data-a=brk]']].forEach(([s,b])=>{const p=$(s);if(p&&p.classList.contains('on')&&!p.closest('.modal')){uxtPop(s,false,b);const x=$(b);if(x)x.focus({preventScroll:true})}})});
+  [['#manPop','#manualBtn'],['#brkPop','#tBtns [data-a=brk]'],['#mediaPop','#mediaAddBtn']].forEach(([s,b])=>{const p=$(s);if(p&&p.classList.contains('on')&&!p.closest('.modal')){uxtPop(s,false,b);const x=$(b);if(x)x.focus({preventScroll:true})}})});
 uxtKeep('renderLog',()=>renderLog,f=>{renderLog=f},'#sessLog');
 uxtKeep('renderCatChips',()=>renderCatChips,f=>{renderCatChips=f},'#catChips');
 uxtKeep('renderTTools',()=>renderTTools,f=>{renderTTools=f},'#tTools');
@@ -124,3 +124,24 @@ uxtKeep('renderTProj',()=>renderTProj,f=>{renderTProj=f},'#tProj');
 {const o=$('#deepOv');if(o){o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',t('dw.t'))}
  hookFn('deepStart',()=>deepStart,f=>{deepStart=f},'post',()=>{const x=$('#dpExit');if(x&&S.timer.deep)setTimeout(()=>x.focus({preventScroll:true}),30)});
  hookFn('deepEnd',()=>deepEnd,f=>{deepEnd=f},'post',()=>{const a=document.activeElement,x=$('#ttDeep');if(x&&(!a||a===document.body||a.closest('#deepOv')))x.focus({preventScroll:true})})}
+
+/* ---- adhkar and tasbih ---- */
+/* the dhikr just finished (a tap too many must not count on the next one), and the count before a «done» for its undo */
+var ADHT={key:null,at:0,prev:{},nx:0};
+uxtKeep('renderAdhkar',()=>renderAdhkar,f=>{renderAdhkar=f},'#adhList');
+hookFn('renderAdhkar',()=>renderAdhkar,f=>{renderAdhkar=f},'post',()=>{$$('#adhSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('on'))));const f=$('#adhFocusBtn');if(f)f.setAttribute('aria-pressed',String(!!S.adhFocus));uxtKeys()});
+uxtKeep('renderTasbih',()=>renderTasbih,f=>{renderTasbih=f},'#tsBox');
+{const p=$('#adhProg');if(p)p.setAttribute('role','status');const x=$('#adhClose');if(x){x.setAttribute('aria-label',t('uxt.close'));x.title=t('uxt.close')}}
+
+/* ---- the inbox ---- */
+uxtKeep('renderInbox',()=>renderInbox,f=>{renderInbox=f},'#ibBox');
+uxtKeep('renderGoals',()=>renderGoals,f=>{renderGoals=f},'#glBox');
+uxtKeep('renderMedia',()=>renderMedia,f=>{renderMedia=f},'#mediaList');
+uxtKeep('renderTodayEv',()=>renderTodayEv,f=>{renderTodayEv=f},'#todayEv');
+
+/* ---- the windows of Today are dialogs: the focus goes in when one opens and returns to where it was ---- */
+function uxtDlg(id,key){const m=$(id),b=m&&m.firstElementChild;if(!b)return;b.setAttribute('role','dialog');b.setAttribute('aria-modal','true');if(!b.hasAttribute('tabindex'))b.tabIndex=-1;b.style.outline='none';let was=false,from=null;
+  new MutationObserver(()=>{const on=m.classList.contains('on');if(on===was)return;was=on;
+    if(on){b.setAttribute('aria-label',t(key));const a=document.activeElement;from=a&&a!==document.body&&!m.contains(a)?a:null;if(!m.contains(a))b.focus({preventScroll:true})}
+    else{const a=document.activeElement,f=from;from=null;if(f&&f.isConnected&&(!a||a===document.body||m.contains(a))&&!$('.modal.on'))f.focus({preventScroll:true})}}).observe(m,{attributes:true,attributeFilter:['class']})}
+[['#adhSheet','uxt.adhW'],['#tsModal','set.tsb'],['#ibModal','ib.t'],['#planModal','plan.t'],['#glModal','gl.t'],['#wrModal','wr.t'],['#pjModal','pj.title'],['#mlogSheet','mlog.title']].forEach(a=>uxtDlg(...a));

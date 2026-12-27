@@ -45,7 +45,7 @@ function slwCard(){let c=$('#bSlw');const host=$('#bBal')||$('#bWd');if(!host)re
   const go=$('#c30Go'),o=go.onclick;go.onclick=()=>{const ng=+$('#c30Ng').value||0,nu=$('#c30Nu').value.trim().slice(0,20),before=CH30().length;o&&o();const L_=CH30();if(ng>0&&L_.length>before){const c=L_[L_.length-1];c.ng=ng;if(nu)c.nu=nu;delete c.cat;delete c.min;save();try{c30Open(c.id)}catch(e){}}}}catch(e){console.error(e)}})}
 {hookFn('c30Open',()=>c30Open,f=>{c30Open=f},'post',function(id){try{const c=CH30().find(x=>x.id===id);if(!c||!c.ng)return;
   $$('#infoBox [data-c30]').forEach(b=>{const k=b.dataset.c30,v=+((c.vals||{})[k])||0;if(v)b.insertAdjacentHTML('beforeend',`<small class="c3nv">${v}</small>`);
-    b.onclick=()=>{const x=prompt(t('c3n.ask',gShort(keyToDate(k)),c.nu||''),v||'');if(x===null)return;const n=Math.max(0,parseInt(x,10)||0);c.vals=c.vals||{};if(n)c.vals[k]=n;else delete c.vals[k];save();c30Open(c.id);try{renderToday()}catch(e){}}});
+    b.onclick=()=>uiAsk(t('c3n.ask',gShort(keyToDate(k)),c.nu||''),v||'',x=>{const n=Math.max(0,parseInt(x.replace(/[٠-٩]/g,q=>'٠١٢٣٤٥٦٧٨٩'.indexOf(q)),10)||0);c.vals=c.vals||{};if(n)c.vals[k]=n;else delete c.vals[k];save();c30Open(c.id);try{renderToday()}catch(e){}},{max:6,num:1})});
   $('#infoBox .c30top')?.insertAdjacentHTML('afterend',`<p class="muted c3ng">${esc(t('c3n.line',c.ng,c.nu||''))}</p>`)}catch(e){console.error(e)}})}
 {const _cc=cmdCommands;cmdCommands=function(){const c=(icon,label,run,kw)=>({icon,label,run,kw:kw||''});return _cc().concat([c('🚶',t('stp.t'),()=>stpMap(),'steps خطوات')])}}
 

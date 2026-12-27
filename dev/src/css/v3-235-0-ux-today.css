@@ -62,3 +62,25 @@ html[dir=rtl] .dtl .pts span.uxte1{transform:translateX(100%)!important}
   #catChips .chip::before,#v-today :is(.tt,#manualBtn,#planBtn,#l15Lt,#tBtns .btn,#ctxBar .chip,#inbBtn,#vacBtn,#nowBtn,#kanBtn,#lightTg,#mediaLogBtn,#mediaAddBtn,#qOpenBtn,#ptplBtn,#arrBtn,#dlBtn,#tpBtn,#rcBtn,#didBtn,#taskAdd,#uxTmAll,#dmvBtn,#crAdd,#adhkarBtn,#tk13Lf)::before{content:"";position:absolute;inset:-5px -3px}
   #tTaskX{min-width:44px;min-height:44px}
 }
+/* adhkar */
+#adhSheet .dh:focus-visible,#tsTap:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#adhSheet .dh .afb{padding:5px 8px;border-radius:9px}
+#tsUndo:disabled,[data-gm]:disabled,#adhF [data-undo]:disabled{opacity:.4;pointer-events:none}
+@media(hover:none){.mitem :is(.edit,.del){opacity:.75!important}}
+@media(max-width:700px){
+  #adhSheet .sheet-head{gap:8px 10px;padding:12px 14px}
+  #adhSheet #adhSeg{order:1;flex:1 1 calc(100% - 62px);min-width:0}#adhSheet #adhClose{order:2;min-width:44px;min-height:44px}
+  #adhSheet #adhXg{order:3;flex-basis:100%}#adhSheet .prog{order:4;flex:1 1 100%}#adhSheet #adhFocusBtn{order:5}#adhSheet #adhReset{order:6}#adhSheet .sheet-head>#adyBtn{order:6}#adhSheet .sheet-head>.btn{flex:1 1 auto;justify-content:center}
+  #adhSheet #adhSeg button,#adhSheet .sheet-head .btn{min-height:44px}
+  #adhSheet .dh .ft{flex-wrap:wrap;gap:4px 10px;margin-top:6px}#adhSheet .dh .acts{margin-inline-start:auto}
+  #adhSheet .dh .afb,#adhSheet .dh .aok{min-height:44px}#adhSheet .dh .aok{padding-inline:15px}
+  #adhSheet .dh .adel{width:44px;height:44px;margin-block:-6px}
+  #adhF .afnav .btn{min-height:44px}
+  #tsBox .chip,#tsBox .btn{min-height:44px}
+  /* inbox, goals, media */
+  #ibBox .iba button{min-height:44px;padding-inline:14px}#ibBox .iba button[data-a=del]{min-width:44px}
+  #ibBox .btn,#glBox .btn,#glBox .seg button,#planBox .btn,#wrBox .btn{min-height:44px}#glBox :is([data-gm],[data-gp]){min-width:44px}
+  #glBox .link,#wrBox .link{min-width:44px;min-height:44px}
+  #glBox .glit input[type=checkbox],#wrBox .glit input[type=checkbox]{width:24px;height:24px;margin:10px}
+  #v-today .mitem :is(.edit,.del){min-width:40px;min-height:44px}
+}
