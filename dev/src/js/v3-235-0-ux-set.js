@@ -1,0 +1,147 @@
+/* ============ v3.235 UX pass, the settings section (list: dev/lists/2026-12-21-ux-set.md; numbers below are the list's) ============ */
+/* Nothing here changes what a saved setting means. uxsPass() runs after every renderSettings and after late rows are added; it reads no sizes. */
+const UXS={top:0,last:null,focus:null,okT:0,n:0,rep:null,kb:false};
+/* the smallest and largest value a number field takes (fields that had none); a saved value outside them stays until it is changed */
+const UXS_LIM={goalIn:[.5,24],pomoW:[5,180],pomoB:[1,60],pomoL:[1,120],pomoE:[2,12],idleM:[15,480],learnGoalIn:[0,168],weekGoalIn:[0,168],fajrA:[5,30],ishaA:[5,120]};
+/* these may be left empty: empty = off */
+const UXS_OPT=['learnGoalIn','weekGoalIn','maxH'];
+/* names for fields that share one row */
+const UXS_NM={ml_b:'uxs.nB',ml_l:'uxs.nL',ml_d:'uxs.nD',wrWd:'uxs.nDay',wrAt:'uxs.nTime',frDay:'uxs.nDay',frName:'uxs.nName',jum2T:'uxs.nTime',jum2R:'uxs.nBefore',latIn:'uxs.nLat',lngIn:'uxs.nLng',fajrA:'pr.fajr',ishaA:'pr.isha',idleF:'uxs.nFrom',idleTo:'uxs.nTo',idleM:'uxs.nMin',pomoW:'pomo.work',pomoB:'pomo.brk',pomoL:'pomo.long',pomoE:'pomo.every',trvUntil:'uxs.nTo'};
+/* rows whose only button opens a window: the whole row opens it */
+const UXS_OPEN='#lkBtn,#thOpenB,#areasBtn,#navCfgBtn,#trashBtn,#undoHBtn,#unusedBtn,#verBtn,#shareBtn,#locChange,#tk13PerB,#rcwB,#ksBtn,#gestBtn,#mqmB,#tsbEdit,#tourAgain,#pjManage,#pinBtnS,#c30Btn,#homeLayBtn,#jrnB,#k14HrB,#autoHB,#obsRowB,#impOpenB,#bugBtn,#icsImpBtn';
+const UXS_CTL='button,input,select,textarea,a,summary,.seg,.nstepw,.swatches,[contenteditable]';
+function uxsF(el){return el&&el.closest?el.closest('#v-set .field'):null}
+function uxsLab(f){return f.querySelector(':scope>div>label,:scope>label')||f.querySelector('label')}
+function uxsTxt(l){return l?[...l.childNodes].filter(n=>!(n.classList&&n.classList.contains('uxs-ok'))).map(n=>n.textContent).join('').trim():''}
+function uxsSay(m){let l=$('#uxsLive');if(!l){l=document.createElement('div');l.id='uxsLive';l.className='uxs-sr';l.setAttribute('role','status');document.body.append(l)}l.textContent='';setTimeout(()=>{l.textContent=m},30)}
+
+/* 22. every change says «saved» beside the name of the setting it changed; 16, 17: or why the value was not taken as typed */
+function uxsOk(f,msg){if(!f||!f.isConnected)return;const l=uxsLab(f);if(!l)return;const v=$('#v-set');v.querySelectorAll('.uxs-ok').forEach(x=>x.remove());
+  const s=document.createElement('span');s.className='uxs-ok'+(msg?' warn':'');s.setAttribute('aria-hidden','true');s.innerHTML=(msg?'':ICON_CHECK)+`<i>${esc(msg||t('uxs.saved'))}</i>`;l.append(s);
+  uxsSay((msg||t('uxs.saved'))+' — '+uxsTxt(l));clearTimeout(UXS.okT);UXS.okT=setTimeout(()=>{s.classList.add('bye');setTimeout(()=>s.remove(),260)},msg?3200:1300)}
+
+/* the switch of a row, and what a press on the row's words does */
+function uxsSw(f){return[...f.querySelectorAll('.sw-toggle')].find(b=>b.closest('.field')===f)||null}
+function uxsAct(f){const s=uxsSw(f);if(s)return s;const C=[...f.querySelectorAll('button:not(.nsb),input,select')].filter(e=>e.closest('.field')===f);if(C.length!==1)return null;
+  const c=C[0];if(c.matches('button'))return c.matches(UXS_OPEN)?c:null;return c.matches('select,input:not([type=range]):not([type=color]):not([type=file]):not([type=checkbox])')?c:null}
+
+/* 8. what belongs to a switch that is off is dimmed and cannot be changed */
+function uxsDep(f){const s=uxsSw(f);if(!s)return;const off=!s.classList.contains('on');f.querySelectorAll('input,select').forEach(i=>{if(i.closest('.field')===f)uxsDis(i,off)})}
+function uxsDis(i,off){if(i.disabled!==off){i.disabled=off;i.classList.toggle('uxs-off',off)}uxsEdge(i)}
+function uxsDepAll(v){v.querySelectorAll('.field').forEach(uxsDep);
+  const rows=(on,L)=>L.forEach(q=>{const e=v.querySelector(q),f=e&&e.closest('.field');if(!f)return;f.classList.toggle('uxs-dim',!on);f.querySelectorAll('input,select,.seg button').forEach(i=>{i.disabled=!on;if(i.matches('input'))uxsEdge(i)})});
+  const a=$('#adhanT'),r=$('#adhRemT');if(a)rows(a.classList.contains('on'),['#adhanModeSeg','#adhanVolIn','#adhVP','#adhFdS','.adpbox']);if(r)rows(r.classList.contains('on'),['#adhRemM','#adhRemE'])}
+
+/* 13–15. steppers: named, held down they keep going, and a button that can go no further is greyed */
+function uxsEdge(i){if(!i.classList||!i.classList.contains('nstepi'))return;const a=i.previousElementSibling,b=i.nextElementSibling,v=+i.value||0;
+  if(a&&a.classList.contains('nsb'))a.disabled=i.disabled||(i.min!==''&&v<=+i.min);if(b&&b.classList.contains('nsb'))b.disabled=i.disabled||(i.max!==''&&v>=+i.max)}
+function uxsStepNames(v){v.querySelectorAll('.nsb:not([data-uxs])').forEach(b=>{b.dataset.uxs=1;const i=b.parentElement.querySelector('input');if(!i)return;const up=b.previousElementSibling===i;b.setAttribute('aria-label',t(up?'uxs.more':'uxs.less',uxsName(i)));uxsEdge(i)})}
+function uxsStepBy(i,d){const st=+i.step||1,mn=i.min!==''?+i.min:-Infinity,mx=i.max!==''?+i.max:Infinity,v=Math.min(mx,Math.max(mn,Math.round(((+i.value||0)+d*st)*1000)/1000));if(v===+i.value&&i.value!=='')return false;i.value=v;uxsEdge(i);return true}
+document.addEventListener('pointerdown',e=>{UXS.kb=false;const b=e.target.closest&&e.target.closest('#v-set .nsb');if(!b||e.button)return;const i=b.parentElement.querySelector('input'),d=b.previousElementSibling===i?1:-1;let n=0;
+  const R=UXS.rep={b,i,did:false,tm:setTimeout(function go(){if(!uxsStepBy(i,d)){uxsRepEnd();return}R.did=true;try{if(n%5===0)vib(4)}catch(x){}n++;R.tm=setTimeout(go,n>12?45:100)},420)}},true);
+function uxsRepEnd(){const R=UXS.rep;if(!R)return;clearTimeout(R.tm);UXS.rep=null;if(!R.did)return;UXS.eat=R.b;setTimeout(()=>{UXS.eat=null},350);R.i.dispatchEvent(new Event('input',{bubbles:true}));R.i.dispatchEvent(new Event('change',{bubbles:true}))}
+['pointerup','pointercancel','blur'].forEach(n=>addEventListener(n,uxsRepEnd,true));
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#v-set .nsb'))e.preventDefault()},true);
+
+/* 11, 6. every control says what it is */
+function uxsName(i){const k=UXS_NM[i.id],f=i.closest('.field'),l=f&&uxsLab(f),own=i.dataset.wd!=null||i.closest('.offs')?String((i.closest('label,.offs>div')||{textContent:''}).textContent).replace(/[−+\d:]/g,'').trim():'';return[uxsTxt(l),k?t(k):own].filter(Boolean).join(' — ')||i.placeholder||''}
+function uxsNames(v){v.querySelectorAll('.sw-toggle').forEach(b=>{b.setAttribute('role','switch');b.setAttribute('aria-checked',b.classList.contains('on'));if(!b.hasAttribute('aria-label')){const f=b.closest('.field'),l=f&&uxsLab(f);if(l)b.setAttribute('aria-label',uxsTxt(l))}});
+  v.querySelectorAll('input:not([type=file]),select').forEach(i=>{if(i.id==='setQ'||i.dataset.uxsn===LANG||i.closest('.catedit'))return;i.dataset.uxsn=LANG;const n=uxsName(i);if(n)i.setAttribute('aria-label',n);const L=UXS_LIM[i.id]||(i.closest('.offs')?[-60,60]:i.dataset.wd!=null?[.5,24]:null);if(L&&i.type==='number'){if(i.min==='')i.min=L[0];if(i.max==='')i.max=L[1]}
+    if(i.matches('input')&&!/range|color|checkbox/.test(i.type))i.enterKeyHint='done'})}
+
+/* 24, 25. choices in a row: one Tab stop, arrows move and choose, the chosen one is announced */
+function uxsSegs(v){v.querySelectorAll('.seg').forEach(g=>{const f=g.closest('.field'),l=f&&uxsLab(f);g.setAttribute('role','radiogroup');if(l)g.setAttribute('aria-label',uxsTxt(l));const B=[...g.querySelectorAll('button')],on=B.find(b=>b.classList.contains('on'))||B[0];
+  B.forEach(b=>{b.setAttribute('role','radio');b.setAttribute('aria-checked',b.classList.contains('on'));b.tabIndex=b===on?0:-1})})}
+document.addEventListener('keydown',e=>{UXS.kb=true;const b=e.target;if(!b.matches||!b.matches('#v-set .seg button,#infoBox .lkseg button'))return;const B=[...b.parentElement.querySelectorAll('button')],i=B.indexOf(b),rtl=document.documentElement.dir==='rtl';
+  const d={ArrowRight:rtl?-1:1,ArrowLeft:rtl?1:-1,ArrowDown:1,ArrowUp:-1}[e.key],n=e.key==='Home'?0:e.key==='End'?B.length-1:d?(i+d+B.length)%B.length:-1;if(n<0)return;e.preventDefault();e.stopPropagation();B[n].focus();B[n].click()},true);
+
+/* 23. a redraw keeps the focus where it was (the buttons are made again) */
+function uxsKey(e){if(!e||!e.closest||!e.closest('#v-set'))return null;if(e.id)return'#'+CSS.escape(e.id);const g=e.closest('.seg[id],#swatches');if(g&&e.dataset.k)return`#${g.id} [data-k="${CSS.escape(e.dataset.k)}"]`;if(e.dataset.reset)return`[data-reset="${e.dataset.reset}"]`;
+  const c=e.closest('.catgrp');if(c){const kd=e.closest('.kid'),L=[...c.querySelectorAll('input,select,button')];return kd?`.kid[data-id="${CSS.escape(kd.dataset.id)}"] ${e.tagName}`:{c:c.dataset.id,n:L.indexOf(e)}}if(e.closest('#offs')&&e.dataset.k)return`#offs [data-k="${e.dataset.k}"]`;return null}
+{hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'pre',function(){const a=document.activeElement;UXS.focus=a&&a!==document.body?uxsKey(a):null})}
+function uxsRefocus(){const k=UXS.focus;UXS.focus=null;if(!k||document.activeElement&&document.activeElement!==document.body)return;let e=null;if(typeof k==='string')e=$('#v-set '+k)||$(k);else{const c=$(`#v-set .catgrp[data-id="${CSS.escape(k.c)}"]`);e=c&&c.querySelectorAll('input,select,button')[k.n]}
+  if(e)try{e.focus({preventScroll:true})}catch(x){}}
+
+/* 2, 21, 26, 30: small rows */
+function uxsRows(v){const P=S.settings.prayer,o=$('#offs');if(o){let pt=null;try{pt=prayerTimes(new Date())}catch(e){}o.querySelectorAll(':scope>div').forEach(d=>{const i=d.querySelector('input'),s=d.querySelector('.uxs-at')||(()=>{const x=document.createElement('b');x.className='uxs-at';d.prepend(x);return x})();if(pt&&i)s.textContent=fmtP(pt[i.dataset.k])})}
+  const x=$('#adhVPx');if(x)x.disabled=!Object.keys(P.adhVolP||{}).length;
+  v.querySelectorAll('[data-reset]').forEach(b=>{b.disabled=!S.settings[b.dataset.reset]});
+  const a=$('#hAdj'),m=$('#hMinus'),p=$('#hPlus');if(a&&m&&p){const n=+S.settings.hijriAdj||0,f=a.closest('.field');m.setAttribute('aria-label',t('uxs.hLess'));p.setAttribute('aria-label',t('uxs.hMore'));m.disabled=n<=-5;p.disabled=n>=5;let s=f.querySelector('.uxs-hd');if(!s){s=document.createElement('small');s.className='uxs-hd';f.querySelector(':scope>div').append(s)}try{s.textContent=t('uxs.hNow',hStr(keyToDate(todayKey())))}catch(e){}}
+  v.querySelectorAll('.swatches .swt').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')))}
+
+function uxsPass(){const v=$('#v-set');if(!v)return;uxsNames(v);uxsStepNames(v);uxsSegs(v);uxsDepAll(v);uxsRows(v);v.querySelectorAll('.card:not(.sgsec) .field').forEach(f=>f.classList.toggle('uxs-r',!!uxsAct(f)));uxsRefocus()}
+{hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){try{uxsPass()}catch(e){console.error(e)}})}
+domIdle(()=>{if(curView()==='set'){try{const v=$('#v-set');uxsStepNames(v);if(v.querySelector('.sw-toggle:not([role]),.card:not(.sgsec) .field select:not([data-uxsn])'))uxsPass()}catch(e){console.error(e)}}});
+
+/* 3, 4, 5, 27. a press on the words of a row does what its control does; a press beside a small switch still reaches it */
+document.addEventListener('click',e=>{const el=e.target;if(!el.closest||e.defaultPrevented)return;const f=el.closest('#v-set .card:not(.sgsec) .field,#infoBox .arrow');if(!f)return;
+  if(el.closest(UXS_CTL)||(el.closest('label')&&el.closest('label').querySelector('input,select')))return;if(String(getSelection()||''))return;
+  const near=b=>{const r=b.getBoundingClientRect();return e.clientX>r.left-64&&e.clientX<r.right+64&&e.clientY>r.top-14&&e.clientY<r.bottom+14};
+  if(f.classList.contains('arrow')){const b=f.querySelector('.sw-toggle');if(b)b.click();return}
+  const a=uxsAct(f);if(!a||a.disabled)return;const words=f.firstElementChild&&f.firstElementChild.contains(el);
+  if(a.matches('.sw-toggle')){if(words||near(a)||el===f)a.click();return}
+  if(!words)return;if(a.matches('button'))a.click();else{a.focus();try{if(a.matches('select,[type=time],[type=date]')&&a.showPicker)a.showPicker()}catch(x){}}});
+/* the state of a switch, what depends on it, and «saved» */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-set .sw-toggle,#v-set .seg button,#v-set .swt,#v-set #hMinus,#v-set #hPlus,#v-set [data-reset]');if(!b||!e.isTrusted&&!b.matches('.sw-toggle,.seg button'))return;const f=uxsF(b);
+  if(b.matches('.sw-toggle')){b.setAttribute('aria-checked',b.classList.contains('on'));uxsDepAll($('#v-set'))}uxsOk(f)});
+/* a held stepper button does not add one more step when it is let go */
+document.addEventListener('click',e=>{const b=UXS.eat&&e.target.closest&&e.target.closest('.nsb');if(b&&b===UXS.eat){UXS.eat=null;e.preventDefault();e.stopImmediatePropagation()}},true);
+/* 16, 17. a number out of range goes to the nearest allowed one and says so; an emptied field gets its saved value back */
+document.addEventListener('focusin',e=>{const i=e.target;if(i.matches&&i.matches('#v-set input')){i.dataset.uxv=i.value;UXS.fresh=i}});
+document.addEventListener('change',e=>{const i=e.target;if(!i.matches||!i.matches('#v-set .field input'))return;const f=uxsF(i),geo=i.id==='latIn'?90:i.id==='lngIn'?180:0;
+  if(i.type==='number'||geo){const raw=i.value.trim(),v=raw===''?NaN:+raw;if(raw===''&&(UXS_OPT.includes(i.id)))return;
+    if(isNaN(v)||(geo&&Math.abs(v)>geo)){e.stopImmediatePropagation();i.value=i.dataset.uxv??i.defaultValue;uxsEdge(i);UXS.said=Date.now();uxsOk(f,geo&&!isNaN(v)?t('uxs.range',-geo,geo):t('uxs.kept'));return}
+    if(!geo){const mn=i.min!==''?+i.min:-Infinity,mx=i.max!==''?+i.max:Infinity;if(v<mn||v>mx){i.value=v<mn?mn:mx;UXS.said=Date.now();setTimeout(()=>uxsOk(f,v<mn?t('uxs.min',mn):t('uxs.max',mx)),0)}}
+    i.dataset.uxv=i.value;uxsEdge(i)}},true);
+document.addEventListener('change',e=>{const i=e.target;if(!i.matches||!i.matches('#v-set .field input,#v-set .field select')||i.type==='file'||i.type==='password')return;if(Date.now()-(UXS.said||0)<60)return;const f=uxsF(i);
+  if(i.closest('#offs')||i.matches('[data-avp]'))uxsRows($('#v-set'));uxsOk(f&&f.isConnected?f:null)});
+document.addEventListener('input',e=>{const i=e.target;if(!i.matches||!i.matches('#v-set input'))return;if(i.type==='number')uxsEdge(i);if(i.type==='color'){const b=i.parentElement.querySelector('[data-reset]');if(b)b.disabled=false}});
+/* 18, 19. a first press on a number selects it, so typing replaces it; Enter finishes and closes the keyboard */
+document.addEventListener('click',e=>{const i=e.target;if(i===UXS.fresh&&i.type==='number'){UXS.fresh=null;try{i.select()}catch(x){}}});
+document.addEventListener('keydown',e=>{const i=e.target;if(e.key!=='Enter'||e.isComposing||!i.matches||!i.matches('#v-set .card .field input:not([type=checkbox]):not([type=password]):not([type=range]):not([type=color]),#v-set .kid input,#v-set .catgrp input.in'))return;if(i.closest('.syncbox,.icsadd'))return;i.blur()});
+
+/* ---- moving between the list and a group ---- */
+/* 32, 33. back returns to the same place in the list and marks the row you came from; the keyboard's focus follows */
+function uxsBusy(){return!!document.querySelector('.modal.on,#ppPop,.sheet.on,#tfsSheet.on,#lbox.on,#fpk,#bkReader.on')}
+function uxsBack(){if(!SG.cur)return;const m=$('main'),was=SG.cur,kb=UXS.kb;SG.cur=null;sgApply();m.scrollTop=was===UXS.last?UXS.top:0;const r=$(`#sgList [data-g="${was}"]`);if(!r)return;r.classList.add('uxs-was');setTimeout(()=>r.classList.remove('uxs-was'),900);if(kb)r.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#sgList .sgrow,#sgList [data-g]');if(!r)return;UXS.top=$('main').scrollTop;UXS.last=r.dataset.g;if(UXS.kb)setTimeout(()=>{const b=$('#sgBack');if(b&&SG.cur)b.focus({preventScroll:true})},0)},true);
+/* 34, 35. Esc, the phone's back button and a second press on the settings button leave the group (or the search) before the page */
+function uxsUp(){const q=$('#setQ');if(q&&q.value.trim()){uxsClear();return true}if(SG.cur){uxsBack();return true}return false}
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||curView()!=='set'||uxsBusy())return;if(e.target.matches&&e.target.matches('#v-set input:not(#setQ),#v-set select')){e.target.blur();return}if(uxsUp()){e.preventDefault();e.stopPropagation()}},true);
+{const _tb=window.thabatBack;window.thabatBack=function(){try{if(curView()==='set'&&!uxsBusy()&&!document.querySelector('.pop.on')&&uxsUp())return true}catch(e){}return _tb?_tb():false}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('nav.side .navset')&&curView()==='set'&&!uxsBusy()){UXS.kb=false;uxsUp()}},true);
+/* 36. a press on the group's title goes to its top */
+/* 37. one title: the card's own is hidden when the bar already says it */
+{hookFn('sgApply',()=>sgApply,f=>{sgApply=f},'post',function(){try{const bar=$('#sgBar'),b=$('#sgBack');if(!bar||!b)return;const tt=bar.querySelector('b');b.onclick=uxsBack;b.setAttribute('aria-label',t('uxs.back'));if(tt&&!tt.onclick)tt.onclick=()=>$('main').scrollTo({top:0,behavior:apmRM()?'instant':'smooth'});
+  const G=SG.cur&&sgAll().flat().find(g=>g.k===SG.cur),C=G&&!bar.hidden?sgCards(G):[];setCards().forEach(c=>{const h=c.querySelector(':scope>h3');if(h)h.classList.toggle('uxs-noh',C.length===1&&C[0]===c&&!h.querySelector('button,input,select'))})}catch(e){console.error(e)}})}
+/* 38. the list is walked with the arrows */
+document.addEventListener('keydown',e=>{const r=e.target;if((e.key!=='ArrowDown'&&e.key!=='ArrowUp')||!r.matches||!r.matches('#sgList .sgrow'))return;const L=[...$$('#sgList .sgrow')],n=L[L.indexOf(r)+(e.key==='ArrowDown'?1:-1)];e.preventDefault();if(n)n.focus();else if(e.key==='ArrowUp'&&$('#setQ'))$('#setQ').focus()});
+
+/* 39, 40. «advanced options»: the button stays under the finger when the rows above it fold, says open/closed, and the new rows slide in */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-set .sgabtn');if(!b)return;const c=b.closest('.card'),was=c.classList.contains('sga-on'),y=b.getBoundingClientRect().top;
+  setTimeout(()=>{b.setAttribute('aria-expanded',!was);if(was){const m=$('main');m.scrollTop+=(b.getBoundingClientRect().top-y)/(uiZoom()||1)}else if(!apmRM())[...c.querySelectorAll('.sga-x')].slice(0,9).forEach((f,i)=>apmAnim(f,[{transform:'translateY(-10px)'},{transform:'none'}],{duration:320,delay:i*22,fill:'backwards'}))},0)},true);
+
+/* ---- search ---- */
+function uxsWords(q){const W=q.split(/\s+/).filter(w=>w.length>1);return W.length?W:[q]}
+/* 43. the name of the setting in the app's other languages is searched too */
+function uxsOther(f){if(f._uxsO!=null&&f._uxsL===LANG)return f._uxsO;f._uxsL=LANG;return f._uxsO=[...f.querySelectorAll('[data-i18n]')].map(e=>['ar','en'].map(l=>(I18N[l]||{})[e.dataset.i18n]||'').join(' ')).join(' ')}
+function uxsClear(){const q=$('#setQ');if(!q)return;q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));$('main').scrollTop=0}
+/* 44. the words found are marked in the results (a highlight layer: the text itself is not touched) */
+function uxsMark(v,W){if(!window.Highlight||!CSS.highlights)return;CSS.highlights.delete('uxs');if(!W.length)return;const R=[];
+  v.querySelectorAll('.card:not([hidden]):not(.sgsec) .field:not(.sqhide):is(:has(label),.qsasum)').forEach(f=>f.querySelectorAll('label,small').forEach(el=>el.childNodes.forEach(n=>{if(n.nodeType!==3||R.length>400)return;let s='';const M=[];for(let i=0;i<n.data.length;i++){const c=AR_NORM(n.data[i]);for(const x of c){s+=x;M.push(i)}}
+    W.forEach(w=>{for(let i=s.indexOf(w);i>=0;i=s.indexOf(w,i+w.length)){const r=new Range();r.setStart(n,M[i]);r.setEnd(n,M[i+w.length-1]+1);R.push(r)}})})));if(R.length)CSS.highlights.set('uxs',new Highlight(...R))}
+/* 41, 42, 45. how many were found, what to do when nothing was, and a title that opens its group */
+{hookFn('setSearch',()=>setSearch,f=>{setSearch=f},'post',function(){try{const v=$('#v-set'),q=$('#setQ'),raw=q?q.value.trim():'';if(!v||!q)return;let s=$('#uxsFound');if(!s){s=document.createElement('div');s.id='uxsFound';s.setAttribute('role','status');q.closest('.setq').after(s)}
+  const C=setCards();if(!raw){v.querySelectorAll('.icsbox.sqhide,.lnghelp.sqhide').forEach(x=>x.classList.remove('sqhide'));s.innerHTML='';s.hidden=true;uxsMark(v,[]);C.forEach(c=>{const g=c.querySelector('.uxs-go');if(g)g.remove()});return}
+  let n=0;C.forEach(c=>{const k=c.hidden?0:[...c.querySelectorAll('.field:not(.sqhide)')].filter(f=>!f.hidden&&f.style.display!=='none'&&f.querySelector('label')).length+c.querySelectorAll('.qsahit').length;n+=k;if(!k&&!c.hidden)c.hidden=true;
+    const h=c.querySelector(':scope>h3');if(h&&k&&!h.querySelector('.uxs-go')){const g=sgAll().flat().find(x=>x.cards.includes(sgKey(c)));if(g)h.insertAdjacentHTML('beforeend',`<button type="button" class="uxs-go" data-uxg="${g.k}">${esc(t('uxs.openG'))}</button>`)}});
+  C.forEach(c=>{let hid=false;[...c.children].forEach(x=>{if(x.matches('.field'))hid=x.classList.contains('sqhide');else if(x.matches('.icsbox,.lnghelp'))x.classList.toggle('sqhide',hid)})});
+  s.hidden=false;s.className=n?'':'none';s.innerHTML=n?esc(t('uxs.found',n)):`<b>${esc(t('uxs.none',raw))}</b><span>${esc(t('uxs.noneS'))}</span><button type="button" class="btn sm" id="uxsClr">${esc(t('uxs.clear'))}</button>`;
+  const x=$('#uxsClr');if(x)x.onclick=()=>{uxsClear();q.focus()};uxsMark(v,uxsWords(raw).map(AR_NORM))}catch(e){console.error(e)}})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-set .uxs-go');if(!b)return;UXS.last=b.dataset.uxg;UXS.top=0;SG.cur=b.dataset.uxg;uxsClear();sgApply()});
+/* 46. a search is not kept after leaving the page: settings opened on old results */
+{const _sv=showView;showView=function(v,...a){if(v!=='set'&&curView()==='set'){const q=$('#setQ');if(q&&q.value)uxsClear()}return _sv(v,...a)}}
+/* 47. Enter goes to the first result, ↓ walks into the list */
+document.addEventListener('keydown',e=>{const i=e.target;if(i.id==='setQ'&&!e.isComposing&&(e.key==='Enter'||e.key==='ArrowDown')){const raw=i.value.trim();if(!raw){if(e.key==='ArrowDown'){const r=$('#sgList .sgrow');if(r){e.preventDefault();r.focus()}}return}
+    const f=[...$$('#v-set .card:not([hidden]):not(.sgsec) .field:not(.sqhide)')].find(x=>x.getClientRects().length&&x.querySelector('label'));if(!f)return;e.preventDefault();if(MOB.matches)i.blur();f.scrollIntoView({block:'center',behavior:apmRM()?'instant':'smooth'});f.classList.remove('sflash');void f.offsetWidth;f.classList.add('sflash');setTimeout(()=>f.classList.remove('sflash'),1600);const c=uxsAct(f)||f.querySelector('.seg [tabindex="0"],button,input,select');if(c&&!MOB.matches)c.focus({preventScroll:true});return}
+});

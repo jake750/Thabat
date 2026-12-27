@@ -13,8 +13,6 @@ html.nsel-on .ncard[data-note]{position:relative}
 .evsec.esel-on .evli[data-ev].esel::before{background:var(--accF);border-color:var(--accent)}
 .evsec.esel-on .evli[data-ev^="ics:"]{opacity:.5}
 .eselbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:12px}.eselbar .in{width:auto;min-width:0}
-.svok{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,#22c55e 85%,transparent);color:#fff;font-size:11px;font-weight:800;margin-inline-start:6px;opacity:0;transform:scale(.6);transition:opacity .2s,transform .2s;flex:none;align-self:center}
-.svok.on{opacity:1;transform:none}
 ::view-transition-old(thx),::view-transition-new(thx){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
 ::view-transition-group(thx){animation-duration:.32s;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
 
