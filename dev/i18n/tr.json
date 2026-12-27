@@ -39,6 +39,12 @@
   ]
  },
  "strings": {
+  "ev.rep.daily": "Her gün",
+  "uxc.icsNo": "Bu dosyada etkinlik yok. Bir takvim dosyası (.ics) seçin.",
+  "uxc.icsAll": "Dosyadaki tüm etkinlikler ({0}) zaten takviminizde",
+  "uxc.mkDel": "“{0}” dönemi silindi",
+  "uxc.eq": "{0} gününe denk gelir",
+  "uxc.cdc": "Sarı|Kırmızı|Pembe|Mor|Mavi|Turkuaz|Yeşil|Turuncu|Gri",
   "uxc.goDay": "{0} gününü takvimde aç",
   "uxc.cols": "Mavi|Yeşil|Turuncu|Kırmızı|Mor|Pembe|Turkuaz|Gri",
   "uxc.hD": "Gün",

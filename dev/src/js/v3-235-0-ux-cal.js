@@ -218,3 +218,42 @@ hookFn('openAgenda',()=>openAgenda,f=>{openAgenda=f},'post',function(){const b=$
   b.querySelectorAll('[data-agk]').forEach(el=>{const k=el.dataset.agk;uxcRow(el);el.title=t('uxc.goDay',dayLabel(k));el.onclick=()=>{closeInfo2();if(curView()!=='cal')showView('cal');const q=keyToDate(k);calM=new Date(q.getFullYear(),q.getMonth(),1);selKey=k;renderCal()}});
   const a=UXC.agAt;UXC.agAt=null;if(a){const i=b.querySelector('.infob');if(i)i.scrollTop=a.y;b.scrollTop=a.b}});
 new MutationObserver(()=>{if($('#evModal').classList.contains('on')||!UXC.ag)return;const a=UXC.ag;UXC.ag=null;if(document.querySelector('.modal.on'))return;UXC.agAt=a;openAgenda()}).observe($('#evModal'),{attributes:true,attributeFilter:['class']});
+
+/* ---- 5. the calendar's windows, menus and the import ---- */
+/* every way to a day (a feast, an eclipse, a period, the year, a Hijri date, the small month) ends the same: that day chosen, its month shown, its cell answering */
+function uxcJump(k){if(!k)return;const d=keyToDate(k);selKey=k;calM=new Date(d.getFullYear(),d.getMonth(),1);if(typeof CD13!=='undefined')CD13.anc=k;if(curView()!=='cal')showView('cal');renderCal();
+  setTimeout(()=>{const c=uxcAt('#cal .cell[data-k]',k)[0]||document.querySelector('#cal .wkc.sel .wkh');if(!c||apmRM())return;if(MOB.matches)c.scrollIntoView({block:'nearest',behavior:'smooth'});apmAnim(c,[{transform:'none'},{transform:'scale(1.12)',offset:.35},{transform:'none'}],{duration:520})},380)}
+function uxcGoRows(){document.querySelectorAll('#infoBox [data-uxgo]').forEach(el=>{uxcRow(el);el.title=t('uxc.goDay',dayLabel(el.dataset.uxgo));el.onclick=e=>{if(e.target.closest('button'))return;closeInfo2();uxcJump(el.dataset.uxgo)}})}
+/* marked periods: the end follows the start, Enter adds, deleting can be undone */
+function uxcMarks(){uxcGoRows();const f=$('#cmkF'),to=$('#cmkT');if(!f)return;let k0=f.value;f.addEventListener('change',()=>{if(f.value&&k0&&to.value)to.value=dKey(addDays(keyToDate(to.value),Math.round((keyToDate(f.value)-keyToDate(k0))/864e5)));k0=f.value||k0;to.dispatchEvent(new Event('input',{bubbles:true}))});
+  to.addEventListener('change',()=>{if(to.value&&f.value&&to.value<f.value){to.value=f.value;to.dispatchEvent(new Event('input',{bubbles:true}))}});$('#cmkN').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#cmkGo').click()}})}
+function uxcMarkDel(id){const i=(S.calMarks||[]).findIndex(m=>m.id===id);if(i<0)return;const m=S.calMarks[i],go=()=>{save();renderCal();if($('#infoModal').classList.contains('on')&&$('#cmkGo'))cmkOpen()};S.calMarks.splice(i,1);go();
+  toastAct(t('uxc.mkDel',cmkName(m)),t('undo'),()=>{S.calMarks.splice(Math.min(i,S.calMarks.length),0,m);go()})}
+/* the year: today and the chosen day are marked, arrows walk the days, another year slides in */
+function uxcYear(y){const L_=[...document.querySelectorAll('#infoBox .cd13yg i[data-k]')],tk=todayKey();if(!L_.length)return;const s=L_.find(i=>i.dataset.k===selKey),n=L_.find(i=>i.dataset.k===tk);if(n)n.classList.add('uxctd');if(s)s.classList.add('uxcsl');(s||n||L_[0]).tabIndex=0;
+  if(UXC.yr&&UXC.yr!==y&&UXC.yrT&&performance.now()-UXC.yrT<600)uxcSlide(document.querySelector('#infoBox .cd13yr'),y>UXC.yr?1:-1);UXC.yr=y;
+  document.querySelectorAll('#infoBox [data-cy]').forEach(b=>b.addEventListener('click',()=>{UXC.yrT=performance.now();const w=+b.dataset.cy<y?0:1;setTimeout(()=>{const q=document.querySelectorAll('#infoBox [data-cy]')[w];if(q)q.focus()},0)},true));
+  document.querySelector('#infoBox .cd13yr').addEventListener('keydown',e=>{const i=L_.indexOf(e.target);if(i<0)return;const r=document.documentElement.dir==='rtl',st={ArrowLeft:r?1:-1,ArrowRight:r?-1:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!st)return;e.preventDefault();const q=L_[Math.max(0,Math.min(L_.length-1,i+st))];e.target.tabIndex=-1;q.tabIndex=0;q.focus()})}
+/* go to a Hijri date: the Gregorian day is shown while you choose, Enter goes, one row of buttons */
+function uxcHijri(){const D=$('#cd13Hd'),M=$('#cd13Hm'),Y=$('#cd13Hy'),o=$('#uxcHg'),go=$('#cd13HgGo');$('#infoBox').classList.add('uxcone');
+  const up=()=>{const k=uxcHKey(+Y.value,+M.value,+D.value);o.textContent=k?t('uxc.eq',L().days[keyToDate(k).getDay()]+' '+gStr(keyToDate(k))):'';go.disabled=!k};[D,M,Y].forEach(i=>{i.addEventListener('input',up);i.addEventListener('change',up);i.addEventListener('keydown',e=>{if(e.key==='Enter'&&i!==M){e.preventDefault();go.click()}})});up()}
+hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'pre',function(){$('#infoBox').classList.remove('uxcone')});
+/* the small month of the week view: names, arrows, and it slides */
+function uxcMini(s){const p=$('#ppPop');if(!p)return;const L_=[...p.querySelectorAll('[data-mk]')],cur=L_.find(b=>b.dataset.mk===selKey)||L_.find(b=>b.classList.contains('td'))||L_[0];L_.forEach(b=>{const d=keyToDate(b.dataset.mk);b.setAttribute('aria-label',L().days[d.getDay()]+' '+hStr(d)+'، '+gStr(d));b.tabIndex=b===cur?0:-1});
+  if(s){uxcSlide(p.querySelector('.cd13mmg'),s);const b=p.querySelector(`[data-mm="${s}"]`);if(b)b.focus()}
+  p.querySelector('.cd13mmg').addEventListener('keydown',e=>{const i=L_.indexOf(e.target);if(i<0)return;const r=document.documentElement.dir==='rtl',st={ArrowLeft:r?1:-1,ArrowRight:r?-1:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!st)return;e.preventDefault();const q=L_[i+st];if(!q)return;e.target.tabIndex=-1;q.tabIndex=0;q.focus()})}
+/* a type switched on or off: the menu stays where it is and only the mark changes (it closed and opened again) */
+function uxcTick(b,on){b.setAttribute('aria-checked',on);const c=b.querySelector('.uxcck');if(!c)return;c.textContent=on?'☑':'☐';try{uicPass(b)}catch(e){}if(!apmRM())apmAnim(c,[{transform:'scale(.6)'},{transform:'scale(1.2)',offset:.5},{transform:'none'}],{duration:360})}
+function uxcCdCol(c){return t('uxc.cdc').split('|')[CDN_COLS.indexOf(c)]||c}
+function uxcBad(i){if(!i)return;i.setAttribute('aria-invalid','true');i.focus();i.addEventListener('input',()=>i.removeAttribute('aria-invalid'),{once:true});if(!apmRM())apmAnim(i,[{transform:'none'},{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:300})}
+/* two days side by side: only the day you changed is drawn, and its date keeps the focus */
+function uxcTwo(L_,i){const n=+i.dataset.cr2,c=i.closest('.cr2c');L_[n]=i.value;c.insertAdjacentHTML('afterend',crDayCol(L_[n],n));const q=c.nextElementSibling;c.remove();try{uicPass(q)}catch(e){}const x=q.querySelector('[data-cr2]');x.onchange=()=>{if(x.value)uxcTwo(L_,x)};x.focus({preventScroll:true});if(!apmRM())apmAnim(q,[{opacity:.3,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:300})}
+/* the calendar file: how long an event lasts, and repeats the app can keep (every day, every N days, working days, several days a week, an end) */
+function uxcIcs(b,rr,date,time,rep){const o={rep:rep||''},m=b.match(/^DTEND(?:;[^:\n]*)?:(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?\d*(Z)?/m);
+  if(m){let k=`${m[1]}-${m[2]}-${m[3]}`,h=m[4]?`${m[4]}:${m[5]}`:'';if(m[6]){const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));k=dKey(d);h=d.toTimeString().slice(0,5)}if(!m[4])k=dKey(addDays(keyToDate(k),-1));if(time&&h)o.end=h;if(!rep&&k>date&&!(time&&h&&h<=time&&k===dKey(addDays(keyToDate(date),1))))o.d2=k}
+  if(!rep)return o;const g=x=>{const q=rr.match(new RegExp('(?:^|;)'+x+'=([^;]+)'));return q?q[1]:''},iv=+g('INTERVAL')||1,by=g('BYDAY').split(',').filter(Boolean),cnt=+g('COUNT')||0,un=g('UNTIL').match(/^(\d{4})(\d{2})(\d{2})/);let step=0;
+  if(rep==='daily'){step=iv;if(iv>1){o.rep='nday';o.every=iv}}
+  else if(rep==='weekly'){step=7*iv;if(iv>1){o.rep='nday';o.every=7*iv}else if(by.length===5&&!/SA|SU/.test(by.join()))o.rep='wkdays'}
+  if(un)o.until=`${un[1]}-${un[2]}-${un[3]}`;else if(cnt){const d=keyToDate(date);if(o.rep==='wkdays'){let x=d,n=0;for(let i=0;i<4000;i++){const w=x.getDay();if(w>0&&w<6&&++n>=cnt)break;x=addDays(x,1)}o.until=dKey(x)}
+    else o.until=dKey(step?addDays(d,step*(cnt-1)):rep==='monthly'?new Date(d.getFullYear(),d.getMonth()+iv*(cnt-1),d.getDate()):new Date(d.getFullYear()+iv*(cnt-1),d.getMonth(),d.getDate()))}return o}
+hookFn('eclOpen',()=>eclOpen,f=>{eclOpen=f},'post',uxcGoRows);

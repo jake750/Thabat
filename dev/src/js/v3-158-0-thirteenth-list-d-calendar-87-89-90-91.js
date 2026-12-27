@@ -33,7 +33,7 @@ function cd13Age(e,k){try{const y=evYears(e,k);return y>0?y:0}catch(x){return 0}
   if(row&&own.length>=1&&!$('#cd13Mv')){row.insertAdjacentHTML('beforeend',`<button class="btn sm" id="cd13Mv" title="${esc(t('cd13.mvT'))}">⇢ ${esc(t('cd13.mv',own.length))}</button>`);$('#cd13Mv').onclick=()=>cd13MoveDay(k)}
   const bd=box.querySelector('.evbig[data-ev]');if(bd)box.querySelectorAll('.evbig[data-ev]').forEach(el=>{el.title=t('cd13.dragT')})}catch(e){console.error(e)}})}
 function cd13MoveDay(k){const own=EVS().filter(e=>cd13Own(e)&&(!e.rep||e.rep==='none')&&e.date===k);if(!own.length)return;
-  openInfo(t('cd13.mvH'),`<p style="margin:0 0 10px;color:var(--muted)">${esc(t('cd13.mvP',own.length,dayLabel(k)))}</p><input class="in" type="date" id="cd13MvD" value="${dKey(addDays(keyToDate(k),1))}"><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn pri" id="cd13MvGo">${esc(t('cd13.mvGo'))}</button></div>`);
+  openInfo(t('cd13.mvH'),`<p style="margin:0 0 10px;color:var(--muted)">${esc(t('cd13.mvP',own.length,dayLabel(k)))}</p><input class="in" type="date" id="cd13MvD" aria-label="${esc(t('cd13.mvH'))}" value="${dKey(addDays(keyToDate(k),1))}"><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn pri" id="cd13MvGo">${esc(t('cd13.mvGo'))}</button></div>`);
   $('#cd13MvGo').onclick=()=>{const to=$('#cd13MvD').value;if(!to||to===k)return;const delta=Math.round((keyToDate(to)-keyToDate(k))/864e5),bak=own.map(e=>[e,e.date,e.d2]);
     own.forEach(e=>{e.date=to;if(e.d2)e.d2=dKey(addDays(keyToDate(e.d2),delta))});save();closeInfo2();selKey=to;try{renderCal()}catch(x){}try{evRefresh()}catch(x){}
     toastAct(t('cd13.mvDone',own.length,dayLabel(to)),t('undo'),()=>{bak.forEach(([e,d,d2])=>{e.date=d;if(d2)e.d2=d2});save();selKey=k;try{renderCal()}catch(x){}try{evRefresh()}catch(x){}})}}
@@ -60,24 +60,24 @@ function cd13AltMark(){const A=CD13.alt;if(!A)return;const[x,y]=[A.a,A.b].sort()
 /* 90: copy this week's events to next week */
 function cd13WeekKeys(k){const d=keyToDate(k),m=addDays(d,-((d.getDay()+6)%7));return[...Array(7)].map((_,i)=>dKey(addDays(m,i)))}
 function cd13CopyWeek(){const wk=cd13WeekKeys(selKey||todayKey()),L_=EVS().filter(e=>cd13Own(e)&&(!e.rep||e.rep==='none')&&wk.includes(e.date));
-  if(!L_.length){toast(t('cd13.wkNone'));return}if(!confirm(t('cd13.wkQ',L_.length)))return;
+  if(!L_.length){toast(t('cd13.wkNone'));return}
   const add=L_.map(e=>{const n=Object.assign(JSON.parse(JSON.stringify(e)),{id:uid(),date:dKey(addDays(keyToDate(e.date),7))});if(n.d2)n.d2=dKey(addDays(keyToDate(n.d2),7));return n});
   add.forEach(n=>EVS().push(n));save();renderCal();try{evRefresh()}catch(x){}const ids=new Set(add.map(n=>n.id));toastAct(t('cd13.wkDone',add.length),t('undo'),()=>{S.events=EVS().filter(x=>!ids.has(x.id));save();renderCal()})}
 /* 94: the year of golden days */
 function cd13Year(y){y=y||(+(selKey||todayKey()).slice(0,4));const tk=todayKey();let gold=0,h='';
   for(let m=0;m<12;m++){const f=new Date(y,m,1),n=new Date(y,m+1,0).getDate(),lead=(f.getDay()+6)%7;let c='';for(let i=0;i<lead;i++)c+='<i class="e"></i>';
-    for(let d=1;d<=n;d++){const k=dKey(new Date(y,m,d));let cls='';if(k<=tk){const{tot}=totals(k),g=goalMs(k);if(g&&tot>=g){gold++;cls=tot-g>=4*36e5?'g2':'g1'}else if(tot>0)cls='p'}else cls='f';c+=`<i class="${cls}" data-k="${k}" title="${esc(gStr(keyToDate(k)))}"></i>`}
+    for(let d=1;d<=n;d++){const k=dKey(new Date(y,m,d));let cls='';if(k<=tk){const{tot}=totals(k),g=goalMs(k);if(g&&tot>=g){gold++;cls=tot-g>=4*36e5?'g2':'g1'}else if(tot>0)cls='p'}else cls='f';c+=`<i class="${cls}" data-k="${k}" role="button" tabindex="-1" title="${esc(hStr(keyToDate(k))+' · '+gStr(keyToDate(k)))}"></i>`}
     h+=`<div class="cd13ym"><b>${esc(L().months[m])}</b><div class="cd13yg">${c}</div></div>`}
-  openInfo(t('cd13.yrH',y),`<div class="cd13yhd"><button class="btn sm" data-cy="${y-1}">‹</button><span>${esc(t('cd13.yrN',gold))}</span><button class="btn sm" data-cy="${y+1}">›</button></div><div class="cd13yr">${h}</div><div class="cd13yl"><i class="g1"></i>${esc(t('cd13.yG'))} <i class="g2"></i>${esc(t('cd13.yG4'))} <i class="p"></i>${esc(t('cd13.yP'))}</div>`);
+  openInfo(t('cd13.yrH',y),`<div class="cd13yhd"><button class="btn sm" data-cy="${y-1}" aria-label="${y-1}">‹</button><span>${esc(t('cd13.yrN',gold))}</span><button class="btn sm" data-cy="${y+1}" aria-label="${y+1}">›</button></div><div class="cd13yr">${h}</div><div class="cd13yl"><i class="g1"></i>${esc(t('cd13.yG'))} <i class="g2"></i>${esc(t('cd13.yG4'))} <i class="p"></i>${esc(t('cd13.yP'))}</div>`);
   const ib=$('#infoBox');if(ib)ib.classList.add('cd13ybox');
   $$('#infoBox [data-cy]').forEach(b=>b.onclick=()=>cd13Year(+b.dataset.cy));
-  $$('#infoBox .cd13yg i[data-k]').forEach(i=>i.onclick=()=>{selKey=i.dataset.k;calM=new Date(keyToDate(selKey).getFullYear(),keyToDate(selKey).getMonth(),1);closeInfo2();renderCal()})}
+  $$('#infoBox .cd13yg i[data-k]').forEach(i=>i.onclick=()=>{closeInfo2();uxcJump(i.dataset.k)});uxcYear(y)}
 {hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'pre',function(){const ib=$('#infoBox');if(ib)ib.classList.remove('cd13ybox')})}
 /* 103: go to a Hijri date */
 function cd13HijriGo(){const h=hNum(keyToDate(selKey||todayKey())),N=lx(HMN11);
-  openInfo(t('cd13.hgH'),`<div class="cd13hg"><input class="in" type="number" id="cd13Hd" min="1" max="30" value="${h.d}"><select class="in" id="cd13Hm">${N.map((n,i)=>`<option value="${i+1}" ${i+1===h.m?'selected':''}>${esc(n)}</option>`).join('')}</select><input class="in" type="number" id="cd13Hy" min="1300" max="1600" value="${h.y}"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" id="cd13HgGo">${esc(t('cd13.hgGo'))}</button></div>`);
-  $('#cd13HgGo').onclick=()=>{const d=+$('#cd13Hd').value,m=+$('#cd13Hm').value,y=+$('#cd13Hy').value;if(!d||!m||!y)return;const k=cd13FromHijri(y,m,d);if(!k){toast(t('cd13.hgNo'));return}
-    selKey=k;const g=keyToDate(k);calM=new Date(g.getFullYear(),g.getMonth(),1);CD13.anc=k;closeInfo2();renderCal()}}
+  openInfo(t('cd13.hgH'),`<div class="cd13hg uxchg"><input class="in" type="number" id="cd13Hd" aria-label="${esc(t('uxc.hD'))}" min="1" max="30" value="${h.d}"><select class="in" id="cd13Hm" aria-label="${esc(t('uxc.hM'))}">${N.map((n,i)=>`<option value="${i+1}" ${i+1===h.m?'selected':''}>${esc(n)}</option>`).join('')}</select><input class="in" type="number" id="cd13Hy" aria-label="${esc(t('uxc.hY'))}" min="1300" max="1600" value="${h.y}"></div><p class="uxchgg" id="uxcHg" aria-live="polite"></p><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri" id="cd13HgGo">${esc(t('cd13.hgGo'))}</button></div>`);
+  $('#cd13HgGo').onclick=()=>{const d=+$('#cd13Hd').value,m=+$('#cd13Hm').value,y=+$('#cd13Hy').value;if(!d||!m||!y)return;const k=uxcHKey(y,m,d);if(!k){toast(t('cd13.hgNo'));return}
+    closeInfo2();uxcJump(k)};uxcHijri()}
 function cd13FromHijri(y,m,d){const est=new Date(622,6,16);const days=Math.round((y-1)*354.36667+(m-1)*29.5306+(d-1));const base=addDays(est,days);
   for(let i=0;i<=20;i++)for(const s of i?[i,-i]:[0]){const g=addDays(base,s),h=hNum(g);if(h.y===y&&h.m===m&&h.d===d)return dKey(g)}return null}
 /* 88: the Hijri month view (optional) */
@@ -97,10 +97,10 @@ document.addEventListener('click',e=>{if(!cd13HOn())return;const b=e.target.clos
 function cd13MiniMonth(btn,m0){const base=m0||(()=>{const d=keyToDate(selKey||todayKey());return new Date(d.getFullYear(),d.getMonth(),1)})(),y=base.getFullYear(),m=base.getMonth(),lead=(base.getDay()+6)%7,n=new Date(y,m+1,0).getDate(),wk=cd13WeekKeys(selKey||todayKey()),tk=todayKey();
   let c=[1,2,3,4,5,6,0].map(i=>`<b>${esc(L().sdays?L().sdays[i]:L().days[i].slice(0,2))}</b>`).join('')+'<i></i>'.repeat(lead);
   for(let d=1;d<=n;d++){const k=dKey(new Date(y,m,d));c+=`<button type="button" data-mk="${k}" class="${wk.includes(k)?'wk':''} ${k===tk?'td':''}">${d}</button>`}
-  closePP();const p=document.createElement('div');p.className='pppop cd13mm';p.id='ppPop';p.innerHTML=`<div class="cd13mmh"><button type="button" data-mm="-1">‹</button><span>${esc(L().months[m]+' '+y)}</span><button type="button" data-mm="1">›</button></div><div class="cd13mmg">${c}</div>`;document.body.append(p);
+  closePP();const p=document.createElement('div');p.className='pppop cd13mm';p.id='ppPop';p.innerHTML=`<div class="cd13mmh"><button type="button" data-mm="-1" aria-label="${esc(t('prev'))}">‹</button><span>${esc(L().months[m]+' '+y)}</span><button type="button" data-mm="1" aria-label="${esc(t('next'))}">›</button></div><div class="cd13mmg">${c}</div>`;document.body.append(p);
   const z=uiZoom()||1,r=btn.getBoundingClientRect(),w=p.offsetWidth;let x=document.documentElement.dir==='rtl'?r.right/z-w:r.left/z;x=Math.max(8,Math.min(innerWidth/z-w-8,x));p.style.left=x+'px';p.style.top=(r.bottom/z+6)+'px';
-  p.querySelectorAll('[data-mm]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();cd13MiniMonth(btn,new Date(y,m+(+b.dataset.mm),1))});
-  p.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{selKey=b.dataset.mk;closePP();renderCal()});setTimeout(()=>document.addEventListener('mousedown',ppOut,true),0)}
+  p.querySelectorAll('[data-mm]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const s=+b.dataset.mm;cd13MiniMonth(btn,new Date(y,m+s,1));uxcMini(s)});uxcMini(0);
+  p.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{closePP();uxcJump(b.dataset.mk)});setTimeout(()=>document.addEventListener('mousedown',ppOut,true),0)}
 /* tools: one menu in the calendar head, and the mini month in the week view */
 function cd13Tools(){const tb=$('#calTools3');if(!tb)return;
   let mb=$('#cd13More');if(!mb){tb.insertAdjacentHTML('beforeend',`<button class="btn sm" id="cd13More" title="${esc(t('cd13.more'))}">⋯</button>`);mb=$('#cd13More');

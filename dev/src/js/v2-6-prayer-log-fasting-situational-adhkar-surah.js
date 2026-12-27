@@ -93,7 +93,7 @@ $('#audModal').onclick=e=>{if(e.target.id==='audModal')$('#audModal').classList.
 const EVCOLS=['#4f8cff','#22c55e','#f59e0b','#ef4444','#a855f7','#ec4899','#14b8a6','#94a3b8'];
 function EVS(){return S.events||(S.events=[])}
 function evOccurs(e,k){if(k<e.date)return false;if(e.until&&k>e.until)return false;
-  switch(e.rep){case'yearly':{const a=e.date.slice(5),b=k.slice(5);if(a===b)return true;const y=+k.slice(0,4);return a==='02-29'&&b==='02-28'&&!(y%4===0&&(y%100!==0||y%400===0))}
+  switch(e.rep){case'daily':return true;case'yearly':{const a=e.date.slice(5),b=k.slice(5);if(a===b)return true;const y=+k.slice(0,4);return a==='02-29'&&b==='02-28'&&!(y%4===0&&(y%100!==0||y%400===0))}
     case'hyearly':{const a=hNum(keyToDate(e.date)),b=hNum(keyToDate(k));return a.d===b.d&&a.m===b.m}
     case'monthly':return k.slice(8)===e.date.slice(8);case'weekly':return keyToDate(k).getDay()===keyToDate(e.date).getDay();default:return k===e.date}}
 function evsOn(k){return EVS().filter(e=>evOccurs(e,k)).sort((a,b)=>(b.big?1:0)-(a.big?1:0)||(a.time?1:0)-(b.time?1:0)||String(a.time).localeCompare(String(b.time)))}
@@ -118,7 +118,7 @@ function renderEvEd(){const e=EVE;$('#evBox').innerHTML=`<h2>${t(e._new?'ev.new'
   <div class="evf"><input class="in" id="evT" dir="auto" placeholder="${esc(t('ev.titlePh'))}" value="${esc(e.title)}">
    <label class="chk"><input type="checkbox" id="evBig" ${e.big?'checked':''}><span>${t('ev.big')}</span></label>
    <div class="evrow"><label><span>${t('ev.date')}</span><input class="in" type="date" id="evD" value="${e.date}"></label><label><span>${t('ev.time')}</span><input class="in" type="time" id="evTm" value="${e.time||''}"></label><label><span>${t('ev.end')}</span><input class="in" type="time" id="evEnd" value="${e.end||''}"></label></div>
-   <div class="evrow"><label><span>${t('ev.rep')}</span><select class="in" id="evRep">${['none','weekly','monthly','yearly','hyearly'].map(r=>`<option value="${r}" ${e.rep===r?'selected':''}>${t('ev.rep.'+r)}</option>`).join('')}</select></label><label><span>${t('ev.rem')}</span><select class="in" id="evRem">${['','0','10','30','60','1440'].map(v=>`<option value="${v}" ${String(e.rem??'')===v?'selected':''}>${t('ev.rem.'+(v||'none'))}</option>`).join('')}</select></label></div>
+   <div class="evrow"><label><span>${t('ev.rep')}</span><select class="in" id="evRep">${['none','daily','weekly','monthly','yearly','hyearly'].map(r=>`<option value="${r}" ${e.rep===r?'selected':''}>${t('ev.rep.'+r)}</option>`).join('')}</select></label><label><span>${t('ev.rem')}</span><select class="in" id="evRem">${['','0','10','30','60','1440'].map(v=>`<option value="${v}" ${String(e.rem??'')===v?'selected':''}>${t('ev.rem.'+(v||'none'))}</option>`).join('')}</select></label></div>
    <small class="evhint" id="evHint"></small>
    <div class="evcols">${EVCOLS.map(c=>`<button type="button" class="evc ${e.color===c?'on':''}" data-c="${c}" aria-label="${esc(uxcCol(c))}" title="${esc(uxcCol(c))}" style="background:${c}"></button>`).join('')}</div>
    <textarea class="in" id="evN" dir="auto" placeholder="${esc(t('ev.notesPh'))}">${esc(e.notes||'')}</textarea></div>

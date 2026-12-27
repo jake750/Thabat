@@ -7,7 +7,7 @@ function occList(){const td=keyToDate(todayKey()),out=[];for(let i=0;i<=365;i++)
     OCC_BI.forEach(([m,dd,key])=>{if(h.m===m&&h.d===dd)out.push({k,n:t(key),i,bi:1})});
     try{EVS().filter(e=>e.rep==='hyearly'&&evOccurs(e,k)).forEach(e=>out.push({k,n:e.title||'',i,ev:1}))}catch(x){}}return out}
 function occOpen(){const L_=occList();openInfo('🗓 '+esc(t('occ.t')),`<p class="crsub">${esc(t('occ.sub'))}</p><div class="occl">${L_.map(o=>{const d=keyToDate(o.k);return`<button class="occr${o.ev?' own':''}" data-k="${o.k}"><b dir="auto">${esc(o.n)}</b><small>${esc(hStr(d))} · ${esc(gStr(d))}</small><span>${o.i?esc(t('occ.in',o.i)):esc(t('occ.today'))}</span></button>`}).join('')||`<p class="muted">—</p>`}</div><p class="muted occh">${esc(t('occ.how'))}</p>`);
-  const b=$('#infoBox');b.classList.add('occbox');b.querySelector('.occl').onclick=e=>{const r=e.target.closest('[data-k]');if(!r)return;$('#infoModal').classList.remove('on');selKey=r.dataset.k;calM=keyToDate(r.dataset.k);calM.setDate(1);showView('cal');renderCal()}}
+  const b=$('#infoBox');b.classList.add('occbox');b.querySelector('.occl').onclick=e=>{const r=e.target.closest('[data-k]');if(!r)return;$('#infoModal').classList.remove('on');uxcJump(r.dataset.k)}}
 
 /* old 66: two months side by side (PC) / one under the other (phone): S.settings.cal2. The second grid is the calendar's own render of the next month, copied. */
 const CAL2={busy:false};

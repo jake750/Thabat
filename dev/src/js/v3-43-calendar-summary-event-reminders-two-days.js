@@ -28,7 +28,7 @@ function crDayCol(k,i){const s=crDay(k),dt=keyToDate(k),pc=s.g?Math.round(s.tot/
    <div class="cr2row"><span>📿</span><span>${t('crx.adh')}</span><em>${s.adh?['','◔','◑','●'][s.adh]:'—'}</em></div><div class="cr2row"><span>😴</span><span>${t('crx.sleep')}</span><em>${s.sl?s.sl+t('u.h'):'—'}</em></div>
    <div class="cr2row"><span>⏱</span><span>${t('crx.sess')}</span><em>${s.sn}${s.sn?' · '+t('crx.longest',fmtHM(s.smax)):''}</em></div>${s.fast?`<div class="cr2row"><span>🌙</span><span>${t('crx.fast')}</span><em>✓</em></div>`:''}</div>`}
 function crTwoDays(a,b){a=a||selKey||todayKey();b=b||dKey(addDays(keyToDate(a),-1));openInfo('⇆ '+t('crx.two'),`<div class="cr2" id="cr2">${crDayCol(a,0)}${crDayCol(b,1)}</div>`);$('#infoBox').classList.add('cr2box');
-  const L_=[a,b];$$('#cr2 [data-cr2]').forEach(i=>i.onchange=()=>{if(!i.value)return;L_[+i.dataset.cr2]=i.value;crTwoDays(L_[0],L_[1])});
+  const L_=[a,b];$$('#cr2 [data-cr2]').forEach(i=>i.onchange=()=>{if(!i.value)return;uxcTwo(L_,i)});
   const ok=$('#infoX');if(ok){const _c=ok.onclick;ok.onclick=()=>{$('#infoBox').classList.remove('cr2box');_c&&_c()}}}
 {hookFn('renderDetail',()=>renderDetail,f=>{renderDetail=f},'post',function(){try{const f=$('#detail [data-fast]');if(!f||$('#cr2Btn'))return;f.insertAdjacentHTML('afterend',`<button class="btn sm ghost" id="cr2Btn" title="${esc(t('crx.two'))}">⇆ ${t('crx.cmp')}</button>`);$('#cr2Btn').onclick=()=>crTwoDays(selKey)}catch(e){console.error(e)}})}
 /* 65 records, 69 session length, 71 when you read Quran: Summary cards after the learning card */
