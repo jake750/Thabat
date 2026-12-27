@@ -23,10 +23,10 @@ try{QBV_COL.acc='var(--accent)'}catch(e){}
 /* 165, 166: swipe a sheet down to close it; it keeps its scroll position (its tab was already kept) */
 function q8iSheet(s){if(!s||s.dataset.q8i)return;s.dataset.q8i=1;const box=s.querySelector('.qbshbox'),hd=s.querySelector('.qbshh');if(!box||!hd)return;
   box.insertAdjacentHTML('afterbegin','<i class="q8igrab" aria-hidden="true"></i>');
-  let y0=null,dy=0,pid=null;const zone=e=>e.target.closest('.q8igrab')||(e.target.closest('.qbshh')&&!e.target.closest('button'));
-  box.addEventListener('pointerdown',e=>{if(!zone(e)||e.button)return;y0=e.clientY;dy=0;pid=e.pointerId;try{box.setPointerCapture(pid)}catch(er){}box.classList.add('q8idrag')});
-  box.addEventListener('pointermove',e=>{if(y0==null||e.pointerId!==pid)return;dy=Math.max(0,(e.clientY-y0)/uiZoom());box.style.transform=dy?`translateY(${dy}px)`:''});
-  const end=()=>{if(y0==null)return;y0=null;box.classList.remove('q8idrag');box.style.transform='';if(dy>70)qbClose();dy=0};
+  let y0=null,dy=0,pid=null,P=[];const zone=e=>e.target.closest('.q8igrab')||(e.target.closest('.qbshh')&&!e.target.closest('button'));
+  box.addEventListener('pointerdown',e=>{if(!zone(e)||e.button)return;y0=e.clientY;dy=0;pid=e.pointerId;P=[];try{box.setPointerCapture(pid)}catch(er){}box.classList.add('q8idrag')});
+  box.addEventListener('pointermove',e=>{if(y0==null||e.pointerId!==pid)return;dy=Math.max(0,(e.clientY-y0)/uiZoom());P.push([e.timeStamp,dy]);box.style.transform=dy?`translateY(${dy}px)`:''});
+  const end=e=>{if(y0==null)return;y0=null;const v=uxqVel(P,e.timeStamp),go=e.type==='pointerup'&&(v>.35&&dy>12||dy>70&&v>-.25);if(go)s.style.setProperty('--uxqy',Math.round(dy)+'px');box.classList.remove('q8idrag');box.style.transform='';if(go)qbClose();dy=0};
   box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end)}
 {const _qs=qbSheet;qbSheet=function(){const s=_qs.apply(this,arguments);try{q8iSheet(s)}catch(e){}return s}}
 {const _c=qbClose;qbClose=function(){try{$$('.qbsh').forEach(s=>{if(!s.hidden){const b=s.querySelector('.qbshbox');Q8I.scr[s.id]=[b?b.scrollTop:0,(s.querySelector('.qbshb')||{}).scrollTop||0]}});}catch(e){}return _c.apply(this,arguments)}}

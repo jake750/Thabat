@@ -289,15 +289,15 @@ $('#qFsBtn').onclick=()=>qFs(true);$('#qFsX').onclick=e=>{e.stopPropagation();qF
 $('#qPrevP').onclick=()=>qStep(-1);
 $('#qNextP').onclick=()=>qStep(1);
 {const m=$('#mushaf');let dg=null;
-  const uxqBack=()=>{const g=dg;dg=null;if(g&&g.tr&&g.lock==='x'){g.tr.style.transition='transform .25s cubic-bezier(.2,.8,.2,1)';g.tr.style.transform='translate3d(-33.3333%,0,0)'}};
+  const uxqBack=()=>{const g=dg;dg=null;if(g&&!g.tr)uxqSpread(0);if(g&&g.tr&&g.lock==='x'){g.tr.style.transition='transform .25s cubic-bezier(.2,.8,.2,1)';g.tr.style.transform='translate3d(-33.3333%,0,0)'}};
   /* 3.235 uxq: a second finger or a touch the system takes away puts the page back */
   document.addEventListener('touchstart',e=>{if(dg&&e.touches.length>1)uxqBack()},{passive:true,capture:true});m.addEventListener('touchcancel',uxqBack,{passive:true});
   m.addEventListener('touchstart',e=>{if(e.touches.length>1)return;uxqFlush();const tr=$('#spread .strack'),t0=e.touches[0];dg={x:t0.clientX,y:t0.clientY,t:Date.now(),dx:0,lock:null,tr,w:$('#spread').clientWidth||1,z:uiZoom()||1,pts:[]};if(tr)tr.style.transition='none'},{passive:true});
   m.addEventListener('touchmove',e=>{if(!dg)return;const t0=e.touches[0],dx=t0.clientX-dg.x,dy=t0.clientY-dg.y;
     if(dg.lock===null&&(Math.abs(dx)>7||Math.abs(dy)>7))dg.lock=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';
-    if(dg.lock!=='x'||!dg.tr)return;e.preventDefault();const cur=S.quran.pv||S.quran.view||1;let d=dx/dg.z;dg.pts.push([e.timeStamp,d]);if(dg.pts.length>12)dg.pts.shift();if((cur>=604&&d>0)||(cur<=1&&d<0))d*=.25;dg.dx=d;dg.tr.style.transform=`translate3d(calc(-33.3333% + ${d}px),0,0)`},{passive:false});
+    if(dg.lock==='x'&&!dg.tr){e.preventDefault();uxqSpread(dx/dg.z);return}if(dg.lock!=='x'||!dg.tr)return;e.preventDefault();const cur=S.quran.pv||S.quran.view||1;let d=dx/dg.z;dg.pts.push([e.timeStamp,d]);if(dg.pts.length>12)dg.pts.shift();if((cur>=604&&d>0)||(cur<=1&&d<0))d=uxqRub(d,dg.w);dg.dx=d;dg.tr.style.transform=`translate3d(calc(-33.3333% + ${d}px),0,0)`},{passive:false});
   m.addEventListener('touchend',e=>{if(!dg)return;const g=dg;dg=null;if(g.lock!=='x')return;const dt=Date.now()-g.t;
-    if(!g.tr){const dx=e.changedTouches[0].clientX-g.x;if(Math.abs(dx)>60&&dt<800)qStep(dx>0?1:-1);return}
+    if(!g.tr){uxqSpread(0);const dx=e.changedTouches[0].clientX-g.x;if(Math.abs(dx)>60&&dt<800)qStep(dx>0?1:-1);return}
     const v=uxqVel(g.pts,e.timeStamp);let dir=0;if(g.dx>25&&v>-.25&&(g.dx>g.w*.2||v>.35))dir=1;else if(g.dx<-25&&v<.25&&(g.dx<-g.w*.2||v<-.35))dir=-1;
     if(dir){UXQ.sw={left:Math.max(0,g.w-Math.abs(g.dx)),w:g.w,v:Math.abs(v)};try{qSlideGo(dir)}finally{UXQ.sw=null}}else{g.tr.style.transition='transform .25s cubic-bezier(.2,.8,.2,1)';g.tr.style.transform='translate3d(-33.3333%,0,0)'}},{passive:true});
   m.addEventListener('click',e=>{if(!document.documentElement.classList.contains('qfs'))return;if(e.target.closest('button,a,.qbtn'))return;$('#qFsUi').classList.toggle('show')})}
@@ -310,7 +310,7 @@ $('#qJuz').onchange=e=>qShow(+e.target.value);
 $('#qPageIn').onchange=e=>qShow(+e.target.value||1);
 $('#qGoMine').onclick=()=>qShow(S.quran.page||qStart());
 $('#qDark').onclick=()=>{S.quran.dark=!S.quran.dark;save();renderQuran()};
-document.addEventListener('keydown',e=>{if(curView()!=='quran'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')qStep(1);if(e.key==='ArrowRight')qStep(-1)});
+document.addEventListener('keydown',e=>{if(curView()!=='quran'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.defaultPrevented||uxqRepeat(e))return;if(e.key==='ArrowLeft')qStep(1);if(e.key==='ArrowRight')qStep(-1)});
 function checkQuran(){const Q=S.quran,now=Date.now(),pt=prayerTimes(new Date()),dk=dKey(new Date()),q=qDay(todayKey());
   const r=Q.rem.read;if(r.on){const at=pt[r.prayer]+r.after*6e4,key=dk+'q-read';if(now>=at&&now<at+36e5&&!S.notified[key]){S.notified[key]=1;saveQuiet();if(!qWirdDone(q))alertUser(t('q.remRead'),t('q.remReadB',Math.max(0,Q.wird-q.read)),ICON_BOOK)}}
   const h=Q.rem.hifz;if(h.on){const at=pt[h.prayer]+h.after*6e4,key=dk+'q-hifz';if(now>=at&&now<at+36e5&&!S.notified[key]){S.notified[key]=1;saveQuiet();const left=[];if(!q.hifz)left.push(t('q.hifz'));if(qMem().length&&!q.review)left.push(t('q.review'));if(left.length)alertUser(t('q.remHifz'),t('q.remHifzB',left.join(t('q.and'))),ICON_BOOK)}}}

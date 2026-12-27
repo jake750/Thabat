@@ -55,7 +55,7 @@ function q8aNumShow(){let b=$('#q8Num');if(!Q8A.num){if(b)b.remove();return}
   if(!b){b=document.createElement('div');b.id='q8Num';b.className='q8num';b.setAttribute('role','status');document.body.append(b)}
   const p=+Q8A.num,ok=p>=1&&p<=604;b.innerHTML=`<b>${esc(Q8A.num)}</b><span>${ok?esc(q8aWhere(p)):esc(t('q8a.numBad'))}</span><small>${esc(t('q8a.numEnter'))}</small>`;
   clearTimeout(Q8A.numT);Q8A.numT=setTimeout(()=>{Q8A.num='';q8aNumShow()},3500)}
-function q8aKeyOk(e){if(typeof curView!=='function'||curView()!=='quran')return false;const tg=e.target;
+function q8aKeyOk(e){if(e.target.closest&&e.target.closest('#qtjBar,#ppPop,.qbsh'))return false;if(typeof curView!=='function'||curView()!=='quran')return false;const tg=e.target;
   if(tg&&(/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable))return false;if($('.modal.on')||$('#cmdk.on')||(typeof LOCKED!=='undefined'&&LOCKED))return false;return true}
 window.addEventListener('keydown',e=>{if(!q8aKeyOk(e))return;const k=e.key,rtl=true;
   if(/^[0-9٠-٩]$/.test(k)&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!ANDROID){const d=String('٠١٢٣٤٥٦٧٨٩'.indexOf(k)>=0?'٠١٢٣٤٥٦٧٨٩'.indexOf(k):k);if((Q8A.num+d).length>3)return;Q8A.num+=d;q8aNumShow();e.preventDefault();e.stopImmediatePropagation();return}

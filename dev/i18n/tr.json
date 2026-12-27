@@ -4106,6 +4106,8 @@
   "q.open": "Mushafı aç",
   "uxq.first": "Bu, mushafın ilk sayfası",
   "uxq.last": "Bu, mushafın son sayfası",
+  "uxq.tagAdd": "Etiketi ekle",
+  "uxq.page": "Sayfa {0}: başka bir sayfaya git",
   "q.page": "Sayfa",
   "q.pageAyahs": "{0}. sayfadaki ayetler — birini seç",
   "q.pageS": "s.",

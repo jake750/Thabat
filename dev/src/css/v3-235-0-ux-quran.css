@@ -1,0 +1,37 @@
+/* ============ v3.235 uxq: the Quran section, taps and smoothness ============ */
+/* a larger place to tap, the same look */
+#mushaf .qh>span[role=button],#mushaf .qn[role=button],#mushaf .qf .qbtn{position:relative}
+#mushaf .qh>span[role=button]::after,#mushaf .qn[role=button]::after,#mushaf .qf .qbtn::after{content:'';position:absolute;inset:-9px -10px}
+#mushaf .qh>span[role=button]::after{inset:-14px -10px -5px}
+#mushaf .qn[role=button]{cursor:pointer;border-radius:8px}
+#mushaf .qn[role=button]::after{inset:-12px -14px}
+#mushaf .qh>span[role=button]:focus-visible,#mushaf .qn[role=button]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+@media(max-width:700px){html:not(.qfs) #mushaf>.qnav::before{content:'';position:absolute;inset:-4px -7px}}
+.uxqfl{position:absolute;top:0;bottom:0;width:22%;pointer-events:none;z-index:4;opacity:0;border-radius:inherit}
+.uxqfl.l{left:0;background:linear-gradient(90deg,color-mix(in srgb,var(--accF) 22%,transparent),transparent)}
+.uxqfl.r{right:0;background:linear-gradient(270deg,color-mix(in srgb,var(--accF) 22%,transparent),transparent)}
+@media(min-width:701px){#qbTop .qbpos{min-height:36px}}
+/* sheets */
+.qbsh.uxqout[hidden]{display:flex!important;pointer-events:none;animation:uxqdim .22s ease-in both}
+.qbsh.uxqout .qbshbox.card{animation:uxqdown .22s cubic-bezier(.4,0,.8,.5) both}
+.qbsh.qbpop.uxqout .qbshbox.card{animation:uxqfade .14s ease-in both}
+@keyframes uxqdim{to{background-color:transparent}}
+@keyframes uxqdown{from{transform:translateY(var(--uxqy,0px))}to{transform:translateY(100%)}}
+@keyframes uxqfade{to{opacity:0;transform:scale(.97)}}
+html.rmotion .qbsh.uxqout .qbshbox.card{animation:uxqbye .09s linear both}
+.qbshbox:focus{outline:none}
+.qbshh [data-x]{display:inline-grid!important;place-items:center;padding:0!important}
+.qbshh [data-x] .uic{width:17px;height:17px;margin:0}
+@media(max-width:700px){#qtbBar button{min-height:44px}#qbTools .qaopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#qbTools .qaopt{width:100%}#qbTools .qaopt.qaosel{grid-column:1/-1;flex-direction:row!important;justify-content:flex-start;min-height:48px}
+  #qbTools .qaosel select{min-height:44px;margin-inline-start:auto;min-width:130px}#qbTools .qaopts>.qsarst{grid-column:1/-1;justify-self:start}
+  #qc2Nb{min-height:44px;padding-block:0}#qc2Nb input{height:44px;margin:0}}
+/* the ayah bar and menus */
+.uxqbye{animation:uxqbye .15s ease-in both!important;pointer-events:none!important}
+@keyframes uxqbye{to{opacity:0}}
+@media(max-width:700px){.qtjbar.aybar:not(.qdb-s) .aydot{width:46px;min-height:44px}.qtjbar.aybar:not(.qdb-s) button:not(.aydot){min-height:44px;min-width:42px;justify-content:center}
+  .uxqpop select.in,.uxqpop input.in{min-height:44px}}
+.pppop.uxqpop{max-height:calc((100vh - 24px)/var(--uiz,1));overflow-y:auto;overscroll-behavior:contain}
+#tpAdd{flex:none;width:44px;min-height:44px;display:grid;place-items:center;padding:0;border-radius:10px;background:var(--accF);color:var(--onAccent)}
+.uxqpop button:focus-visible,.qtjbar button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* no blur on the light tiers: the page's text must not show through */
+html:is(.lite,.pmid) .pppop.uxqpop,html:is(.lite,.pmid) .qbpop .qbshbox.card{background:var(--panel2)!important;background:color-mix(in srgb,var(--panel2) 100%,var(--bg))!important}
