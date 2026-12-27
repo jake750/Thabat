@@ -130,3 +130,63 @@ function uxcGlide(o){if(!o)return;const n=uxcSpots();if(!n||n.k!==o.k)return;con
   n.M.forEach(([y,el],k)=>{const p=o.M.get(k);if(k[0]==='S'){const d=p?p[0]-y:0;D.set(el,d);if(Math.abs(d)>1&&Math.abs(d)<900)apmAnim(el,[{transform:`translateY(${d/z}px)`},{transform:'none'}],{duration:380})}});
   n.M.forEach(([y,el],k)=>{if(k[0]==='S'||c>14)return;const p=o.M.get(k),s=el.closest('.sec,.evsec');if(!p){c++;apmAnim(el,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:320});return}
     const d=p[0]-y-(D.get(s)||0);if(Math.abs(d)>1&&Math.abs(d)<900){c++;apmAnim(el,[{transform:`translateY(${d/z}px)`},{transform:'none'}],{duration:420})}})}
+
+/* ---- 3. the event editor ---- */
+function uxcCol(c){return t('uxc.cols').split('|')[EVCOLS.indexOf(c)]||c}
+function uxcSlide(el,d){if(el&&!apmRM())apmAnim(el,[{opacity:.2,transform:`translateX(${(document.documentElement.dir==='rtl'?-1:1)*d*24}px)`},{opacity:1,transform:'none'}],{duration:300})}
+/* the day of a Hijri date: reckoned, then looked for close by; the 30th of a month of 29 days gives its last day */
+function uxcHKey(Y,M,D){const h=hNum(keyToDate(todayKey())),n=Math.round((Y-h.y)*354.367+(M-h.m)*29.53+(D-h.d)),b=addDays(keyToDate(todayKey()),n);let last=null;
+  for(let i=-6;i<=6;i++){const d=addDays(b,i),x=hNum(d);if(x.y===Y&&x.m===M){if(x.d===D)return dKey(d);if(D===30&&x.d===29)last=dKey(d)}}return last}
+function uxcNoTitle(){const i=$('#evT');i.setAttribute('aria-invalid','true');i.scrollIntoView({block:'nearest'});i.focus();toast(t('ev.needTitle'));if(!apmRM())apmAnim(i,[{transform:'none'},{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'none'}],{duration:320})}
+function uxcTplDel(b,u){const i=S.evTpl.indexOf(u);if(i<0)return;const n=b.nextElementSibling||b.previousElementSibling;S.evTpl.splice(i,1);save();b.hidden=true;if(n&&n.matches('button'))n.focus();
+  toastAct(t('uxc.tplD',u.n),t('undo'),()=>{S.evTpl.splice(Math.min(i,S.evTpl.length),0,u);save();b.hidden=false})}
+/* what the form holds now */
+function uxcEvVals(){const v=i=>{const e=$('#'+i);return e?e.type==='checkbox'?e.checked:e.value:''},pk=v('cd13PrK');return{title:v('evT'),date:v('evD'),d2:v('evD2'),time:v('evTm'),end:v('evEnd'),rep:v('evRep'),every:v('evEvery'),rem:v('evRem')===''?null:+v('evRem'),notes:v('evN'),big:v('evBig'),color:EVE.color,typ:EVE.typ,pr:pk?{k:pk,off:+v('cd13Off')||0}:undefined}}
+function uxcEvSnap(){UXC.ev0=EVE?JSON.stringify(uxcEvVals()):null;UXC.evOk=0}
+/* the line under the times: how long it lasts, and when a repeated event comes next */
+function uxcEvLine(){const s=$('#uxcDur');if(!s)return;const a=hm2m($('#evTm').value),b=hm2m($('#evEnd').value),d=$('#evD').value,d2=($('#evD2')||{}).value;
+  const T=[];if(d2&&d&&d2>d)T.push(t('uxc.days',Math.round((keyToDate(d2)-keyToDate(d))/864e5)+1));else if(a!=null&&b!=null&&a!==b)T.push(t(b<a?'uxc.durN':'uxc.dur',fmtHM(((b-a+1440)%1440)*6e4)));
+  const r=$('#evRep').value;if(r!=='none'&&d){const e={date:d,rep:r,every:+($('#evEvery')||{}).value||3,until:EVE.until};let k=d>todayKey()?d:todayKey();for(let i=0;i<400;i++){if(evOccurs(e,k)){T.push(t('uxc.next',dayLabel(k)));break}k=dKey(addDays(keyToDate(k),1))}}
+  s.textContent=T.join(' · ')}
+hookFn('renderEvEd',()=>renderEvEd,f=>{renderEvEd=f},'post',function(){try{const box=$('#evBox'),ti=$('#evT'),tm=$('#evTm'),en=$('#evEnd'),d=$('#evD'),d2=$('#evD2'),rep=$('#evRep');if(!EVE||!ti||!tm)return;
+  ti.setAttribute('aria-label',t('ev.titlePh'));ti.enterKeyHint='done';$('#evN').setAttribute('aria-label',t('ev.notesPh'));const pk=$('#cd13PrK');if(pk){pk.setAttribute('aria-label',t('cd13.prL'));$('#cd13Off').setAttribute('aria-label',t('cd13.min'))}
+  ti.addEventListener('input',()=>ti.removeAttribute('aria-invalid'));
+  /* the dates stand on one row and the times on the next; the Hijri date is itself the button that changes it */
+  const row=tm.closest('.evrow'),hb=$('#hpkB');row.classList.add('uxctm');row.insertAdjacentHTML('afterend','<small class="uxcdur" id="uxcDur" aria-live="polite"></small>');
+  const hj=()=>{if(hb&&d.value)hb.innerHTML=`<span>${esc(hStr(keyToDate(d.value)))}</span>`};if(hb){hb.classList.add('uxchb');hj();row.after(hb);row.after($('#uxcDur'));if(d2)d2.closest('label').after(hb)}
+  /* moving the start moves the end with it, so the length stays; an end without a start gets a start an hour before */
+  let a0=hm2m(tm.value),k0=d.value,k2='';
+  tm.addEventListener('change',()=>{const a=hm2m(tm.value),b=hm2m(en.value);if(a!=null&&a0!=null&&b!=null)en.value=m2hm((b+a-a0+1440)%1440);if(a!=null)a0=a;uxcEvLine()});
+  tm.addEventListener('input',e=>{if(!e.isTrusted)a0=hm2m(tm.value);uxcEvLine()});
+  en.addEventListener('change',()=>{const b=hm2m(en.value);if(b!=null&&!tm.value&&!tm.disabled){a0=Math.max(0,b-60);tm.value=m2hm(a0)}uxcEvLine()});en.addEventListener('input',uxcEvLine);
+  d.addEventListener('change',()=>{if(d.value&&k0&&d2&&d2.value)d2.value=dKey(addDays(keyToDate(d2.value),Math.round((keyToDate(d.value)-keyToDate(k0))/864e5)));if(d.value)k0=d.value;hj();uxcEvLine()});
+  if(d2)d2.addEventListener('change',()=>{if(d2.value&&d.value&&d2.value<d.value)d2.value=d.value;uxcEvLine()});
+  /* the last day comes back when the event stops repeating */
+  if(d2){k2=d2.value;d2.addEventListener('change',()=>{k2=d2.value});rep.addEventListener('change',()=>{if(rep.value==='none'&&!d2.value&&k2&&k2>d.value)d2.value=k2;uxcEvLine()})}else rep.addEventListener('change',uxcEvLine);
+  const ev=$('#evEvery');if(ev)ev.addEventListener('input',uxcEvLine);if(pk){pk.addEventListener('change',uxcEvLine);$('#cd13Off').addEventListener('input',uxcEvLine)}
+  /* colours and types say which one is chosen */
+  const pr=()=>box.querySelectorAll('.evc,.evtc').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));pr();box.querySelectorAll('.evcols,.evtyrow,.evtrow').forEach(x=>x.addEventListener('click',()=>{pr();uxcEvLine()}));
+  uxcEvLine();uxcEvSnap();
+  /* one save and one drawing (six parts of the app each saved the event and drew the page again), then the calendar goes to the event's day */
+  const sv=$('#evSave'),o=sv.onclick;sv.onclick=()=>{if(UXC.evOk)return;const id=EVE.id,old=EVS().find(x=>x.id===id),was=old&&JSON.stringify(old),_s=save;let e;UXC.ev1=1;save=()=>{};
+    try{o()}finally{save=_s;const did=UXC.ev1===2;UXC.ev1=0;e=EVS().find(x=>x.id===id);if(!did)return}
+    UXC.evOk=1;save();if(e&&curView()==='cal'&&!evOccurs(e,selKey||todayKey())){selKey=e.date;const q=keyToDate(e.date);calM=new Date(q.getFullYear(),q.getMonth(),1)}evRefresh();if(e)uxcShow(id);
+    const msg=t('uxc.savedD',e?dayLabel(evOccurs(e,selKey||'')?selKey:e.date):'');if(!was||was===JSON.stringify(e))toast(msg);
+    else toastAct(msg,t('undo'),()=>{const i=EVS().findIndex(x=>x.id===id);if(i>=0)S.events[i]=JSON.parse(was);else EVS().push(JSON.parse(was));save();evRefresh()},7000)}
+  }catch(e){console.error(e)}});
+hookFn('openEv',()=>openEv,f=>{openEv=f},'post',function(){if(EVE&&$('#uxcDur')){uxcEvLine();uxcEvSnap()}});
+/* the saved event answers in the panel */
+function uxcShow(id){if(curView()!=='cal'||apmRM())return;const l=[...document.querySelectorAll('#detail [data-ev]')].find(x=>x.dataset.ev===id);if(l)apmAnim(l,[{transform:'scale(.94)'},{transform:'scale(1.03)',offset:.5},{transform:'none'}],{duration:460})}
+/* Enter in the title, or Ctrl+Enter anywhere, saves; on the phone Enter puts the keyboard away */
+$('#evModal').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const T=e.target,c=e.ctrlKey||e.metaKey;if(!c&&T.id!=='evT')return;e.preventDefault();if(MOB.matches&&!c){T.blur();return}$('#evSave').click()});
+/* closed by a tap outside, Esc or «back» with changes in it: the way back is offered (only new events were kept, and only in secret) */
+$('#evModal').addEventListener('click',e=>{if(e.target.closest('#evCancel,#evDel,#evCopyB,#cdnEvB'))UXC.evOk=1},true);
+new MutationObserver(()=>{const m=$('#evModal');if(m.classList.contains('on')){UXC.evOn=1;return}if(!UXC.evOn)return;UXC.evOn=0;if(UXC.evOk||!UXC.ev0||!EVE||!$('#evT'))return;const v=uxcEvVals();if(JSON.stringify(v)===UXC.ev0||EVE._new&&!v.title.trim()&&!v.notes.trim())return;
+  const e=Object.assign({},EVE,v),was=UXC.ev0;UXC.evOk=1;toastAct(t('uxc.uns'),t('uxc.back'),()=>{try{localStorage.removeItem('thabat.drf.ev')}catch(x){}EVE=e;renderEvEd();UXC.ev0=was;m.classList.add('on')},8000)}).observe($('#evModal'),{attributes:true,attributeFilter:['class']});
+/* Esc closes the window on top, one at a time (the event editor and the calendar's own windows did not answer it); an open list or picker goes first */
+document.addEventListener('keydown',e=>{if(e.key==='Escape')UXC.pp=!!$('#ppPop')},true);
+document.addEventListener('keydown',e=>{const m=$('#evModal');if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.defaultPrevented&&e.target===document.body&&m.classList.contains('on')){$('#evSave').click();return}
+  if(e.key!=='Escape'||e.defaultPrevented||UXC.pp)return;const i=$('#infoModal'),on=i&&i.classList.contains('on');if(on&&(curView()==='cal'||m.classList.contains('on'))){e.preventDefault();i.classList.remove('on')}else if(m.classList.contains('on')){e.preventDefault();m.classList.remove('on')}});
+/* a question asked from inside the editor stands over it */
+function uxcAsk(...a){uiAsk(...a);$('#infoModal').classList.add('uxcup')}
+hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'pre',function(){$('#infoModal').classList.remove('uxcup')});

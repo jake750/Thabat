@@ -120,18 +120,18 @@ function renderEvEd(){const e=EVE;$('#evBox').innerHTML=`<h2>${t(e._new?'ev.new'
    <div class="evrow"><label><span>${t('ev.date')}</span><input class="in" type="date" id="evD" value="${e.date}"></label><label><span>${t('ev.time')}</span><input class="in" type="time" id="evTm" value="${e.time||''}"></label><label><span>${t('ev.end')}</span><input class="in" type="time" id="evEnd" value="${e.end||''}"></label></div>
    <div class="evrow"><label><span>${t('ev.rep')}</span><select class="in" id="evRep">${['none','weekly','monthly','yearly','hyearly'].map(r=>`<option value="${r}" ${e.rep===r?'selected':''}>${t('ev.rep.'+r)}</option>`).join('')}</select></label><label><span>${t('ev.rem')}</span><select class="in" id="evRem">${['','0','10','30','60','1440'].map(v=>`<option value="${v}" ${String(e.rem??'')===v?'selected':''}>${t('ev.rem.'+(v||'none'))}</option>`).join('')}</select></label></div>
    <small class="evhint" id="evHint"></small>
-   <div class="evcols">${EVCOLS.map(c=>`<button class="evc ${e.color===c?'on':''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+   <div class="evcols">${EVCOLS.map(c=>`<button type="button" class="evc ${e.color===c?'on':''}" data-c="${c}" aria-label="${esc(uxcCol(c))}" title="${esc(uxcCol(c))}" style="background:${c}"></button>`).join('')}</div>
    <textarea class="in" id="evN" dir="auto" placeholder="${esc(t('ev.notesPh'))}">${esc(e.notes||'')}</textarea></div>
   <div class="evact">${e._new?'':`<button class="btn sm ghost danger" id="evDel">${t('del')}</button>`}<span style="flex:1"></span><button class="btn sm ghost" id="evCancel">${t('ev.cancel')}</button><button class="btn sm pri" id="evSave">${t('ev.save')}</button></div>`;
   $$('#evBox [data-c]').forEach(b=>b.onclick=()=>{EVE.color=b.dataset.c;$$('#evBox [data-c]').forEach(x=>x.classList.toggle('on',x===b))});
   $('#evD').onchange=evHint;$('#evRep').onchange=evHint;evHint();
   $('#evCancel').onclick=()=>$('#evModal').classList.remove('on');
-  $('#evSave').onclick=()=>{const title=$('#evT').value.trim();if(!title){toast(t('ev.needTitle'));$('#evT').focus();return}const date=$('#evD').value||todayKey();
-    const rec={id:EVE.id,title,date,time:$('#evTm').value||'',end:$('#evTm').value?($('#evEnd').value||''):'',color:EVE.color,rep:$('#evRep').value,rem:$('#evRem').value===''?null:+$('#evRem').value,notes:$('#evN').value.trim(),big:$('#evBig').checked};
-    const i=EVS().findIndex(x=>x.id===rec.id);if(i>=0)S.events[i]=rec;else EVS().push(rec);save();$('#evModal').classList.remove('on');evRefresh();toast(t('ev.saved'))};
+  $('#evSave').onclick=()=>{const title=$('#evT').value.trim();if(!title){uxcNoTitle();return}const date=$('#evD').value||todayKey();
+    const rec={id:EVE.id,title,date,time:$('#evTm').value||'',end:$('#evTm').value?($('#evEnd').value||''):'',color:EVE.color,rep:$('#evRep').value,rem:$('#evRem').value===''?null:+$('#evRem').value,notes:$('#evN').value.trim(),big:$('#evBig').checked};if(EVE.until&&rec.rep!=='none')rec.until=EVE.until;
+    const i=EVS().findIndex(x=>x.id===rec.id);if(i>=0)S.events[i]=rec;else EVS().push(rec);save();$('#evModal').classList.remove('on');evRefresh()};
   const del=$('#evDel');if(del)del.onclick=()=>{if(!confirm(t('ev.delQ',EVE.title)))return;S.events=EVS().filter(x=>x.id!==EVE.id);save();$('#evModal').classList.remove('on');evRefresh()}}
 $('#evModal').onclick=e=>{if(e.target.id==='evModal')$('#evModal').classList.remove('on')};
-function evRefresh(){renderTodayEv();if(curView()==='cal')renderCal();if(ANDROID)setTimeout(androidSchedule,0)}
+function evRefresh(){if(UXC.ev1){UXC.ev1=2;return}renderTodayEv();if(curView()==='cal')renderCal();if(ANDROID)setTimeout(androidSchedule,0)}
 function evAlarmAt(e,k){const base=e.time?atTime(keyToDate(k),e.time):atTime(keyToDate(k),'09:00');return base-(e.rem||0)*6e4}
 function evCheck(){const now=Date.now(),td=keyToDate(todayKey());for(let i=0;i<3;i++){const k=dKey(addDays(td,i));for(const e of evsOn(k)){if(e.rem==null)continue;const at=evAlarmAt(e,k),nk=k+'ev'+e.id;if(now>=at&&now<at+30*6e4&&!S.notified[nk]){S.notified[nk]=1;saveQuiet();alertUser(e.title,(i===0?t('ev.today'):i===1?t('ev.tomorrow'):gStr(keyToDate(k)))+' · '+evWhen(e)+(e.notes?' — '+e.notes:''),ICON_CLOCK)}}}}
 setInterval(evCheck,3e4);setTimeout(evCheck,3000);

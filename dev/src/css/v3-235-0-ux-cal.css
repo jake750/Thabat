@@ -13,3 +13,14 @@
 .dtlcal .pts span{translate:var(--uxd,0px) 0}.dtlcal .pts span:before{transform:translateX(calc(var(--uxd,0px)*-1))}
 @media (hover:none){.tk13et:hover{color:var(--muted);border-color:var(--line)}}
 @media (max-width:700px){.tk13et{position:relative;width:32px;height:32px}.tk13et::after{content:"";position:absolute;inset:-7px}.evbig{min-height:44px}#detail .evli{min-height:46px}.detail li.ds-open{padding-block:9px}.detail ul:has(>.ds-open){gap:0}}
+/* 3. the event editor */
+#evBox .uxctm{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#evBox .uxctm .hdl{display:none}
+#evBox .uxchb{grid-column:1/-1;justify-self:start;min-height:36px;padding-inline:12px;font-size:12.5px}
+.uxcdur{color:var(--muted);font-size:12px;margin-top:-4px}.uxcdur:empty{display:none}
+#evBox [aria-invalid=true]{border-color:#ef4444;box-shadow:0 0 0 2px color-mix(in srgb,#ef4444 35%,transparent)}
+#evBox :is(.evc,.evtc,summary):focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.evc{position:relative}.evc.on::before{content:"";position:absolute;left:50%;top:44%;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translate(-50%,-50%) rotate(45deg);filter:drop-shadow(0 0 1px rgb(0 0 0/.6))}
+.tcpg button.uxcsrc{border-style:dashed;opacity:.5}
+@media (max-width:700px){#evBox .evcols{gap:8px;justify-content:space-between}#evBox .evc{width:32px;height:32px}#evBox .evc::after{content:"";position:absolute;inset:-6px}#evBox .evtc,#evBox .evtrow .chip{min-height:40px}#evBox .chk{min-height:44px;align-items:center}#evBox .chk input{width:22px;height:22px}#evBox .evmore>summary{min-height:44px;display:flex;align-items:center}#evBox .uxchb{min-height:42px}.tcpg button{height:44px}}
+#infoModal.uxcup{z-index:61}
