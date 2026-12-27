@@ -1,0 +1,40 @@
+/* ============ notes and board: quality, smoothness and touch (dev/lists/2026-12-21-ux-boards.md) ============ */
+/* A. the list of notes and the folders */
+/* a title in Latin letters starts where its text starts; its pin goes to the other corner */
+html[dir=rtl] #notesGrid .ncard .nbody>b:dir(ltr){padding-left:0;padding-right:20px}html[dir=rtl] #notesGrid .ncard:has(.nbody>b:dir(ltr)) .npin{inset-inline-end:auto;inset-inline-start:6px}
+html[dir=ltr] #notesGrid .ncard .nbody>b:dir(rtl){padding-right:0;padding-left:20px}html[dir=ltr] #notesGrid .ncard:has(.nbody>b:dir(rtl)) .npin{inset-inline-end:auto;inset-inline-start:6px}
+.uxnsw{position:relative;display:flex;flex:1;min-width:0}
+#v-boards .uxnsw #nSearch{padding-inline-end:44px}
+.uxnsx{position:absolute;inset-inline-end:0;top:0;bottom:0;width:44px;display:grid;place-items:center;color:var(--muted);background:none;border:0;border-radius:10px;cursor:pointer}
+.uxnsx[hidden]{display:none}.uxnsx:hover{color:var(--text)}
+.uxncnt{font-size:12.5px;color:var(--muted);margin:0 2px 8px}.uxncnt:empty{display:none}
+mark.uxnhit{background:color-mix(in srgb,var(--accF) 45%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+.nrcc.uxnmore{color:var(--accent);font-weight:600}
+.ncard{-webkit-tap-highlight-color:transparent}
+.ncover img:not([src]){opacity:0}.ncover img{transition:opacity .25s}
+.nfcard:not(.cov){padding-top:38px}.nfcard .nfmeta small{overflow-wrap:anywhere}
+@media (hover:none){.npin::after,.nzoom::after{content:"";position:absolute;inset:-12px}.nzoom::after{inset:-8px}}
+#notesGrid .ncard.ndrag{transition:transform .15s,box-shadow .15s}
+.uxnfirst{display:block;margin:14px auto 0}
+.uxnglow{animation:uxnglow 1.4s ease-out}
+@keyframes uxnglow{0%,35%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
+html:not(.rmotion) .uxnshk{animation:uxnshk .34s}
+@keyframes uxnshk{25%{transform:translateX(-6px)}55%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
+#v-boards :is(.ncard,.nfcard,.nfseg,.nrcc,.n15chip,.nfdots,.npin,.nzoom,.uxnsx,#nbSeg button,.btab):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nzoom:focus-visible,.npin:focus-visible{opacity:1}
+html:not(.rmotion) #notesGrid .ncard[data-note]:active:not(:has([data-pin]:active)):not(.ndrag),html:not(.rmotion) .nfcard:active:not(:has(.nfdots:active)){transform:scale(.97);transition-duration:.09s}
+html:not(.rmotion) .nrcc:active,html:not(.rmotion) .n15chip:active,html:not(.rmotion) .nfdots:active{transform:scale(.94)}
+#v-boards .n15chip{min-height:28px;display:inline-flex;align-items:center;gap:4px}
+html.nsel-on #notesWrap{padding-bottom:70px}
+@media (max-width:700px){
+  #v-boards #nbSeg button,#v-boards .nxact .btn,#v-boards #nTools #nSearch,#v-boards .nfbar .btn,#v-boards .nfseg,#v-boards .nrcc,#v-boards #n15TreeB{min-height:44px}
+  #nxMore{width:44px}#v-boards .nfseg{min-width:44px}
+  .nfcard .nfdots{width:44px;height:44px;top:2px;inset-inline-end:2px}
+  #v-boards .n15chip{min-height:36px;padding-inline:12px;position:relative}#v-boards .n15chip::after{content:"";position:absolute;inset:-4px -2px}
+  .n15tags{row-gap:8px}
+  #ppPop .nfsw{gap:10px}#ppPop .nfsw button{width:34px;height:34px;flex:none}#ppPop .nfsw button::after{inset:-7px}
+  #ppPop.uxncm button,#ppPop.nfmenu>button{min-height:44px!important}
+  #notesWrap{padding-bottom:52px}html.nsel-on #notesWrap{padding-bottom:140px}
+  .selbar .btn{min-height:44px;min-width:44px;padding-inline:12px}
+  #nselBar{left:12px;right:12px;transform:none;max-width:none;gap:6px}
+}
