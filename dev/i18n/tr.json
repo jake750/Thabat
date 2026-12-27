@@ -39,6 +39,13 @@
   ]
  },
  "strings": {
+  "uxc.fOn": "Oruç işaretlendi: {0}",
+  "uxc.fOff": "Oruç işareti kaldırıldı: {0}",
+  "uxc.vOn": "İzin kaydedildi: {0} gün",
+  "uxc.vOff": "İzin kaldırıldı: {0} gün",
+  "uxc.mDel": "“{0}” silindi",
+  "uxc.mv": "{0} etkinlik {1} gününe taşındı",
+  "uxc.pc": "hedefin %{0} kadarı",
   "set.clk": "Namaz vakti biçimi",
   "set.clkS": "Uygulamada, bildirimlerde, widget ve sistem çubuğunda",
   "clk.24": "24 saat",

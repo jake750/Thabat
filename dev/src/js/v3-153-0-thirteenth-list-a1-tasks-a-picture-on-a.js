@@ -101,9 +101,9 @@ function tk13ToEv(k,id){const d=day(k),i=d.tasks.findIndex(q=>q.id===id);if(i<0)
 /* 14 event → task (in the calendar day panel) */
 function tk13FromEv(id,k){const e=EVS().find(q=>q.id===id);if(!e)return;const d=day(k),x={id:uid(),text:e.title,done:false,created:Date.now()};
   if(e.time){x.at=e.time;const p=pdlSlotOf(k,atTime(keyToDate(k),e.time));if(p)x.after=p;if(e.end){const hm=v=>{const m=String(v||'').match(/^(\d+):(\d+)/);return m?+m[1]*60+ +m[2]:null},a=hm(e.time),b=hm(e.end);if(a!=null&&b>a)x.est=b-a}}
-  d.tasks.push(x);save();try{renderTasks()}catch(er){}toastAct(t('tk13.fromEvOk',dayLabel(k)),t('undo'),()=>{d.tasks=d.tasks.filter(q=>q.id!==x.id);save();try{renderTasks()}catch(er){}})}
+  const go=()=>{save();try{renderTasks()}catch(er){}if(curView()==='cal')renderDetail(selKey||todayKey())};d.tasks.push(x);go();toastAct(t('tk13.fromEvOk',dayLabel(k)),t('undo'),()=>{d.tasks=d.tasks.filter(q=>q.id!==x.id);go()})}
 {hookFn('renderDetail',()=>renderDetail,f=>{renderDetail=f},'post',function(k){try{$$('#detail .evli[data-ev],#detail .evbig[data-ev]').forEach(el=>{if(el.querySelector('.tk13et'))return;
-  const b=document.createElement('button');b.type='button';b.className='tk13et';b.title=t('tk13.fromEv');b.textContent='☑';b.onclick=ev=>{ev.stopPropagation();tk13FromEv(el.dataset.ev,k)};el.append(b)})}catch(e){}})}
+  const b=document.createElement('button');b.type='button';b.className='tk13et';b.title=t('tk13.fromEv');b.setAttribute('aria-label',b.title);b.textContent='☑';b.onclick=ev=>{ev.stopPropagation();tk13FromEv(el.dataset.ev,k)};el.append(b)})}catch(e){}})}
 /* task «⋯» rows */
 {const _ux=uxMenuExtras;uxMenuExtras=function(k,id,...a){const r=_ux(k,id,...a);try{const p=$('#ppPop'),x=day(k).tasks.find(q=>q.id===id);if(!p||!x||p.querySelector('[data-tk13m]'))return r;
   const add=(ic,lab,fn)=>{const b=document.createElement('button');b.dataset.tk13m=1;b.innerHTML=`${ic} ${esc(lab)}`;b.onclick=e=>{e.stopPropagation();closePP();fn()};p.append(b)};

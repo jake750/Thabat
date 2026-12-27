@@ -1,12 +1,12 @@
 /* ============ 3.107 tenth list A: move a day's tasks to any day, «first/last weekday of the month» repeats, clean duplicated tasks, nearby mosques on a map ============ */
 /* 10th-2: undone tasks of a day go to a day you choose. From today or a past day they are copied and the original keeps its «postponed» mark
    (as «الكل إلى الغد» does); from a future day they simply move. */
-function dmvMove(from,to,ids){if(!to||to===from)return 0;const src=day(from),dst=day(to),tk=todayKey();let n=0;
+function dmvMove(from,to,ids){if(!to||to===from)return 0;const src=day(from),dst=day(to),tk=todayKey(),b1=JSON.stringify(src.tasks),b2=JSON.stringify(dst.tasks);let n=0;
   for(const id of ids){const o=src.tasks.find(q=>q.id===id);if(!o||o.done)continue;
     if(from>tk){src.tasks=src.tasks.filter(q=>q!==o);dst.tasks.push(o);n++;continue}
     if((o.pp||[]).some(q=>q.k===to))continue;const c={id:uid(),text:o.text,done:false,created:Date.now(),from,fromId:id};['after','at','est','pri','note','lib','bk'].forEach(f=>{if(o[f]!=null)c[f]=o[f]});
     dst.tasks.push(c);(o.pp=o.pp||[]).push({k:to,id:c.id});n++}
-  if(n){save();try{renderTasks()}catch(e){}try{if(curView()==='cal'){renderCal()}}catch(e){}toast(t('dmv.done',n,gStr(keyToDate(to))))}return n}
+  if(n){const go=()=>{save();try{renderTasks()}catch(e){}try{if(curView()==='cal'){renderCal()}}catch(e){}};go();toastAct(t('dmv.done',n,gStr(keyToDate(to))),t('undo'),()=>{day(from).tasks=JSON.parse(b1);day(to).tasks=JSON.parse(b2);go()})}return n}
 function dmvOpen(from){from=from||todayKey();const L_=(S.days[from]&&S.days[from].tasks||[]).filter(x=>!x.done&&!(S.settings.mulk!==false&&/^mulk-/.test(x.id)));if(!L_.length){toast(t('dmv.none'));return}
   const base=keyToDate(todayKey()),q=[1,2,7].map(n=>dKey(addDays(base,n)));
   openInfo(t('dmv.t'),`<div class="dmv"><p class="muted">${esc(t('dmv.sub',L_.length,gStr(keyToDate(from))))}</p><div class="row dmvq">${q.map((k,i)=>`<button class="btn sm" data-dmv="${k}">${esc(t(['dmv.tm','dmv.after2','dmv.week'][i]))}<small>${esc(gShort(keyToDate(k)))}</small></button>`).join('')}</div>
@@ -16,7 +16,7 @@ function dmvOpen(from){from=from||todayKey();const L_=(S.days[from]&&S.days[from
 {hookFn('uxTmBtn',()=>uxTmBtn,f=>{uxTmBtn=f},'post',function(){try{const b=$('#uxTmAll');if(!b)return;let c=$('#dmvBtn');if(!c){b.insertAdjacentHTML('afterend',`<button class="btn sm ghost uxtmall" id="dmvBtn" title="${esc(t('dmv.t'))}" aria-label="${esc(t('dmv.t'))}">📅</button>`);c=$('#dmvBtn');c.onclick=()=>dmvOpen(todayKey())}c.hidden=b.hidden}catch(e){}})}
 /* the calendar day panel: the same for any day that has undone tasks */
 {hookFn('renderDetail',()=>renderDetail,f=>{renderDetail=f},'post',function(k){try{const det=$('#detail');if(!det||det.querySelector('.dmvrow'))return;const n=(S.days[k]&&S.days[k].tasks||[]).filter(x=>!x.done).length;if(!n)return;
-  const tk=det.querySelector('.dtask');const host=tk&&tk.closest('.sec');if(!host)return;host.insertAdjacentHTML('beforeend',`<div class="dmvrow"><button class="btn sm ghost" data-dmvk="${k}">📅 ${esc(t('dmv.btn',n))}</button></div>`);
+  const tk=[...det.querySelectorAll('.dtask')].find(li=>!li.querySelector('.dtck.on'));const host=tk&&tk.closest('.sec');if(!host)return;host.insertAdjacentHTML('beforeend',`<div class="dmvrow"><button class="btn sm ghost" data-dmvk="${k}">📅 ${esc(t('dmv.btn',n))}</button></div>`);
   host.querySelector('[data-dmvk]').onclick=()=>dmvOpen(k)}catch(e){}})}
 {const _cc=cmdCommands;cmdCommands=function(...a){const L_=_cc(...a);try{L_.push({icon:'📅',label:t('dmv.t'),run:()=>dmvOpen(todayKey()),kw:'move tasks day انقل المهام يوم'})}catch(e){}return L_}}
 

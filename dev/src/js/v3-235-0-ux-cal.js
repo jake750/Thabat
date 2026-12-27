@@ -31,8 +31,8 @@ function uxcFocus(){const e=document.activeElement,R=e&&e.closest&&e.closest('#c
 function uxcRefocus(f){const n=document.activeElement;if(!f||n&&n!==document.body&&n.isConnected)return;
   let e=f.q&&document.querySelector(f.q);if(!e&&f.n){const L_=document.querySelectorAll(f.n);e=L_[Math.min(f.i,L_.length-1)]}
   if(!e||e.disabled)return;e.focus({preventScroll:true});if(f.a!=null&&e.setSelectionRange)try{e.setSelectionRange(f.a,f.b)}catch(x){}}
-function uxcHold(){const d=$('#detail'),i=$('#dTaskIn');UXC.f=uxcFocus();UXC.d=i&&i.value&&d?{k:d.dataset.k,v:i.value}:null}
-function uxcBack(){const d=$('#detail'),i=$('#dTaskIn');if(UXC.d&&i&&!i.value&&d&&d.dataset.k===UXC.d.k)i.value=UXC.d.v;UXC.d=null;uxcRefocus(UXC.f);UXC.f=null}
+function uxcHold(){const d=$('#detail'),i=$('#dTaskIn');UXC.f=uxcFocus();UXC.sp=VKP.prep?null:uxcSpots();UXC.d=i&&i.value&&d?{k:d.dataset.k,v:i.value}:null}
+function uxcBack(){const d=$('#detail'),i=$('#dTaskIn');if(UXC.d&&i&&!i.value&&d&&d.dataset.k===UXC.d.k)i.value=UXC.d.v;UXC.d=null;uxcRefocus(UXC.f);UXC.f=null;const o=UXC.sp;UXC.sp=null;uxcGlide(o)}
 /* the first and last things a drawing does: the hooks below run outside all the others */
 hookFn('renderCal',()=>renderCal,f=>{renderCal=f},'pre',function(){UXC.ln=null;if(UXC.n++)return;setTimeout(()=>{UXC.n=0},0);UXC.go=0;uxcSumGo();uxcHold();
   if(VKP.prep||curView()!=='cal'){UXC.at=null;return}
@@ -96,3 +96,37 @@ function uxcEvMove(id,from,to){const e=EVS().find(x=>x.id===id);if(!e||from===to
 function uxcSum(k,v){day(k).summary=v;const m=$('#summary');if(k===todayKey()&&m)m.value=v;clearTimeout(UXC.sum);UXC.sum=setTimeout(uxcSumGo,600)}
 function uxcSumGo(){if(!UXC.sum)return;clearTimeout(UXC.sum);UXC.sum=null;save()}
 addEventListener('pagehide',uxcSumGo);document.addEventListener('visibilitychange',()=>{if(document.hidden)uxcSumGo()});document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='dSum')uxcSumGo()});
+function uxcDelMedia(k,id){const d=day(k),m=(d.media||[]).find(x=>x.id===id);if(!m)return;const i=d.media.indexOf(m),ss=d.sessions.filter(x=>x.mediaId===id),go=()=>{save();renderCal();if(k===todayKey()){renderGlass();renderLog();renderMedia()}};
+  d.media=d.media.filter(x=>x!==m);d.sessions=d.sessions.filter(x=>x.mediaId!==id);go();
+  toastAct(t('uxc.mDel',m.title||''),t('undo'),()=>{const q=day(k);(q.media=q.media||[]).splice(Math.min(i,q.media.length),0,m);q.sessions.push(...ss);q.sessions.sort((a,b)=>a.start-b.start);go()},10000)}
+function uxcVac(ks,on,k){const was=ks.filter(isVac);setVacRange(ks,on);toastAct(t(on?'uxc.vOn':'uxc.vOff',ks.length),t('undo'),()=>{setVacRange(ks,false);if(was.length)setVacRange(was,true)})}
+/* the chosen events move together; an event over several days keeps its length, and the note says «moved», not «deleted» */
+function uxcSelMove(to){if(!to)return;const bak=[];let skip=0;EVS().forEach(e=>{if(!ESEL.ids.has(e.id))return;if(e.rep&&e.rep!=='none'){skip++;return}if(e.date===to)return;
+    const n=Math.round((keyToDate(to)-keyToDate(e.date))/864e5);bak.push([e,e.date,e.d2]);e.date=to;if(e.d2)e.d2=dKey(addDays(keyToDate(e.d2),n))});
+  ESEL.on=false;ESEL.d=null;ESEL.ids.clear();if(skip)toast(t('sel.rep',skip));if(!bak.length){eselPaint();return}save();evRefresh();
+  toastAct(t('uxc.mv',bak.length,dayLabel(to)),t('undo'),()=>{bak.forEach(([e,d,d2])=>{e.date=d;if(d2)e.d2=d2});save();evRefresh()})}
+hookFn('eselPaint',()=>eselPaint,f=>{eselPaint=f},'post',function(){document.querySelectorAll('#detail .evli[data-ev]').forEach(li=>{if(ESEL.on&&!/^ics:/.test(li.dataset.ev))li.setAttribute('aria-pressed',ESEL.ids.has(li.dataset.ev));else li.removeAttribute('aria-pressed')})});
+
+/* rows that open something are reached by Tab and pressed with Enter or Space; the hint about dragging belongs to a mouse */
+const UXC_ROW='#detail .evli[data-ev],#detail .evbig[data-ev]';
+function uxcRow(e,label){e.tabIndex=0;e.setAttribute('role','button');if(label)e.setAttribute('aria-label',label)}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' '||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.target;if(!c||!c.matches||c.matches('button,a,input,select,textarea')||c.getAttribute('role')!=='button'||!c.closest('#v-cal,#infoBox,#evBox,#ppPop'))return;
+  e.preventDefault();e.stopPropagation();c.click()},true);
+hookFn('renderDetail',()=>renderDetail,f=>{renderDetail=f},'post',function(k){const evs=evsOn(k);document.querySelectorAll(UXC_ROW).forEach(el=>{const e=evs.find(x=>x.id===el.dataset.ev);uxcRow(el,e&&[e.title,e.time||e.end?evWhen(e):'',e.rep&&e.rep!=='none'?t('ev.rep.'+e.rep):''].filter(Boolean).join('، '));if(MOB.matches)el.removeAttribute('title')});
+  document.querySelectorAll('#detail .x[title]:not([aria-label])').forEach(b=>b.setAttribute('aria-label',b.title));
+  if(MOB.matches)document.querySelectorAll('#detail li.dtask[title]').forEach(b=>b.removeAttribute('title'));
+  const tick=UXC.tick;UXC.tick=null;if(tick&&!apmRM()){const b=[...document.querySelectorAll('#detail [data-tck]')].find(x=>x.dataset.tck===tick);if(b)apmAnim(b,[{transform:'scale(.6)'},{transform:'scale(1.18)',offset:.45},{transform:'none'}],{duration:420})}
+  readSoon('uxcTl',uxcTl)});
+/* the names under «your day between prayers» stay inside the panel (Fajr stood half outside it); the small line keeps pointing at the right minute */
+function uxcTl(){const b=$('#detail .dtlcal .bar');if(!b)return;const B=b.getBoundingClientRect(),z=uiZoom()||1,W=[];document.querySelectorAll('#detail .dtlcal .pts span').forEach(s=>{const r=s.getBoundingClientRect(),d=r.right>B.right?B.right-r.right:r.left<B.left?B.left-r.left:0;if(d)W.push([s,d/z])});
+  W.forEach(([s,d])=>s.style.setProperty('--uxd',d.toFixed(1)+'px'))}
+
+/* the panel's rows glide to their new places when something in the same day changes (a tick, an undo, a deletion) */
+function uxcKeyOf(el){for(const a of ['ev','dcat'])if(el.dataset[a])return a+el.dataset[a];const b=el.querySelector('[data-tck],[data-dels],[data-delm],[data-tdl]');return b?'r'+(b.dataset.tck||b.dataset.dels||b.dataset.delm||b.dataset.tdl):null}
+function uxcSpots(){const d=$('#detail');if(!d||!d.offsetParent||apmRM()||document.hidden||curView()!=='cal')return null;const y=d.getBoundingClientRect().top,M=new Map(),S_=[...d.children].filter(x=>x.classList.contains('sec')||x.classList.contains('evsec'));
+  S_.forEach(s=>{const b=s.querySelector(':scope>b');M.set('S'+(b?b.textContent:s.className),[s.getBoundingClientRect().top-y,s])});
+  d.querySelectorAll('li,.evli,.evbig').forEach(l=>{const k=uxcKeyOf(l);if(k&&!M.has(k))M.set(k,[l.getBoundingClientRect().top-y,l])});return{k:d.dataset.k,M}}
+function uxcGlide(o){if(!o)return;const n=uxcSpots();if(!n||n.k!==o.k)return;const z=uiZoom()||1,D=new Map();let c=0;
+  n.M.forEach(([y,el],k)=>{const p=o.M.get(k);if(k[0]==='S'){const d=p?p[0]-y:0;D.set(el,d);if(Math.abs(d)>1&&Math.abs(d)<900)apmAnim(el,[{transform:`translateY(${d/z}px)`},{transform:'none'}],{duration:380})}});
+  n.M.forEach(([y,el],k)=>{if(k[0]==='S'||c>14)return;const p=o.M.get(k),s=el.closest('.sec,.evsec');if(!p){c++;apmAnim(el,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:320});return}
+    const d=p[0]-y-(D.get(s)||0);if(Math.abs(d)>1&&Math.abs(d)<900){c++;apmAnim(el,[{transform:`translateY(${d/z}px)`},{transform:'none'}],{duration:420})}})}
