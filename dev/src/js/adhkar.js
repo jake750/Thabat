@@ -64,10 +64,10 @@ function renderAdhkar(){$('#adhFocusBtn').textContent=S.adhFocus?t('adh.listMode
       else{vib(12);save();el.querySelector('.cnt').textContent=a.n-st[key]}};
     const fb=el.querySelector('.afb');if(fb)fb.onclick=e=>{e.stopPropagation();const f=el.querySelector('.fadl');f.hidden=!f.hidden};
     el.querySelector('.aok').onclick=e=>{e.stopPropagation();if((st[key]||0)>=a.n){st[key]=0;after()}else{st[key]=a.n;chimeSoft(1175);after(key)}};
-    el.querySelector('.adel').onclick=e=>{e.stopPropagation();if(a.custom){if(!confirm(t('adh.delQ')))return;S.adhCustom=(S.adhCustom||[]).filter(x=>x.id!==a.cid)}else{if(!confirm(t('adh.hideQ')))return;adhHidden()['b'+a.i]=1}after()}});
+    el.querySelector('.adel').onclick=e=>{e.stopPropagation();const oc=S.adhCustom;if(a.custom)S.adhCustom=(S.adhCustom||[]).filter(x=>x.id!==a.cid);else adhHidden()['b'+a.i]=1;after();uxtUndo(t(a.custom?'uxt.adhDel':'uxt.adhHid'),()=>{if(a.custom)S.adhCustom=oc;else delete adhHidden()['b'+a.i];after()},8000)}});
   $('#adhAddBtn').onclick=()=>{const f=$('#adhForm');f.hidden=!f.hidden;if(!f.hidden){$('#adhWhen').value=k;$('#adhTx').focus();f.scrollIntoView({behavior:'smooth',block:'nearest'})}};
   if($('#adhUnhide'))$('#adhUnhide').onclick=()=>{S.adhHidden={};after()};
-  $('#adhSave').onclick=()=>{const tx=$('#adhTx').value.trim();if(!tx){$('#adhTx').focus();return}const n=Math.max(1,Math.min(1000,parseInt($('#adhN').value)||1)),w=$('#adhWhen').value;
+  $('#adhSave').onclick=()=>{const tx=$('#adhTx').value.trim();if(!tx){uxtBad($('#adhTx'));return}const n=Math.max(1,Math.min(1000,parseInt($('#adhN').value)||1)),w=$('#adhWhen').value;
     const fdl=($('#adhFadlIn').value||'').trim();(S.adhCustom=S.adhCustom||[]).push({id:uid(),text:tx,n,when:w,...(fdl?{fadl:fdl}:{})});if(w!=='me'&&w!==k)adhK=w;after();toast(t('adh.added'))}}
 function adhScrollNext(key){const L=$('#adhList'),all=[...L.querySelectorAll('.dh')],i=all.findIndex(d=>d.dataset.key===key);
   const nx=all.slice(i+1).find(d=>!d.classList.contains('done'))||all.find(d=>!d.classList.contains('done'));
@@ -80,7 +80,7 @@ $$('#adhSeg button').forEach(b=>b.onclick=()=>{adhK=b.dataset.k;adhFI=null;rende
 $('#adhClose').onclick=()=>$('#adhSheet').classList.remove('on');
 $('#adhFocusBtn').onclick=()=>{S.adhFocus=!S.adhFocus;adhFI=null;save();renderAdhkar();if(!S.adhFocus)adhJump()};
 $('#adhSheet').onclick=e=>{if(e.target.id==='adhSheet')$('#adhSheet').classList.remove('on')};
-$('#adhReset').onclick=()=>{const dk=todayKey();if(S.adhkar[dk])S.adhkar[dk][adhK]={};adhRecord();save();renderAdhkar();renderAdhBtn()};
+$('#adhReset').onclick=()=>{const dk=todayKey(),k=adhK,old=S.adhkar[dk]&&S.adhkar[dk][k];if(!old||!Object.keys(old).some(q=>old[q])){toast(t('uxt.adhZero'));return}const put=v=>{S.adhkar[dk][k]=v;adhRecord();save();renderAdhkar();renderAdhBtn()};put({});uxtUndo(t('uxt.adhRst'),()=>put(old),9000)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#noteModal').classList.contains('on'))closeNote(true);if(document.documentElement.classList.contains('qfs')&&ANDROID)qFs(false);$('#adhSheet').classList.remove('on');closeLt();$('#modal').classList.remove('on');dayModalDone()}});
 
 

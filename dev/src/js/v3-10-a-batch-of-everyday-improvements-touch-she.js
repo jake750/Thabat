@@ -72,8 +72,8 @@ const UXT={sel:new Set(),selMode:false,drag:null,lp:null,lpFired:false};
 function uxDelTask(k,id){const d=day(k),i=d.tasks.findIndex(q=>q.id===id);if(i<0)return;const x=d.tasks[i];d.tasks.splice(i,1);
   if(x.from){const o=S.days[x.from]&&S.days[x.from].tasks.find(q=>q.id===x.fromId);if(o&&o.pp)o.pp=o.pp.filter(q=>q.id!==x.id)}trashPut('task',x,k);UXT.sel.delete(id);return{x,i}}
 function uxUndoDel(k,list){toastAct(list.length>1?t('ux.delN',list.length):t('ux.del1'),t('undo'),()=>{const d=day(k);list.slice().sort((a,b)=>a.i-b.i).forEach(({x,i})=>{if(!d.tasks.some(q=>q.id===x.id))d.tasks.splice(Math.min(i,d.tasks.length),0,x);S.trash=TRASH().filter(q=>!(q.kind==='task'&&q.item.id===x.id))});save();renderTasks()},7000)}
-function uxTomorrow(ids){const tk=todayKey(),tm=dKey(addDays(keyToDate(tk),1)),d=day(tk);let n=0;ids.forEach(id=>{const o=d.tasks.find(q=>q.id===id);if(!o||o.done||(o.pp||[]).some(q=>q.k===tm))return;
-  const c={id:uid(),text:o.text,done:false,created:Date.now(),from:tk,fromId:id};if(o.after)c.after=o.after;day(tm).tasks.push(c);(o.pp=o.pp||[]).push({k:tm,id:c.id});n++});if(n){save();renderTasks();toast(t('ux.toTm',n))}return n}
+function uxTomorrow(ids){const tk=todayKey(),tm=dKey(addDays(keyToDate(tk),1)),d=day(tk);let n=0;const had=new Set(day(tm).tasks.map(q=>q.id));ids.forEach(id=>{const o=d.tasks.find(q=>q.id===id);if(!o||o.done||(o.pp||[]).some(q=>q.k===tm))return;
+  const c={id:uid(),text:o.text,done:false,created:Date.now(),from:tk,fromId:id};if(o.after)c.after=o.after;day(tm).tasks.push(c);(o.pp=o.pp||[]).push({k:tm,id:c.id});n++});if(n){save();renderTasks();const m=ids.slice();uxtUndo(t('ux.toTm',n),()=>uxtUnpp(tk,m,tm,had))}return n}
 function uxTaskMenu(li){const m=li.querySelector('.tkm');vib(12);tkMenu(m||li,todayKey(),li.dataset.id)}
 /* the existing «⋯» task menu also gets: edit, to tomorrow, prayer, project, select, delete */
 function uxMenuExtras(k,id){const p=$('#ppPop'),d=day(k),x=d.tasks.find(q=>q.id===id);if(!p||!x)return;const li=$(`#tasks .task[data-id="${id}"]`);
@@ -95,7 +95,7 @@ function uxSelBar(){const card=$('#tasks')&&$('#tasks').closest('.card');if(!car
   card.classList.add('uxselm');if(!bar){bar=document.createElement('div');bar.id='uxSel';bar.className='uxsel';$('#tasks').before(bar)}
   bar.innerHTML=`<b>${t('ux.selN',n)}</b><span style="flex:1"></span><button class="btn sm" data-a="done">✓ ${t('ux.done')}</button><button class="btn sm" data-a="tm">➡️ ${t('ux.tomorrow')}</button><button class="btn sm ghost danger" data-a="del">🗑</button><button class="btn sm ghost" data-a="x" aria-label="✕">✕</button>`;
   bar.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a,tk=todayKey(),d=day(tk),ids=[...UXT.sel];
-    if(a==='done'){ids.forEach(id=>{const x=d.tasks.find(q=>q.id===id);if(x&&!x.done){x.done=true;x.doneAt=Date.now()}});chimeSoft()}
+    if(a==='done'){const nw=d.tasks.filter(x=>ids.includes(x.id)&&!x.done);nw.forEach(x=>{x.done=true;x.doneAt=Date.now()});chimeSoft();if(nw.length)uxtUndo(t('uxt.doneN',nw.length),()=>{nw.forEach(x=>{x.done=false;x.doneAt=null});save();renderTasks()})}
     else if(a==='tm')uxTomorrow(ids);
     else if(a==='del'){const L_=ids.map(id=>uxDelTask(tk,id)).filter(Boolean);if(L_.length)uxUndoDel(tk,L_)}
     UXT.sel.clear();UXT.selMode=false;save();renderTasks()})}

@@ -60,7 +60,7 @@ $('#rcBtn').onclick=()=>{const b=$('#rcBtn'),r=b.getBoundingClientRect(),txt=$('
   const list=RC();const p=qPopAt(`<div class="aymh"><b>🔁 ${esc(t('rc.title'))}</b></div>${txt?'<div id="rc13"></div>':`<div class="rc13hint">${esc(t('rc.typeFirst'))}</div>`}
     ${list.length?`<details class="rc13mine"><summary>${esc(t('rc13.mine',list.length))}</summary>${list.map(x=>`<div class="rc13r"><span dir="auto">${esc(x.text)}</span><small>${esc(rcDesc(x))}</small><button type="button" data-rx="${esc(x.id)}" title="${esc(t('rc.removed'))}">✕</button></div>`).join('')}<button type="button" class="rc13all" data-rman>${esc(t('rc13.manage'))}</button></details>`:''}`,r.left+r.width/2,r.bottom,'aymenu rcpop rc13pop');
   if(txt)rc13Paint(txt);
-  p.querySelectorAll('[data-rx]').forEach(x=>x.onclick=e=>{e.stopPropagation();const id=x.dataset.rx;S.recur=RC().filter(q=>q.id!==id);const d=day(todayKey());d.tasks=d.tasks.filter(q=>!(q.recurId===id&&!q.done));save();closePP();renderTasks();toast(t('rc.removed'))});
+  p.querySelectorAll('[data-rx]').forEach(x=>x.onclick=e=>{e.stopPropagation();const id=x.dataset.rx;const old=S.recur,dd=day(todayKey()),ot=dd.tasks;S.recur=RC().filter(q=>q.id!==id);const d=day(todayKey());d.tasks=d.tasks.filter(q=>!(q.recurId===id&&!q.done));save();closePP();renderTasks();uxtUndo(t('rc.removed'),()=>{S.recur=old;dd.tasks=ot.concat(dd.tasks.filter(q=>!ot.includes(q)));save();renderTasks()})});
   const man=p.querySelector('[data-rman]');if(man)man.onclick=()=>{closePP();rcwOpen()};
   p.querySelector('summary')&&p.querySelector('summary').addEventListener('click',e=>e.stopPropagation())};
 /* «every day except Friday» in the smart input */

@@ -31,7 +31,7 @@ function prxOpen(c){const k=c.dataset.pk,dk=todayKey(),r=c.getBoundingClientRect
   document.addEventListener('keydown',prxKey,true);
   p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!p.contains(b))return;e.stopPropagation();const{dk,k}=PRX;
     if(b.dataset.prx==='done'){prxClose();return}
-    if(b.dataset.prx==='clear'){plSet(dk,k,'');prxSetKind(dk,k,0);snSet(dk,k,0);prxAfter();return}
+    if(b.dataset.prx==='clear'){const d=day(dk),was=[((d.prayLog||{})[k])||'',prxKind(dk,k),snCount(dk,k),(d.lateWhy||{})[k]],any=was.some(Boolean);plSet(dk,k,'');prxSetKind(dk,k,0);snSet(dk,k,0);prxAfter();if(any)uxtUndo(t('uxt.prClr',t('pr.'+k)),()=>{if(was[0])plSet(dk,k,was[0]);if(was[1]){d.jama=d.jama||{};d.jama[k]=was[1]}if(was[2])snSet(dk,k,was[2]);if(was[3])(d.lateWhy=d.lateWhy||{})[k]=was[3];save();renderPrayers()});return}
     if(b.dataset.prs!=null){const v=b.dataset.prs;plSet(dk,k,prxStatus(dk,k)===v?'':v);
       /* late or missed cannot stay «in congregation» */
       if(v!=='on'&&prxKind(dk,k)&&prxStatus(dk,k)===v){const d=day(dk);delete d.jama[k];save()}

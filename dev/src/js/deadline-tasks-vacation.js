@@ -67,8 +67,8 @@ function openLt(x,mode){const k=todayKey(),box=$('#ltBox'),lg=x.log&&x.log[k];le
   on('eDel',()=>{if(!confirm(t('lt.delQ')))return;S.ltasks=LT().filter(q=>q!==x);save();closeLt();renderLt();if(curView()==='cal')renderCal()});}
 function renderLtOpts(){const o=$('#ltOpts'),tk=todayKey();o.innerHTML=`<div class="ltform in3"><label>${t('lt.dl')}<input type="date" class="in" id="nDl" min="${tk}" value="${dKey(addDays(keyToDate(tk),14))}"></label><label>${t('lt.chN')}<input type="number" class="in" id="nCh" min="0" max="500" placeholder="—"></label><label>${t('lt.pj')}<input class="in" id="nPj" dir="ltr" placeholder="3 / 3,2,4"></label></div><small>${t('lt.optsHint')}</small>`}
 $('#dlBtn').onclick=()=>{const o=$('#ltOpts');o.hidden=!o.hidden;if(!o.hidden)renderLtOpts();renderLt();$('#taskIn').focus()};
-$('#vacBtn').onclick=()=>{const k=todayKey();S.vac=S.vac||{};if(S.vac[k])delete S.vac[k];else S.vac[k]=1;save();renderLt();if(curView()==='cal')renderCal()};
-function ltAddFromForm(text){const dl=$('#nDl').value,tk=todayKey();if(!dl||dl<tk){toast(t('lt.needDl'));return false}
+$('#vacBtn').onclick=()=>{const k=todayKey();S.vac=S.vac||{};const on=!S.vac[k];if(on)S.vac[k]=1;else delete S.vac[k];save();renderLt();uxtUndo(t(on?'uxt.vacOn':'uxt.vacOff'),()=>{if(on)delete S.vac[k];else S.vac[k]=1;save();renderLt();if(curView()==='cal')renderCal()},5000);if(curView()==='cal')renderCal()};
+function ltAddFromForm(text){const dl=$('#nDl').value,tk=todayKey();if(!dl||dl<tk){toast(t('lt.needDl'));uxtBad($('#nDl'));return false}
   LT().push({id:uid(),text,start:tk,deadline:dl,status:'active',cps:parseCps($('#nCh').value,$('#nPj').value),prog:{ch:0,pj:0,pct:0},log:{},created:Date.now()});
   $('#ltOpts').hidden=true;save();renderLt();toast(t('lt.added',gStr(keyToDate(dl))));return true}
 function setVacRange(keys,on){S.vac=S.vac||{};keys.forEach(k=>{if(on)S.vac[k]=1;else delete S.vac[k]});save();renderCal();renderLt()}
@@ -78,19 +78,19 @@ function ltDayHTML(k){const rows=[];LT().forEach(x=>{const lg=x.log&&x.log[k];
     if(x.deadline===k&&x.status==='active')rows.push(`<li>⏱ ${esc(t('lt.dueHere',x.text))}</li>`)});
   return rows.length?`<div class="sec"><b>${t('lt.sec')}</b><ul>${rows.join('')}</ul></div>`:''}
 function renderTasks(){renderLt();const tk=todayKey(),d=day(tk),el=$('#tasks');const list=[...d.tasks.filter(x=>!x.done),...d.tasks.filter(x=>x.done)];
-  el.innerHTML=list.length?list.map(x=>`<li class="task ${x.done?'done':''}" data-id="${x.id}"><button class="ck">${ICON_CHECK}</button><div class="tb"><span class="tx" contenteditable="true" spellcheck="false" dir="auto">${esc(x.text)}</span>${taskMeta(x)}</div>${x.done&&x.doneAt?`<span class="t">${fmtT(x.doneAt)}</span>`:''}${x.done?'':`<button class="pp" title="${t('tk.pp')}">${ICON_PP}</button>`}<button class="del">✕</button></li>`).join(''):`<div class="empty">${t('tasks.empty')}</div>`;
+  el.innerHTML=list.length?list.map(x=>`<li class="task ${x.done?'done':''}" data-id="${x.id}"><button class="ck" role="checkbox" aria-checked="${!!x.done}" aria-label="${esc(t('a11y.ck',x.text))}">${ICON_CHECK}</button><div class="tb"><span class="tx" contenteditable="true" enterkeyhint="done" spellcheck="false" dir="auto">${esc(x.text)}</span>${taskMeta(x)}</div>${x.done&&x.doneAt?`<span class="t">${fmtT(x.doneAt)}</span>`:''}${x.done?'':`<button class="pp" title="${t('tk.pp')}">${ICON_PP}</button>`}<button class="del" title="${esc(t('del'))}" aria-label="${esc(t('uxt.delT',x.text))}">✕</button></li>`).join(''):`<div class="empty">${t('tasks.empty')}</div>`;
   const dn=d.tasks.filter(x=>x.done).length;$('#taskCount').textContent=d.tasks.length?dn+' / '+d.tasks.length:'';
   $$('#tasks .task').forEach(li=>{const x=d.tasks.find(q=>q.id===li.dataset.id);
     li.querySelector('.ck').onclick=()=>{x.done=!x.done;x.doneAt=x.done?Date.now():null;save();renderTasks();if(x.done)chimeSoft()};
     li.querySelector('.del').onclick=()=>{d.tasks=d.tasks.filter(q=>q!==x);if(x.from){const o=S.days[x.from]&&S.days[x.from].tasks.find(q=>q.id===x.fromId);if(o&&o.pp)o.pp=o.pp.filter(q=>q.id!==x.id)}save();renderTasks()};
     const pb=li.querySelector('.pp');if(pb)pb.onclick=()=>openPP(pb,tk,x.id);
     const tx=li.querySelector('.tx');tx.onblur=()=>{const v=tx.textContent.trim();if(v){x.text=v;save()}else tx.textContent=x.text};
-    tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tx.blur()}};});
+    tx.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tx.blur()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();tx.textContent=x.text;tx.blur()}};});
   const ms=missedTasks(),mEl=$('#missed');
-  mEl.innerHTML=ms.length?`<div class="mh">${t('tk.missed')} <span>${ms.length}</span></div><ul>${ms.map(({k,x})=>`<li data-k="${k}" data-id="${x.id}"><span class="nt">${t('tk.not')}</span><div class="tb"><span class="tx" dir="auto">${esc(x.text)}</span><small class="tmeta">${esc(dayLabel(k))}</small></div><button class="btn sm" data-pp>${ICON_PP}${t('tk.pp')}</button><button class="del" data-dis title="${t('tk.dismiss')}">✕</button></li>`).join('')}</ul>`:'';
+  mEl.innerHTML=ms.length?`<div class="mh">${t('tk.missed')} <span>${ms.length}</span></div><ul>${ms.map(({k,x})=>`<li data-k="${k}" data-id="${x.id}"><span class="nt">${t('tk.not')}</span><div class="tb"><span class="tx" dir="auto">${esc(x.text)}</span><small class="tmeta">${esc(dayLabel(k))}</small></div><button class="btn sm" data-pp>${ICON_PP}${t('tk.pp')}</button><button class="del" data-dis title="${t('tk.dismiss')}" aria-label="${esc(t('tk.dismiss')+': '+x.text)}">✕</button></li>`).join('')}</ul>`:'';
   mEl.querySelectorAll('li').forEach(li=>{const k=li.dataset.k,id=li.dataset.id;li.querySelector('[data-pp]').onclick=e=>openPP(e.currentTarget,k,id);
-    li.querySelector('[data-dis]').onclick=()=>{const x=S.days[k].tasks.find(q=>q.id===id);if(x){x.dismissed=true;save();renderTasks()}}});}
-function addTask(){const v=$('#taskIn').value.trim();if(!v)return;if(!$('#ltOpts').hidden){if(ltAddFromForm(v))$('#taskIn').value='';return}day(todayKey()).tasks.push({id:uid(),text:v,done:false,created:Date.now()});$('#taskIn').value='';save();renderTasks()}
+    li.querySelector('[data-dis]').onclick=()=>{const x=S.days[k].tasks.find(q=>q.id===id);if(x){x.dismissed=true;save();renderTasks();uxtUndo(t('uxt.hid'),()=>{delete x.dismissed;save();renderTasks()})}}});}
+function addTask(){const v=$('#taskIn').value.trim();if(!v){uxtBad($('#taskIn'));return}if(!$('#ltOpts').hidden){if(ltAddFromForm(v))$('#taskIn').value='';return}day(todayKey()).tasks.push({id:uid(),text:v,done:false,created:Date.now()});$('#taskIn').value='';save();renderTasks()}
 $('#taskAdd').onclick=addTask;$('#taskIn').onkeydown=e=>{if(e.key==='Enter')addTask()};
 $('#summary').oninput=e=>{day(todayKey()).summary=e.target.value;save()};
 

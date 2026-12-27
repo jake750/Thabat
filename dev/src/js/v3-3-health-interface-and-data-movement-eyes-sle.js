@@ -18,9 +18,9 @@ function openSport(){const d=day(todayKey()),L_=d.sport3||[];openInfo('🏃 '+t(
   $('#spSave').onclick=()=>{const m=+$('#spMin').value||0;if(m<=0)return;(d.sport3=d.sport3||[]).push({ic,min:m});const hb=hbFind('sport');if(hb&&hb.type==='check')hbSet(hb,true);else save();$$('.modal.on').forEach(x=>x.classList.remove('on'));toast(t('sp3.saved',m))}}
 function sportStreak(){let n=0;const tk=todayKey();for(let i=0;i<400;i++){const d=S.days[dKey(addDays(keyToDate(tk),-i))];const ok=d&&((d.sport3||[]).length||(d.hb&&d.hb.sport));if(ok)n++;else if(i>0)break}return n}
 /* 70. screen time (entered by hand) */
-function openScreen(){const d=day(todayKey());const v=prompt(t('sc3.ask'),d.screen3!=null?String(Math.round(d.screen3/60*10)/10):'');if(v==null)return;const h=parseFloat(String(v).replace(',','.'));if(isNaN(h))return;d.screen3=Math.round(h*60);save();toast(t('sc3.saved',h))}
+function openScreen(){const d=day(todayKey());uiAsk(t('sc3.ask'),d.screen3!=null?String(Math.round(d.screen3/60*10)/10):'',v=>{const h=parseFloat(String(v).replace(',','.'));if(isNaN(h))return;d.screen3=Math.round(h*60);save();toast(t('sc3.saved',h))},{max:5,num:1})}
 /* 71. quit-habits: a day you kept away counts */
-function addQuitHabit(){const n=prompt(t('qh3.ask'));if(!n||!n.trim())return;HB().push({id:'q'+uid(),name:n.trim(),icon:'🚫',type:'check',quit:true});save();renderTodayEv();toast(t('qh3.added'))}
+function addQuitHabit(){uiAsk(t('qh3.ask'),'',n=>{if(!n)return;HB().push({id:'q'+uid(),name:n,icon:'🚫',type:'check',quit:true});save();renderTodayEv();toast(t('qh3.added'))},{max:60})}
 /* 69. meal reminders */
 function mealItems(out,now){const M=HL().meals;if(!M||!M.on)return;const td=keyToDate(todayKey());for(let i=0;i<2;i++){const d=addDays(td,i);[['b','ml3.b'],['l','ml3.l'],['d','ml3.d']].forEach(([k,l],j)=>{if(!M[k])return;const at=atTime(d,M[k]);if(at>now)out.push({id:6700+i*3+j,t:at,title:'🍽 '+t(l),body:t('ml3.body'),open:'today'})})}}
 {const _ex4=extraSched;extraSched=function(out,now){_ex4(out,now);try{mealItems(out,now)}catch(e){}}}
