@@ -118,7 +118,7 @@ hookFn('renderDetail',()=>renderDetail,f=>{renderDetail=f},'post',function(k){co
   const tick=UXC.tick;UXC.tick=null;if(tick&&!apmRM()){const b=[...document.querySelectorAll('#detail [data-tck]')].find(x=>x.dataset.tck===tick);if(b)apmAnim(b,[{transform:'scale(.6)'},{transform:'scale(1.18)',offset:.45},{transform:'none'}],{duration:420})}
   readSoon('uxcTl',uxcTl)});
 /* the names under «your day between prayers» stay inside the panel (Fajr stood half outside it); the small line keeps pointing at the right minute */
-function uxcTl(){const b=$('#detail .dtlcal .bar');if(!b)return;const B=b.getBoundingClientRect(),z=uiZoom()||1,W=[];document.querySelectorAll('#detail .dtlcal .pts span').forEach(s=>{const r=s.getBoundingClientRect(),d=r.right>B.right?B.right-r.right:r.left<B.left?B.left-r.left:0;if(d)W.push([s,d/z])});
+function uxcTl(){const b=$('#detail .dtlcal .bar');if(!b)return;const B=b.getBoundingClientRect(),z=uiZoom()||1,W=[];document.querySelectorAll('#detail .dtlcal .pts span').forEach(s=>{const r=s.getBoundingClientRect(),d=r.right>B.right?B.right-r.right:r.left<B.left?B.left-r.left:0;if(Math.abs(d)>.5)W.push([s,(parseFloat(s.style.getPropertyValue('--uxd'))||0)+d/z])});
   W.forEach(([s,d])=>s.style.setProperty('--uxd',d.toFixed(1)+'px'))}
 
 /* the panel's rows glide to their new places when something in the same day changes (a tick, an undo, a deletion) */

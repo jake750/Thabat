@@ -61,3 +61,10 @@
  .ds-fa .btn{min-height:44px;min-width:72px}
 }
 .cmka #cmkGo,#infoBox :is(.cmkr,.evtr,.emtr) .btn.ghost{display:inline-flex;align-items:center;justify-content:center}
+@media (max-width:700px){#ppPop.callg .ux4fbr{min-height:44px;display:flex;align-items:center;gap:8px}#occBtn::after{content:"";position:absolute;inset:-5px}}
+@media (max-width:700px){
+ #detail :is(.dtask,.dq-r){min-height:44px;align-items:center}#detail :is(.dtck,.dq-ck)::after{inset:-11px}
+ #detail li>:is([data-edits],[data-pp])::after,#detail .dtask>[data-pp]::after{inset-block:-14px;inset-inline:-18px -3px}
+ #detail :is([data-tdl],[data-dels])::after{inset-block:-13px;inset-inline:-4px -22px}
+ #detail .dnfc [data-dnf]{min-width:44px;min-height:44px}#detail .dclockw .link{position:relative}#detail .dclockw .link::after{content:"";position:absolute;inset:-13px -6px}
+}
