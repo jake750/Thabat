@@ -1,0 +1,55 @@
+/* ============ v3.235.0 (prefix uxl): the library section, quality and smoothness (dev/lists/2026-12-21-ux-lib.md) ============ */
+/* focus from the keyboard */
+#v-lib :is([data-card],[data-folder],.lbl[data-play],[data-book],[data-ao],[data-rid],.lpvlc,.lbch,.lbst,.lpvlcx):focus{outline:none}
+#v-lib :is([data-card],[data-folder],.lbl[data-play],[data-book],[data-ao],[data-rid],.lpvlc,.lbch,.lbst,.lpvlcx,button):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#v-lib .lshhero .lshc{outline:none}
+/* a touched card does not keep the look of a hovered one */
+@media(hover:none){
+  #v-lib :is(.lshc,.lbc):hover{border-color:var(--line);transform:none}
+  #v-lib :is(.lbl,.aurow:not(.on)):hover{background:none;border-color:transparent}
+  #v-lib .lpnav:not(:disabled):hover{border-color:var(--line);color:var(--text)}
+  #v-lib button.lpseg:hover{color:var(--muted);background:none}
+  #v-lib .lshm:hover{background:none}
+}
+#v-lib :is([data-card],[data-folder],.lbl[data-play],[data-book],[data-ao],[data-rid],.lpvlc,.lbch){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* room for the finger: the button keeps its look, the area around it answers too */
+@media(max-width:700px){
+  #v-lib :is(.lshdone,.lbdone,.lshm,.lshfcb,.lpvlcx,.aupp,.lh1rwx,.lchm){position:relative}
+  #v-lib :is(.lshfcb,.lpvlcx){position:absolute}
+  #v-lib :is(.lshdone,.lbdone,.lshm,.lshfcb,.lpvlcx,.aupp,.lh1rwx,.lchm)::after{content:"";position:absolute;top:50%;left:50%;width:max(100%,44px);height:max(100%,46px);transform:translate(-50%,-50%);border-radius:14px}
+  #v-lib .lbl:has(.lshdone){grid-template-columns:72px minmax(0,1fr) 38px 40px;gap:6px}
+  #v-lib .lbl .lshm{width:40px;height:40px}
+  #v-lib .lpnav{width:44px;height:44px}
+  #v-lib .lpseg{min-height:44px;padding:8px 10px}
+  #v-lib .lpvlc{min-height:58px}
+  #v-lib .lpvlc b{padding-inline-end:34px}
+  #v-lib .lordbtns button,#v-lib .lordon :is(.aurow,.lbl) .lordbtns button{width:44px;height:44px}
+  #v-lib .lordon :is(.lbl,.aurow).lorditem{padding-inline-end:104px}
+}
+/* the path: the side that hides more of it fades */
+#v-lib .lpsegs{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px calc(100% - 14px),transparent 100%);padding-inline:8px}
+/* refresh and waiting */
+@keyframes uxlturn{to{transform:rotate(360deg)}}
+#lbRe.uxlspin{opacity:.8;cursor:progress}
+#lbRe.uxlspin>*{animation:uxlturn .9s linear infinite}
+#v-lib .uxlspin2{opacity:.55;cursor:progress;pointer-events:none}
+.lbst.uxltap{cursor:pointer;min-height:36px;display:inline-flex;align-items:center}
+.uxloff{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 90%,transparent);font-size:13px;line-height:1.6;color:var(--muted)}
+.uxloff span{flex:1 1 220px;min-width:0}.uxloff .btn{min-height:40px}
+.uxlsk>div{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;border:1px solid var(--line)}
+.uxlsk i{aspect-ratio:16/9;border-radius:11px}.uxlsk b{height:11px;border-radius:6px}.uxlsk b+b{width:55%}
+.uxlsk :is(i,b){background:color-mix(in srgb,var(--text) 9%,transparent);animation:uxlwait 1.3s ease-in-out infinite alternate}
+@keyframes uxlwait{from{opacity:.45}to{opacity:1}}
+html.rmotion .uxlsk :is(i,b){animation:none}
+/* search */
+.lshsearch{position:relative}
+.lshsearch input::-webkit-search-cancel-button{display:none}
+.lshsearch input{padding-inline-end:48px;min-height:44px}
+.uxlqx{position:absolute;inset-inline-end:2px;top:50%;width:44px;height:44px;margin-top:-22px;border:none;background:none;color:var(--muted);border-radius:12px;font-size:15px;cursor:pointer;display:grid;place-items:center}
+.uxlqx[hidden]{display:none}
+@media(hover:hover){.uxlqx:hover{color:var(--text)}}
+.uxlcnt{margin:0 4px 8px;font-size:12px;color:var(--muted)}.uxlcnt:empty{display:none}
+.uxlhl{background:color-mix(in srgb,var(--accF) 34%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+.uxlno{text-align:center;padding:26px 12px}.uxlno p{margin:0 0 12px;overflow-wrap:anywhere}.uxlno .btn{min-height:42px}
+/* folding chapters: a full-width target */
+#v-lib .lbch.lchtg{min-height:36px;display:flex;align-items:center;border-radius:10px}

@@ -52,13 +52,13 @@ function lshFolderView(id){const f=lshGet(id);if(!f){LIB.open=null;return lshTop
   if(f.course&&list.length){let lastCh=null;const rows=list.map(x=>{const ch=x.ch!==lastCh?(lastCh=x.ch,x.ch?`<div class="lbch" dir="auto">${esc(x.ch)}</div>`:''):'';return ch+lshRow({...x,ch:''},P,id)}).join('');
     return crumbs+acts+head+(kids.some(k=>!k.course)?`<div class="lshfs">${kids.filter(k=>!k.course).map(lshFolderTile).join('')}</div>`:'')+`<div class="lbles">${rows}</div>`}
   return crumbs+acts+head+sub+(linked?`<div class="lshgrid">${linked}</div>`:'')+(singles?`<div class="lbles">${singles}</div>`:'')+(!kids.length&&!own.length?`<p class="muted lshhint">${t('lsh.empty')}</p>`:'')}
-function lshSearch(q){const P=LIBS().prog,s=q.toLowerCase(),all=libCourses().flatMap(c=>libMedia(c).map(x=>({...x,ch:c.n+(x.ch?' › '+x.ch:'')}))),
-  vids=all.filter(x=>libTitle(x.n).toLowerCase().includes(s)||x.ch.toLowerCase().includes(s)).slice(0,60),
-  fol=LSH().filter(f=>f.n.toLowerCase().includes(s)),cs=libCourses().filter(c=>c.n.toLowerCase().includes(s)),
-  files=libCourses().flatMap(c=>libFiles(c).map(f=>({...f,ch:c.n}))).filter(f=>f.n.toLowerCase().includes(s)).slice(0,30);
-  if(!vids.length&&!fol.length&&!cs.length&&!files.length)return`<p class="muted lshhint">${t('lsh.noHits')}</p>`;
+function lshSearch(q){const P=LIBS().prog,s=lshNorm(q),all=libCourses().flatMap(c=>libMedia(c).map(x=>({...x,ch:c.n+(x.ch?' › '+x.ch:'')}))),
+  vids=all.filter(x=>uxlNorm(lrnName(x.id)||libTitle(x.n)).includes(s)||uxlNorm(x.ch).includes(s)).slice(0,60),
+  fol=LSH().filter(f=>uxlNorm(f.n).includes(s)),cs=libCourses().filter(c=>uxlNorm(c.n+' '+lrnName(c.id)).includes(s)),
+  files=libCourses().flatMap(c=>libFiles(c).map(f=>({...f,ch:c.n}))).filter(f=>uxlNorm(f.n).includes(s)).slice(0,30);
+  if(!vids.length&&!fol.length&&!cs.length&&!files.length)return uxlNoHits(q);
   return`${fol.length?`<div class="lshfs">${fol.map(lshFolderTile).join('')}</div>`:''}${cs.length?`<div class="lshgrid">${cs.map(c=>{const q=libCourseProg(c);return lshCard('d',c.id,c.n,{...q,pct:q.n?Math.round(q.done/q.n*100):0})}).join('')}</div>`:''}
-    ${vids.length?`<div class="lbles">${vids.map(x=>lshRow(x,P)).join('')}</div>`:''}${files.length?`<h4 class="lbfh">📎 ${t('lb.files')}</h4><div class="lbfs">${files.map(f=>`<div class="lbf"><span dir="auto">${esc(f.n)}<small>${esc(f.ch||'')} · ${fmtSz(f.s)}</small></span></div>`).join('')}</div>`:''}`}
+    ${vids.length?`<div class="lbles">${vids.map(x=>lshRow(x,P)).join('')}</div>`:''}${files.length?`<h4 class="lbfh">📎 ${t('lb.files')}</h4><div class="lbfs">${files.map(f=>`<div class="lbf"><span dir="auto">${esc(f.n)}<small>${esc(f.ch||'')} · ${fmtSz(f.s)}</small></span>${uxlFileBtns(f)}</div>`).join('')}</div>`:''}`}
 /* the page: the original head and the PC-course view stay; the home, folders and search are new */
 {const _rl=renderLib;renderLib=function(){const isPc=LIB.open&&!String(LIB.open).startsWith('f:');if(isPc){_rl();lshPcCourseExtras();return}
   _rl();const box=$('#libBox');if(!box||!LIBS().token&&!LIB.tree&&!bkLocal().length)return;const head=box.querySelector('.lbhead');if(!head)return;
@@ -82,7 +82,7 @@ function lshBindBody(b){if(!b)return;const L_=LIBS();
   const hd=$('#lshHide');if(hd)hd.onchange=()=>{L_.hideDone=hd.checked;save();renderLib()};
   const al=$('#lshAll');if(al)al.onclick=()=>{L_.showAll=!L_.showAll;save();renderLib()};
   const id=LIB.open&&String(LIB.open).startsWith('f:')?String(LIB.open).slice(2):null,f=id&&lshGet(id);
-  if(f){$('#lshUp').onclick=()=>{LIB.open=f.parent?'f:'+f.parent:null;renderLib()};
+  if(f&&$('#lshUp')){$('#lshUp').onclick=()=>{LIB.open=f.parent?'f:'+f.parent:null;renderLib()};
     $('#lshIsC').onchange=e=>{f.course=e.target.checked;save();renderLib()};
     $('#lshAdd').onclick=()=>lshPicker(f);$('#lshSub').onclick=()=>lshNewFolder(f.id);$('#lshMore').onclick=e=>lshFolderMenu(e.currentTarget,f)}}
 function lshNewFolder(parent){const n=prompt(t('lsh.folderName'));if(!n||!n.trim())return;const f={id:uid(),n:n.trim(),parent:parent||null,course:false,items:[]};LSH().push(f);save();LIB.open='f:'+f.id;renderLib()}
