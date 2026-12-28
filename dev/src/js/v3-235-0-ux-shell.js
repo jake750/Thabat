@@ -48,7 +48,8 @@ function uxhClosed(m){const o=UXH.from.get(m),k=UXH.key.get(m);UXH.from.delete(m
  const watch=m=>{if(!m||m.nodeType!==1||m._uxh||!m.matches('.modal,.sheet'))return;m._uxh=1;mo.observe(m,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
    /* keys pressed inside a window stay there: 1–5, letters and arrows no longer reach the page behind (Escape, Tab and Ctrl keys go on) */
    if(m.matches('.modal')&&!UXH_KEEP.has(m.id)&&m.id!=='fcModal')m.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(Escape|Tab|F\d+)$/.test(e.key))e.stopPropagation()})};
- $$('.modal,.sheet').forEach(watch);new MutationObserver(rs=>rs.forEach(r=>r.addedNodes.forEach(n=>{watch(n);uxhMenuIn(n)}))).observe(document.body,{childList:true})}
+ $$('.modal,.sheet').forEach(watch);new MutationObserver(rs=>rs.forEach(r=>r.addedNodes.forEach(n=>{const made=n.nodeType===1&&!n._uxh;watch(n);if(made&&n._uxh&&n.classList.contains('on'))try{uxhOpened(n)}catch(e){console.error(e)}   /* made and opened in one go */
+   uxhMenuIn(n)}))).observe(document.body,{childList:true})}
 /* new contents start at their top */
 hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'pre',function(){if(!uxhOn('#infoModal')){const b=$('#infoBox');if(b){b.style.scrollBehavior='auto';$('#infoModal').style.display='grid';b.scrollTop=0;$('#infoModal').style.display=''}}});
 
@@ -197,7 +198,7 @@ function uxhTstOut(el,dx){if(!el||el._gone)return;el._gone=true;const end=()=>{i
 {const box=$('#toasts');box.setAttribute('role','status');box.setAttribute('aria-live','polite');let el=null,x=0,y=0,d=0,lx=0,lt=0,v=0,go=0;
  box.addEventListener('touchstart',e=>{el=e.touches.length===1?e.target.closest('.toast'):null;if(!el)return;x=lx=e.touches[0].clientX;y=e.touches[0].clientY;d=v=go=0;lt=e.timeStamp},{passive:true});
  box.addEventListener('touchmove',e=>{if(!el)return;const p=e.touches[0];d=p.clientX-x;if(!go){if(Math.abs(p.clientY-y)>10&&Math.abs(p.clientY-y)>Math.abs(d)){el=null;return}if(Math.abs(d)<8)return;go=1}v=(p.clientX-lx)/Math.max(1,e.timeStamp-lt);lx=p.clientX;lt=e.timeStamp;el.style.translate=d/(uiZoom()||1)+'px 0';el.style.opacity=Math.max(.2,1-Math.abs(d)/300)},{passive:true});
- const up=e=>{const n=el;el=null;if(!n||!go)return;UXH.sw=performance.now();if(e.type==='touchend'&&(Math.abs(d)>84||Math.abs(v)>.5&&Math.abs(d)>24&&v*d>0)){uxhTstOut(n,d);return}const f=n.style.translate,o=n.style.opacity;n.style.translate=n.style.opacity='';apmAnim(n,[{translate:f,opacity:o},{translate:'0 0',opacity:1}],{duration:320,easing:apmCurve('snappy')})};
+ const up=e=>{const n=el;el=null;if(!n||!go)return;if(e.timeStamp-lt>90)v=0;UXH.sw=performance.now();if(e.type==='touchend'&&(Math.abs(d)>84||Math.abs(v)>.5&&Math.abs(d)>24&&v*d>0)){uxhTstOut(n,d);return}const f=n.style.translate,o=n.style.opacity;n.style.translate=n.style.opacity='';apmAnim(n,[{translate:f,opacity:o},{translate:'0 0',opacity:1}],{duration:320,easing:apmCurve('snappy')})};
  box.addEventListener('touchend',up,{passive:true});box.addEventListener('touchcancel',up,{passive:true});
  box.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-(UXH.sw||-1e4)<250)uxhMine(e)},true)}
 
