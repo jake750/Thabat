@@ -177,7 +177,7 @@ function qsaAfter(){const set=$('#infoBox .qpdset'),box=$('#infoBox');if(!set||s
   const et=$('#qEdgeT');if(et&&!(matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0))qsaOff(et.closest('.field'),t('qsa.onlyTouch'));
   qsaMods();
   /* 3 layout: search on top, side tabs on wide screens, folding sections on phones */
-  QSA.wide=(innerWidth/(uiZoom()||1))>=760;box.classList.toggle('qsaw',QSA.wide);set.classList.toggle('qsawide',QSA.wide);set.classList.toggle('qsanar',!QSA.wide);
+  QSA.wide=(WIN.w/(uiZoom()||1))>=760;box.classList.toggle('qsaw',QSA.wide);set.classList.toggle('qsawide',QSA.wide);set.classList.toggle('qsanar',!QSA.wide);
   if(QSA.wide&&!QSA.sec)QSA.sec='mushaf';
   const body=document.createElement('div');body.className='qsabody';set.querySelectorAll(':scope>section').forEach(s=>body.append(s));
   set.insertAdjacentHTML('afterbegin',`<div class="qsax qsaq">${uicSvg('search','')}<input type="search" class="in" id="qsaQ" autocomplete="off" placeholder="${esc(t('qsa.ph'))}" aria-label="${esc(t('qsa.ph'))}"></div>`+
@@ -193,9 +193,10 @@ function qsaAfter(){const set=$('#infoBox .qpdset'),box=$('#infoBox');if(!set||s
   if(QSA.re){if(sc)sc.scrollTop=QSA.yRe}
   else if(QSA.foc){const el=set.querySelector(QSA.foc),u=qsaUnit(el)||el;if(u){const s=u.closest('section[data-qsec]');if(s&&s.dataset.qsec!==QSA.sec)qsaGo(s.dataset.qsec,true);setTimeout(()=>{u.scrollIntoView({block:'center'});u.classList.add('qpdflash');setTimeout(()=>u.classList.remove('qpdflash'),1800);if(el&&el.focus&&el.matches('input,select'))try{el.focus({preventScroll:true})}catch(e){}},60)}}
   else{const L=qsaLs();if(sc&&L.sec===QSA.sec&&L.y)sc.scrollTop=L.y}}
-function qsaGo(k,init){const set=$('#infoBox .qpdset');if(!set)return;if(QSA.wide&&!k)k='mushaf';QSA.sec=k;
+function qsaGo(k,init){const set=$('#infoBox .qpdset');if(!set)return;if(QSA.wide&&!k)k='mushaf';const uh=!init&&!QSA.wide&&set.querySelector(`section[data-qsec="${k||QSA.sec}"]>h4`),uy=uh?uh.getBoundingClientRect().top:0;QSA.sec=k;
   set.querySelectorAll('section[data-qsec]').forEach(s=>{const on=s.dataset.qsec===k;s.classList.toggle('qsaon',on);const h=s.querySelector(':scope>h4');if(h&&!QSA.wide)h.setAttribute('aria-expanded',String(on))});
   set.querySelectorAll('[data-qsn]').forEach(b=>{const on=b.dataset.qsn===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});
+  if(uh){const sc=qsaScroller();if(sc)sc.scrollTop+=(uh.getBoundingClientRect().top-uy)/(uiZoom()||1)}
   if(k)qsaLsSet({sec:k});qsaSeen();
   if(!init){const sc=qsaScroller();if(QSA.wide){if(sc)sc.scrollTop=0}else if(k){const s=set.querySelector(`section[data-qsec="${k}"]`);if(s)setTimeout(()=>s.scrollIntoView({block:'nearest',behavior:'smooth'}),30)}}}
 /* 1 filter: rows, switches and buttons whose text (or a synonym) matches; whole sections when their title matches */

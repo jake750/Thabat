@@ -1,0 +1,120 @@
+/* ============ v3.235 uxq: the Quran section, taps and smoothness ============ */
+/* a larger place to tap, the same look */
+#mushaf .qh>span[role=button],#mushaf .qn[role=button],#mushaf .qf .qbtn{position:relative}
+#mushaf .qh>span[role=button]::after,#mushaf .qn[role=button]::after,#mushaf .qf .qbtn::after{content:'';position:absolute;inset:-9px -10px}
+#mushaf .qh>span[role=button]::after{inset:-14px -10px -5px}
+#mushaf .qn[role=button]{cursor:pointer;border-radius:8px}
+#mushaf .qn[role=button]::after{inset:-12px -14px}
+#mushaf .qh>span[role=button]:focus-visible,#mushaf .qn[role=button]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+@media(max-width:700px){html:not(.qfs) #mushaf>.qnav::before{content:'';position:absolute;inset:-4px -7px}}
+.uxqfl{position:absolute;top:0;bottom:0;width:22%;pointer-events:none;z-index:4;opacity:0;border-radius:inherit}
+.uxqfl.l{left:0;background:linear-gradient(90deg,color-mix(in srgb,var(--accF) 22%,transparent),transparent)}
+.uxqfl.r{right:0;background:linear-gradient(270deg,color-mix(in srgb,var(--accF) 22%,transparent),transparent)}
+@media(min-width:701px){#qbTop .qbpos{min-height:36px}}
+/* sheets */
+.qbsh.uxqout[hidden]{display:flex!important;pointer-events:none;animation:uxqdim .22s ease-in both}
+.qbsh.uxqout .qbshbox.card{animation:uxqdown .22s cubic-bezier(.4,0,.8,.5) both}
+.qbsh.qbpop.uxqout .qbshbox.card{animation:uxqfade .14s ease-in both}
+@keyframes uxqdim{to{background-color:transparent}}
+@keyframes uxqdown{from{transform:translateY(var(--uxqy,0px))}to{transform:translateY(100%)}}
+@keyframes uxqfade{to{opacity:0;transform:scale(.97)}}
+html.rmotion .qbsh.uxqout .qbshbox.card{animation:uxqbye .09s linear both}
+.qbshbox:focus{outline:none}
+.qbshh [data-x]{display:inline-grid!important;place-items:center;padding:0!important}
+.qbshh [data-x] .uic{width:17px;height:17px;margin:0}
+@media(max-width:700px){#qtbBar button{min-height:44px}#qbTools .qaopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#qbTools .qaopt{width:100%}#qbTools .qaopt.qaosel{grid-column:1/-1;flex-direction:row!important;justify-content:flex-start;min-height:48px}
+  #qbTools .qaosel select{min-height:44px;margin-inline-start:auto;min-width:130px}#qbTools .qaopts>.qsarst{grid-column:1/-1;justify-self:start}
+  #qc2Nb{min-height:44px;padding-block:0}#qc2Nb input{height:44px;margin:0}}
+/* the ayah bar and menus */
+.uxqbye{animation:uxqbye .15s ease-in both!important;pointer-events:none!important}
+@keyframes uxqbye{to{opacity:0}}
+@media(max-width:700px){.qtjbar.aybar:not(.qdb-s) .aydot{width:46px;min-height:44px}.qtjbar.aybar:not(.qdb-s) button:not(.aydot){min-height:44px;min-width:42px;justify-content:center}
+  .uxqpop select.in,.uxqpop input.in{min-height:44px}}
+.pppop.uxqpop{max-height:calc((100vh - 24px)/var(--uiz,1));overflow-y:auto;overscroll-behavior:contain}
+#tpAdd{flex:none;width:44px;min-height:44px;display:grid;place-items:center;padding:0;border-radius:10px;background:var(--accF);color:var(--onAccent)}
+.uxqpop button:focus-visible,.qtjbar button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* no blur on the light tiers: the page's text must not show through */
+html:is(.lite,.pmid) .pppop.uxqpop,html:is(.lite,.pmid) .qbpop .qbshbox.card{background:var(--panel2)!important;background:color-mix(in srgb,var(--panel2) 100%,var(--bg))!important}
+/* search */
+@media(max-width:700px){#qsMode button{min-height:44px}#qb2F select,#qb2F .qaopt{min-height:44px}.qb2gh{min-height:44px;padding-inline:12px!important}.q8dcp{min-height:44px;padding:0 10px!important}
+  .qb2d{height:44px;touch-action:pan-y}#ltBox:has(#qSres) .srchx{width:32px;height:32px;margin-inline-start:-38px}#ltBox:has(#qSres) .srchx::after{content:'';position:absolute;inset:-6px}}
+.qb2d .uxqh i{background:var(--accF);transform:scaleX(1.6)}
+#uxqBub{position:fixed;z-index:10000;padding:5px 11px;border-radius:10px;background:var(--accF);color:var(--onAccent);font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.tfn[role=button]{position:relative;border-radius:6px}.tfn[role=button]::after{content:'';position:absolute;inset:-10px -8px;display:inline}.tfn.open::after{display:none!important}
+.tfn[role=button]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* the index */
+.qc2l.q8bstar .qc2hd,.qc2l.q8bstar .qc2r{grid-template-columns:2.2em 32px minmax(0,1fr) 6.6em 6.6em}.qc2l.q8bstar .qc2hd>:nth-child(2){grid-column:span 2}
+.qc2l .qc2t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qc2hd span{white-space:nowrap}
+.q8bst{position:relative}.q8bst::after{content:'';position:absolute;inset:-9px -8px}
+#infoBox .qc2tabs{position:sticky;top:-1px;z-index:3;background:var(--panel);margin-inline:-6px;padding:6px}
+@media(max-width:700px){.qc2l.q8bstar .qc2hd,.qc2l.q8bstar .qc2r{grid-template-columns:1.7em 28px minmax(0,1fr) 4.6em 4.6em;gap:6px}.qc2r{min-height:52px}
+  #infoBox .qc2tabs{flex-wrap:nowrap;gap:4px}#infoBox .qc2tabs .btn{flex:1 1 0;min-width:0;min-height:44px;padding-inline:4px;justify-content:center}.q8bfl .chip,.q8bix select{min-height:44px}}
+/* bookmarks, tags, links, sections */
+@media(max-width:700px){#infoBox .q8ctabs button{min-height:44px}.qbmr .btn.sm,.qb2lr .btn.sm{min-width:44px;min-height:44px;padding-inline:8px}.qc2bf .btn,.qb2tc .chip{min-height:44px}
+  .qb2ll{max-height:none;overflow:visible}.q8ccol{gap:4px;flex-wrap:wrap}.q8ccol button{width:36px;height:36px;border:9px solid transparent;background-clip:padding-box;position:relative}
+  .q8ccol button.on{border-color:transparent;box-shadow:inset 0 0 0 2px var(--text)}.q8ccol .q8cc0{border:0;box-shadow:none;background:none}.q8ccol .q8cc0::before{content:'';position:absolute;inset:9px;border-radius:50%;border:2px dashed var(--muted)}.q8ccol .q8cc0.on{box-shadow:inset 0 0 0 2px var(--text);border:0}}
+.qb2lf{grid-template-columns:minmax(0,1fr) minmax(86px,auto)}.qb2lf>*{min-width:0;max-width:100%}
+/* parts added above after the window is drawn must not push its place */
+body[data-view="quran"] #infoBox{overflow-anchor:none}
+#infoBox .qc2tabs::before{content:'';position:absolute;inset:-34px -10px 100%;background:var(--panel)}
+/* the khatma and the wird */
+@property --uxqp{syntax:'<number>';inherits:false;initial-value:0}
+#qKhatma .khat>.ring{background:conic-gradient(var(--accF) calc(var(--uxqp)*1%),var(--panel2) 0)}
+#qStEd{position:relative}#qStEd::after{content:'';position:absolute;inset:-13px -12px}
+#qKhatma .khist>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer}#qKhatma .khist>summary::-webkit-details-marker{display:none}
+#qKhatma .khist>summary::before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .25s var(--apm-snappy,ease-out)}html[dir=rtl] #qKhatma .khist>summary::before{transform:rotate(135deg)}#qKhatma .khist[open]>summary::before{transform:rotate(45deg)!important}
+#qToday .qck,.khefsw .qck{position:relative}#qToday .qck::after{content:'';position:absolute;inset:-12px}
+#qToday .qchk:not(.dis) .lb{cursor:pointer}#qToday .qchk .lb small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#v-quran #qK1,#v-quran [data-qa=p1]{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+#infoBox.qc1box>h2,#infoBox.qc1box .infoh{position:sticky;top:-25px;z-index:4;background:var(--panel);margin-inline:-6px;padding:8px 6px}
+#infoBox .hpld{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-block:8px}
+#infoBox .hpld .chk{position:relative;display:grid;place-items:center;min-height:44px;margin:0;padding:0 2px;border:1px solid var(--line);border-radius:11px;font-size:12px;text-align:center;cursor:pointer;transition:background-color .18s,border-color .18s}
+#infoBox .hpld .chk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#infoBox .hpld .chk>span{width:100%;text-align:center;white-space:nowrap}
+#infoBox .hpld .chk:has(input:checked){background:color-mix(in srgb,var(--accF) 24%,transparent);border-color:var(--accent);font-weight:600}
+#infoBox .hpld .chk:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:700px){#qKhatma .btn.sm,#qToday .btn.sm,#qMap .btn.sm,#v-quran .stack .btn.sm{min-height:44px}#qKhatma .khist>summary{min-height:44px}
+  #qToday .qck{width:24px;height:24px}#qToday .q8fpc .chip{min-width:44px;min-height:44px;justify-content:center}#qToday .q8fpo{min-width:36px;min-height:44px}
+  #infoBox .qc1kr,#infoBox .qsmr{min-height:44px}#infoBox .qc1rp .btn{min-width:46px;min-height:44px}#infoBox .hzdsr{min-height:52px}#infoBox .hzdsr .btn.sm,#infoBox .khesr .btn.sm,#infoBox .khefr .btn.sm{min-width:44px;min-height:44px}
+  #infoBox .qhsr .btn.sm,#infoBox .qc1grs .btn.sm{min-height:44px;min-width:44px}}
+/* the hifz map */
+#qMap h3{flex-wrap:wrap;row-gap:4px}#qMap h3>span:first-child{flex:1 1 100%}
+#v-quran .hselbar.on{position:sticky;bottom:12px;z-index:6;background:var(--panel2);background:color-mix(in srgb,var(--accF) 12%,var(--panel2));box-shadow:0 8px 24px rgba(0,0,0,.28)}
+@media(max-width:700px){#v-quran .hselbar.on{bottom:calc(92px + env(safe-area-inset-bottom,0px))}#v-quran .hselbar .btn.sm{min-height:44px}#hmap:not(.hzdzz) .hc{width:11.2px;height:15px}#qMap .fdvch{min-height:40px}}
+#hmap{-webkit-touch-callout:none;-webkit-user-select:none}
+/* one foot at a time, and nothing under it */
+body[data-view="quran"] #infoBox .infob .thumbbar{position:static;background:none;backdrop-filter:none;border-top:0;margin-inline:0;padding-inline:0}
+@media(max-width:700px){body[data-view="quran"] #infoBox>.thumbbar{bottom:-20px;background:var(--panel)}}
+/* the year */
+@media(max-width:700px){body[data-view="quran"] #infoBox .qygnav .btn{min-width:44px;min-height:44px}}
+.qyglg i{cursor:default!important}.qygg i.uxqd{outline:2px solid var(--text);outline-offset:1px}.qygg:focus-visible{outline:none}.qygsc:has(.qygg:focus-visible){outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.uxqyl{min-height:1.7em;margin:8px 0 0;font-size:13px;color:var(--muted)}.uxqyl.on{color:var(--text);font-weight:600}
+/* the settings window */
+#infoBox .qpdset .sw-toggle{position:relative}#infoBox .qpdset .sw-toggle::before{content:'';position:absolute;inset:-11px -6px}
+#infoBox .qpdset .field:has(>.sw-toggle){cursor:pointer}
+@media(max-width:700px){#infoBox .qdbmk input[type=color],#infoBox .qhfc{width:44px;height:44px}#infoBox .qdbmkg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#infoBox .qpdset input[type=range]{height:44px;margin:0}#infoBox .qpdset .btn.sm,#infoBox .qpdset .qaopt,#infoBox .qpdset h4[role=button]{min-height:44px}}
+/* what floats, and the answer of a pressed row */
+.qb2back{touch-action:none}@media(max-width:700px){.qb2back .qb2bk{min-height:44px}.qb2back .qb2bx{width:44px;height:44px}}
+html:not(.rmotion) :is(#infoBox,#ltBox) :is(.qc2r,.qsr,.qbmgo,.qc1kr,.qsmr,.hzdtile,.hzdmr,.qmdpg,.qb2gh){transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .16s}
+html:not(.rmotion) :is(#infoBox,#ltBox) :is(.qc2r,.qsr,.qbmgo,.qc1kr,.qsmr,.hzdtile,.hzdmr,.qmdpg,.qb2gh):active{transform:scale(.98)}
+:is(#infoBox,#ltBox) :is(.qc2r,.qsr,.qbmgo,.qc1kr,.qsmr,.hzdtile,.hzdmr,.qb2gh):active{background-color:color-mix(in srgb,var(--accF) 14%,transparent)}
+.uxqem{padding:18px 0;text-align:center}
+/* the plan's rows are only opened, never dragged: a finger on them scrolls the list */
+#infoBox.qc1box .qc1kr[data-qc1go]{touch-action:pan-y;cursor:pointer}
+/* the bar of picked pages is one line that slides, so the map stays in sight; its name stays put */
+@media(max-width:700px){
+#v-quran .hselbar.on{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+#v-quran .hselbar.on::-webkit-scrollbar{display:none}
+#v-quran .hselbar.on>*{flex:none;width:auto;flex-wrap:nowrap;margin-block:0}
+#v-quran .hselbar.on>#qSelN{position:sticky;inset-inline-start:-1px;z-index:1;margin-inline-end:4px;padding:6px 4px;background:inherit;background-color:color-mix(in srgb,var(--accF) 12%,var(--panel2));border-radius:8px;white-space:nowrap}
+}
+/* the order of the tabs and of the ayah buttons */
+.qcbtab{transition:background-color .3s,box-shadow .3s}.qcbtab.uxqmv{box-shadow:inset 0 0 0 1.5px var(--accent)}
+@media(max-width:700px){#infoBox .qcbtab .btn.sm{min-width:44px;min-height:44px}}
+/* longer words (English, Turkish): the switches two in a row and never squeezed, a bookmark's buttons under its text */
+.qaopt>i{flex:none}
+@media(max-width:700px){html:not([lang=ar]) #qbTools .qaopts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #infoBox .qbmr{flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:700px){#infoBox .qbmr>.qbmgo{flex:1 1 calc(100% - 50px)}
+  body[data-view="quran"] #infoBox :is(.qbmr,.qb2lr,.qygnav,.khesr,.khefr,.hzdsr,.qcbtab,.qc1rp) .btn{display:inline-flex;align-items:center;justify-content:center}}
+@media(max-width:700px){#tfxSDl{min-height:44px;padding-inline:8px}}

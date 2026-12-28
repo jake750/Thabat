@@ -24,7 +24,7 @@ function qc2IxOpen(tab){if(tab)QC2.tab=tab;const Q=S.quran,M=new Set(Q.memorized
   const box=$('#infoBox');box.classList.add('qc2box');
   box.querySelector('.qc2tabs').onclick=e=>{const b=e.target.closest('[data-qc2t]');if(b)qc2IxOpen(b.dataset.qc2t)};
   box.querySelector('.qc2l').onclick=e=>{const b=e.target.closest('[data-qc2go]');if(!b)return;closeInfo2();if(curView()!=='quran')showView('quran');qShow(+b.dataset.qc2go)};
-  const c=box.querySelector('.qc2r.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),60)}
+  uxqIxCur(box)}
 function qc2IxBtn(){const k=$('#qixBtn');if(!k||$('#qc2IxB'))return;k.insertAdjacentHTML('beforebegin',`<button class="btn sm ghost" id="qc2IxB">📑 ${esc(t('qc2.ixB'))}</button>`);$('#qc2IxB').onclick=()=>qc2IxOpen()}
 
 /* ---- 71 recent searches ---- */

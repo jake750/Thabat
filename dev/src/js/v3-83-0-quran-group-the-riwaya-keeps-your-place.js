@@ -40,7 +40,7 @@ function qbmOpen(){const L_=qbmList(),r=S.quran.riwaya,p=qbmHere();
   box.querySelector('.qbml').onclick=e=>{const b=e.target.closest('[data-qa]'),row=e.target.closest('[data-qbm]');if(!b||!row)return;const id=row.dataset.qbm,L2=qbmList(),i=L2.findIndex(x=>x.id===id);if(i<0)return;
     if(b.dataset.qa==='go')qbmGo(id);
     else if(b.dataset.qa==='ren'){const v=prompt(t('qbm.name'),L2[i].n);if(v!=null&&v.trim()){L2[i].n=v.trim();save();qbmOpen()}}
-    else if(b.dataset.qa==='del'){const it=L2.splice(i,1)[0];save();qbmOpen();toastAct(t('qbm.deleted'),t('undo'),()=>{qbmList().splice(i,0,it);save();if($('#infoBox.qbmbox'))qbmOpen()})}}}
+    else if(b.dataset.qa==='del'){const it=L2.splice(i,1)[0];save();uxqFlip(qbmOpen);toastAct(t('qbm.deleted'),t('undo'),()=>{qbmList().splice(i,0,it);save();if($('#infoBox.qbmbox'))qbmOpen()})}}}
 {hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'pre',function(){try{const b=$('#infoBox');if(b)b.classList.remove('qbmbox','qygbox')}catch(e){}})}
 {hookFn('qbLayout',()=>qbLayout,f=>{qbLayout=f},'post',function(){try{const tb=$('#qbTools .qbshb');if(!tb||$('#qbmBtn'))return;const g=$('#qbGoTo');
   const h=`<button class="btn sm ghost qbtool" id="qbmBtn" data-qbl="1">🔖<small>${esc(t('qbm.t'))}</small></button>`;if(g)g.insertAdjacentHTML('afterend',h);else tb.insertAdjacentHTML('afterbegin',h);
