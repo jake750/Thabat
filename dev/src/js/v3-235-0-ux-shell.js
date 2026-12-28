@@ -13,7 +13,7 @@ function uxhClose(m){if(!m)return;const f=UXH_CLOSE[m.id];if(f)f();else if(m.cla
 function uxhMine(e){e.preventDefault();e.stopImmediatePropagation()}
 
 /* ---- Escape: one layer for each press ---- */
-addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||e.defaultPrevented)return;const w=$('#wntOv');if(w){uxhMine(e);w.remove();return}const m=uxhTop();
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||e.defaultPrevented||NLP.el)return;const w=$('#wntOv');if(w){uxhMine(e);w.remove();return}const m=uxhTop();
   if(typeof CPK!=='undefined'&&CPK){uxhMine(e);uxhCpkBack();return}
   if(TPK.el&&!RPK.el&&!(e.target.matches&&e.target.matches('.tpkin'))){uxhMine(e);uxhTpkBack();return}
   if(uxhOwn(m))return;
