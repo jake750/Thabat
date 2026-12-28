@@ -21,15 +21,15 @@ function auCard(kind,o){const ids=kind==='p'?o.items.filter(auRec):auAll(o.id),h
 /* the audio pages: home «🎧 audio», a folder, a playlist */
 function auAddBar(){return`<div class="auadd"><input class="in" id="auUrl" dir="ltr" placeholder="${esc(t('au.urlPh'))}"><button class="btn sm pri" id="auGet">⤓ ${t('rc.get')}</button><button class="btn sm" id="auFileB">📁 ${t('rc.file')}</button><input type="file" id="auFile" accept="audio/*,.mp3,.m4a,.ogg,.opus,.wav,.webm,.aac" multiple hidden></div><div class="rcst" id="auSt"></div>`}
 function auView(){const A=AUD(),rtl=document.documentElement.dir==='rtl',o=String(LIB.open),rest=o.slice(3);let crumbs,body;
-  const q=AUX.q.trim().toLowerCase(),match=r=>!q||(r.title+' '+(r.reciter||'')).toLowerCase().includes(q);
+  const q=lshNorm(AUX.q.trim()),match=r=>!q||uxlNorm(r.title+' '+(r.reciter||'')).includes(q);
   if(rest.startsWith('f:')){const f=auF(rest.slice(2));if(!f){LIB.open='au:';return auView()}const kids=auKids(f.id),own=(f.items||[]).map(auRec).filter(Boolean).filter(match);
     crumbs=`<div class="lbbar"><button class="btn sm ghost" id="auUp">${rtl?'›':'‹'} ${f.parent?esc(auF(f.parent).n):t('au.t')}</button><b dir="auto">${esc(f.n)}</b></div>
       <div class="lshacts"><button class="btn sm pri" id="auPlayAll">▶ ${t('au.playAll')}</button><button class="btn sm ghost" id="auShuf">🔀 ${t('au.shuffle')}</button><button class="btn sm ghost" id="auSubF">📁 ${t('lsh.newSub')}</button><button class="btn sm ghost" id="auFM">⋯</button></div>`;
     body=`${kids.length?`<div class="lshfs">${kids.map(k=>auCard('f',k)).join('')}</div>`:''}<div class="aulist">${own.map(r=>auRow(r,'f:'+f.id)).join('')||(kids.length?'':`<p class="muted lshhint">${t('au.emptyF')}</p>`)}</div>`}
-  else if(rest.startsWith('p:')){const p=auP(rest.slice(2));if(!p){LIB.open='au:';return auView()}const recs=p.items.map(auRec).filter(Boolean);
+  else if(rest.startsWith('p:')){const p=auP(rest.slice(2));if(!p){LIB.open='au:';return auView()}const recs=p.items.map(auRec).filter(Boolean).filter(match);
     crumbs=`<div class="lbbar"><button class="btn sm ghost" id="auUp">${rtl?'›':'‹'} ${t('au.t')}</button><b dir="auto">🎶 ${esc(p.n)}</b><span class="lbpr">${t('au.count',recs.length)} · ${rcFmt(auDur(p.items))}</span></div>
       <div class="lshacts"><button class="btn sm pri" id="auPlayAll">▶ ${t('au.playAll')}</button><button class="btn sm ghost" id="auShuf">🔀 ${t('au.shuffle')}</button><button class="btn sm ghost" id="auPM">⋯</button></div>`;
-    body=`<div class="aulist">${recs.map((r,i)=>auRow(r,'p:'+p.id,i,recs.length)).join('')||`<p class="muted lshhint">${t('au.emptyP')}</p>`}</div>`}
+    body=`<div class="aulist">${recs.map((r,i)=>auRow(r,q?'':'p:'+p.id,i,recs.length)).join('')||`<p class="muted lshhint">${t('au.emptyP')}</p>`}</div>`}
   else{const placed=auPlaced(),loose=RCL().filter(r=>(AUX.all||!placed.has(r.id))&&match(r));
     crumbs=`<div class="lbbar"><button class="btn sm ghost" id="auUp">${rtl?'›':'‹'} ${t('lb.all')}</button><b>🎧 ${t('au.t')}</b><span class="lbpr">${t('au.count',RCL().length)}</span></div>${auAddBar()}`;
     body=`<div class="lshh"><h4 class="lbfh">🎶 ${t('au.playlists')}</h4><button class="btn sm" id="auNewP">＋ ${t('au.newP')}</button></div>${A.pl.length?`<div class="lshfs">${A.pl.map(p=>auCard('p',p)).join('')}</div>`:`<p class="muted lshhint">${t('au.noP')}</p>`}
@@ -49,26 +49,26 @@ function auBind(b){const A=AUD(),o=String(LIB.open).slice(3),fid=o.startsWith('f
   if(pid){const p=auP(pid);b.querySelectorAll('[data-up],[data-dn]').forEach(x=>x.onclick=()=>{const i=+(x.dataset.up??x.dataset.dn),j=x.dataset.up!=null?i-1:i+1,its=p.items.filter(auRec);[its[i],its[j]]=[its[j],its[i]];p.items=its;save();renderLib()})}
   const pa=$('#auPlayAll');if(pa)pa.onclick=()=>auPlay(list());const sh=$('#auShuf');if(sh)sh.onclick=()=>auPlay(list(),null,true);
   const nf=$('#auNewF');if(nf)nf.onclick=()=>auNewFolder(null);const sf=$('#auSubF');if(sf)sf.onclick=()=>auNewFolder(fid);
-  const np=$('#auNewP');if(np)np.onclick=()=>{const n=prompt(t('au.pName'));if(!n||!n.trim())return;const p={id:uid(),n:n.trim(),items:[]};A.pl.push(p);save();LIB.open='au:p:'+p.id;renderLib()};
+  const np=$('#auNewP');if(np)np.onclick=async()=>{const n=await uxlAsk(t('au.pName'));if(!n||!n.trim())return;const p={id:uid(),n:n.trim(),items:[]};A.pl.push(p);save();LIB.open='au:p:'+p.id;renderLib()};
   const al=$('#auAll');if(al)al.onclick=()=>{AUX.all=!AUX.all;renderLib()};
   const fm=$('#auFM');if(fm)fm.onclick=()=>auGroupMenu(fm,'f',auF(fid));const pm=$('#auPM');if(pm)pm.onclick=()=>auGroupMenu(pm,'p',auP(pid));
   const g=$('#auGet');if(g){const go=()=>{const u=$('#auUrl').value.trim();if(u)auFromUrl(u)};g.onclick=go;$('#auUrl').onkeydown=e=>{if(e.key==='Enter')go()}}
-  const fb=$('#auFileB');if(fb){fb.onclick=()=>$('#auFile').click();$('#auFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs)await rcSave(f,{title:f.name.replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' '),src:t('rc.local')});renderLib()}}}
-function auNewFolder(parent){const n=prompt(t('lsh.folderName'));if(!n||!n.trim())return;const f={id:uid(),n:n.trim(),parent:parent||null,items:[]};AUD().f.push(f);save();LIB.open='au:f:'+f.id;renderLib()}
+  const fb=$('#auFileB');if(fb){fb.onclick=()=>$('#auFile').click();$('#auFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let ui=0;for(const f of fs){if(fs.length>1)auSt(t('uxl.adding',++ui,fs.length));await rcSave(f,{title:f.name.replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' '),src:t('rc.local')})}renderLib();if(fs.length>1)toast(t('uxl.added',fs.length))}}}
+async function auNewFolder(parent){const n=await uxlAsk(t('lsh.folderName'));if(!n||!n.trim())return;const f={id:uid(),n:n.trim(),parent:parent||null,items:[]};AUD().f.push(f);save();LIB.open='au:f:'+f.id;renderLib()}
 function auRecMenu(anchor,rid,fid,pid){const A=AUD(),r=auRec(rid);if(!r)return;const fp=f=>{const out=[];let x=f,g=0;while(x&&g++<20){out.unshift(x.n);x=x.parent?auF(x.parent):null}return out.join(' › ')};
   const p=lshMenu(anchor,`<div class="aymh">${t('lsh.addTo')}</div>${A.f.map(f=>`<button data-tf="${f.id}">📁 <span dir="auto">${esc(fp(f))}</span></button>`).join('')}<button data-tf="new">＋ ${t('lsh.newFolder')}</button>
     <div class="aymh">${t('au.addToP')}</div>${A.pl.map(x=>`<button data-tp="${x.id}">🎶 <span dir="auto">${esc(x.n)}</span></button>`).join('')}<button data-tp="new">＋ ${t('au.newP')}</button>
     <div class="aymh"></div><button data-a="ren">✏ ${t('lsh.rename')}</button><button data-a="dl">⤓ ${t('rc.save')}</button>${fid||pid?`<button data-a="rm">✕ ${t(pid?'au.rmP':'lsh.remove')}</button>`:''}<button data-a="del">🗑 ${t('au.del')}</button>`);
-  p.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{closePP();let f;if(b.dataset.tf==='new'){const n=prompt(t('lsh.folderName'));if(!n||!n.trim())return;f={id:uid(),n:n.trim(),parent:null,items:[]};A.f.push(f)}else f=auF(b.dataset.tf);if(!f.items.includes(rid))f.items.push(rid);save();toast(t('lsh.added',f.n));renderLib()});
-  p.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{closePP();let x;if(b.dataset.tp==='new'){const n=prompt(t('au.pName'));if(!n||!n.trim())return;x={id:uid(),n:n.trim(),items:[]};A.pl.push(x)}else x=auP(b.dataset.tp);if(!x.items.includes(rid))x.items.push(rid);save();toast(t('lsh.added',x.n));renderLib()});
+  p.querySelectorAll('[data-tf]').forEach(b=>b.onclick=async()=>{closePP();let f;if(b.dataset.tf==='new'){const n=await uxlAsk(t('lsh.folderName'));if(!n||!n.trim())return;f={id:uid(),n:n.trim(),parent:null,items:[]};A.f.push(f)}else f=auF(b.dataset.tf);if(!f.items.includes(rid))f.items.push(rid);save();toast(t('lsh.added',f.n));renderLib()});
+  p.querySelectorAll('[data-tp]').forEach(b=>b.onclick=async()=>{closePP();let x;if(b.dataset.tp==='new'){const n=await uxlAsk(t('au.pName'));if(!n||!n.trim())return;x={id:uid(),n:n.trim(),items:[]};A.pl.push(x)}else x=auP(b.dataset.tp);if(!x.items.includes(rid))x.items.push(rid);save();toast(t('lsh.added',x.n));renderLib()});
   p.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{closePP();const a=b.dataset.a;
-    if(a==='ren'){const n=prompt(t('lsh.rename'),r.title);if(n&&n.trim()){r.title=n.trim();save();renderLib()}}
+    if(a==='ren'){const n=await uxlAsk(t('lsh.rename'),r.title);if(n&&n.trim()){r.title=n.trim();save();renderLib()}}
     else if(a==='dl'){const bl=await idbGet('aud:'+r.id);if(bl)saveBytes(safeName(r.title)+'.'+(r.ext||'mp3'),bl.type||'audio/mpeg',bl);else toast(t('rc.missing'))}
     else if(a==='rm'){const snap=JSON.stringify(AUD());if(pid){const x=auP(pid);x.items=x.items.filter(i=>i!==rid)}else{const f=auF(fid);f.items=f.items.filter(i=>i!==rid)}save();renderLib();toastAct(t('lsh.removed',1),t('lsh.undo'),()=>{S.audio=JSON.parse(snap);save();renderLib()},8000)}
-    else if(a==='del'){if(!confirm(t('rc.delQ',r.title)))return;if(RCX.cur===r.id)rcStop();S.recits=RCL().filter(x=>x!==r);A.f.forEach(f=>f.items=f.items.filter(i=>i!==rid));A.pl.forEach(x=>x.items=x.items.filter(i=>i!==rid));await idbSet('aud:'+r.id,null);save();renderLib()}})}
+    else if(a==='del'){uxlRecDel(r)}})}
 function auGroupMenu(anchor,kind,o){if(!o)return;const A=AUD();const p=lshMenu(anchor,`<button data-a="ren">✏ ${t('lsh.rename')}</button>${kind==='f'?`<button data-a="move">📂 ${t('lsh.move')}</button>`:''}<button data-a="del">🗑 ${t(kind==='f'?'lsh.delete':'au.delP')}</button>`);
-  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{closePP();const a=b.dataset.a;
-    if(a==='ren'){const n=prompt(t('lsh.rename'),o.n);if(n&&n.trim()){o.n=n.trim();save();renderLib()}}
+  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{closePP();const a=b.dataset.a;
+    if(a==='ren'){const n=await uxlAsk(t('lsh.rename'),o.n);if(n&&n.trim()){o.n=n.trim();save();renderLib()}}
     else if(a==='move'){const bad=new Set(),walk=id=>{bad.add(id);auKids(id).forEach(k=>walk(k.id))};walk(o.id);const q=lshMenu(anchor,`<div class="aymh">${t('lsh.move')}</div><button data-to="">🏠 ${t('au.t')}</button>${A.f.filter(f=>!bad.has(f.id)).map(f=>`<button data-to="${f.id}">📁 <span dir="auto">${esc(f.n)}</span></button>`).join('')}`);q.querySelectorAll('[data-to]').forEach(x=>x.onclick=()=>{closePP();o.parent=x.dataset.to||null;save();renderLib()})}
     else if(a==='del'){if(!confirm(t('au.delGQ',o.n)))return;if(kind==='f'){auKids(o.id).forEach(k=>k.parent=o.parent||null);A.f=A.f.filter(f=>f!==o);LIB.open=o.parent?'au:f:'+o.parent:'au:'}else{A.pl=A.pl.filter(x=>x!==o);LIB.open='au:'}save();renderLib()}})}
 /* downloading: one link, or a whole playlist in stages — read its contents, choose, download one by one, make a playlist */

@@ -16,7 +16,7 @@ function lchPaint(){const P=LIBS().prog;$$('#libBox .lbch').forEach(h=>{let n=0,
 /* 10th-68: tags for courses (S.lib.meta[id].tags) and a filter on the library home */
 const LCT={tag:''};
 function lctOf(id){return(lshMeta(id).tags||[])}
-function lctEdit(id){const cur=lctOf(id).join('، ');const v=prompt(t('lct.ask'),cur);if(v===null)return;const tags=[...new Set(v.split(/[,،\n]/).map(s=>s.trim().replace(/^#/,'')).filter(Boolean))].slice(0,12);
+async function lctEdit(id){const cur=lctOf(id).join('، ');const v=await uxlAsk(t('lct.ask'),cur,{empty:1});if(v===null)return;const tags=[...new Set(v.split(/[,،\n]/).map(s=>s.trim().replace(/^#/,'')).filter(Boolean))].slice(0,12);
   const L_=LIBS(),m=L_.meta[id]=L_.meta[id]||{};if(tags.length)m.tags=tags;else delete m.tags;save();renderLib();toast(t('lct.saved'))}
 function lctPaint(){if(LIB.open)return;const cards=$$('#libBox .lshc[data-card]');if(!cards.length)return;const all=new Map();
   cards.forEach(c=>{const id=c.dataset.card.split(':').slice(1).join(':'),tg=lctOf(id);let row=c.querySelector('.lctc');if(tg.length&&!row){c.querySelector('small')?.insertAdjacentHTML('afterend',`<span class="lctc">${tg.map(x=>`<i dir="auto">${esc(x)}</i>`).join('')}</span>`)}

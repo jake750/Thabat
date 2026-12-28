@@ -44,12 +44,12 @@ document.addEventListener('dragover',e=>{if(!LDND.drag||LORD.on)return;if(ldHove
 document.addEventListener('drop',e=>{if(!LDND.drag||LORD.on)return;const g=ldTarget(e.target),s=LDND.drag;if(g&&ldOk(s,g)){e.preventDefault();e.stopPropagation();ldClear();ldDo(s,g)}},true);
 document.addEventListener('dragend',()=>{if(LDND.drag)ldClear()});
 /* phone: a long press picks the item up, then it follows the finger; scrolling is blocked only while something is held */
-function ldTouchMove(e){const d=LDND.drag;if(!d)return;e.preventDefault();const p=e.touches[0],gh=$('#ldGhost');if(gh){gh.style.left=(p.clientX/uiZoom())+'px';gh.style.top=(p.clientY/uiZoom())+'px'}LDND.pt=[p.clientX,p.clientY];
+function ldTouchMove(e){const d=LDND.drag;if(!d)return;e.preventDefault();const p=e.touches[0],gh=$('#ldGhost');if(gh){gh.style.translate=(p.clientX/uiZoom())+'px '+(p.clientY/uiZoom())+'px'}LDND.pt=[p.clientX,p.clientY];
   const el=document.elementFromPoint(p.clientX,p.clientY);LDND.over=ldHover(el)}
 function ldTouchEnd(e){document.removeEventListener('touchmove',ldTouchMove,{passive:false});document.removeEventListener('touchend',ldTouchEnd);document.removeEventListener('touchcancel',ldTouchEnd);
   const s=LDND.drag,g=LDND.over;LDND.over=null;ldClear();LDND.noClick=Date.now();if(e.type==='touchend'&&s&&g)ldDo(s,g)}
 function ldLift(s,x,y){LDND.drag=s;LDND.over=null;s.el.classList.add('ldsrc');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}
-  document.body.insertAdjacentHTML('beforeend',`<div class="ldghost" id="ldGhost" dir="auto">${s.t==='sf'||s.t==='af'?'📁':s.t==='r'?'🎧':'🎬'} ${esc(ldName(s))}</div>`);const gh=$('#ldGhost');gh.style.left=(x/uiZoom())+'px';gh.style.top=(y/uiZoom())+'px';LDND.pt=[x,y];
+  document.body.insertAdjacentHTML('beforeend',`<div class="ldghost" id="ldGhost" dir="auto">${s.t==='sf'||s.t==='af'?'📁':s.t==='r'?'🎧':'🎬'} ${esc(ldName(s))}</div>`);const gh=$('#ldGhost');gh.style.left=gh.style.top='0';gh.style.translate=(x/uiZoom())+'px '+(y/uiZoom())+'px';LDND.pt=[x,y];
   document.addEventListener('touchmove',ldTouchMove,{passive:false});document.addEventListener('touchend',ldTouchEnd);document.addEventListener('touchcancel',ldTouchEnd);
   /* scroll the page when the finger rests near the top or bottom */
   LDND.scr=setInterval(()=>{const m=$('main'),p=LDND.pt;if(!m||!p)return;const h=innerHeight;if(LDND.over&&LDND.over.el.closest('#ldDock'))return;if(p[1]<90&&!(LDND.over&&LDND.over.el.closest('#lpath')))m.scrollTop-=14;else if(p[1]>h-110)m.scrollTop+=14},30)}

@@ -8,7 +8,7 @@ function lh1Info(cid){const node=lupNode(cid);if(!node)return null;const P=LIBS(
   const left=m.filter(x=>!(P[x.id]&&P[x.id].done)).length,wk=m.filter(x=>P[x.id]&&P[x.id].done&&(P[x.id].at||0)>=w0).length,g=lh1Goal(cid);
   let end=null;if(g&&left){const rest=Math.max(0,left-Math.max(0,g-wk)),d=new Date(w0);d.setDate(d.getDate()+7*Math.ceil(rest/g)+6);end=d}
   return{n:m.length,left,wk,g,end}}
-function lh1GoalSet(cid){const g=lh1Goal(cid),v=prompt(t('lh1.gAsk'),g||3);if(v===null)return;const n=Math.max(0,Math.min(50,parseInt(String(v).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)),10)||0));const L_=lh1L();L_.wkG=L_.wkG||{};if(n)L_.wkG[cid]=n;else delete L_.wkG[cid];save();renderLib()}
+async function lh1GoalSet(cid){const g=lh1Goal(cid),v=await uxlAsk(t('lh1.gAsk'),g||3,{num:1,empty:1,max:3});if(v===null)return;const n=Math.max(0,Math.min(50,parseInt(String(v).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)),10)||0));const L_=lh1L();L_.wkG=L_.wkG||{};if(n)L_.wkG[cid]=n;else delete L_.wkG[cid];save();renderLib()}
 function lh1WkHTML(cid){const i=lh1Info(cid);if(!i)return'';if(!i.g)return`<div class="lh1wk" id="lh1Wk"><span>${t('lh1.gNone')}</span><button class="btn sm" data-lh1g="1">${t('lh1.gSet')}</button></div>`;
   const pct=Math.min(100,Math.round(i.wk/i.g*100));return`<div class="lh1wk" id="lh1Wk"><div class="lh1wt"><b>${t('lh1.gLine',i.wk,i.g)}</b>${i.left?`<small>${t('lh1.eta',esc(gShort(i.end)+' '+i.end.getFullYear()),lxN(i.left))}</small>`:`<small>${t('lh1.allDone')}</small>`}</div><span class="lh1wb"><i style="width:${pct}%"></i></span><button class="btn sm ghost" data-lh1g="1" title="${esc(t('lh1.gSet'))}">✎</button></div>`}
 /* 177: «needs a rewatch» */
@@ -16,8 +16,8 @@ function lh1Rw(id){return!!((lh1L().meta[id]||{}).rw)}
 function lh1RwSet(id,on){const M=lh1L().meta,me=M[id]||(M[id]={});if(on)me.rw=Date.now();else delete me.rw;save();renderLib();toast(on?t('lh1.rwOn'):t('lh1.rwOff'))}
 function lh1RwList(){const M=lh1L().meta;return Object.keys(M).filter(id=>M[id]&&M[id].rw).map(id=>({id,at:M[id].rw,it:libItem(id)})).filter(x=>x.it).sort((a,b)=>b.at-a.at)}
 /* 196/197: stopped courses with a reason, and the archive */
-function lh1Stop(cid){const L_=lh1L(),cur=(L_.stop||{})[cid];if(cur){delete L_.stop[cid];save();renderLib();toast(t('lh1.resumed'));return}
-  const v=prompt(t('lh1.whyAsk'),'');if(v===null)return;L_.stop=L_.stop||{};L_.stop[cid]={why:v.trim().slice(0,200),at:Date.now()};save();renderLib();toast(t('lh1.stopped'))}
+async function lh1Stop(cid){const L_=lh1L(),cur=(L_.stop||{})[cid];if(cur){delete L_.stop[cid];save();renderLib();toast(t('lh1.resumed'));return}
+  const v=await uxlAsk(t('lh1.whyAsk'),'',{empty:1});if(v===null)return;L_.stop=L_.stop||{};L_.stop[cid]={why:v.trim().slice(0,200),at:Date.now()};save();renderLib();toast(t('lh1.stopped'))}
 function lh1Arch(cid){const L_=lh1L();L_.arch=L_.arch||{};const was=L_.arch[cid];if(was)delete L_.arch[cid];else L_.arch[cid]=Date.now();save();if(!was&&LIB.open===cid)LIB.open=null;renderLib();
   toastAct(was?t('lh1.unarch'):t('lh1.arched'),t('lsh.undo'),()=>{if(was)L_.arch[cid]=was;else delete L_.arch[cid];save();renderLib()})}
 function lh1Name(cid){const n=lupNode(cid);return n?(lrnName(cid)||n.n):cid}

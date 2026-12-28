@@ -21,7 +21,7 @@ function bkoPaint(){const g=$('#libBox .bkgrid');if(!g)return;g.querySelectorAll
 {hookFn('renderLib',()=>renderLib,f=>{renderLib=f},'post',function(){try{bkoPaint();lxdPaint();lxkPaint()}catch(e){console.error(e)}})}
 
 /* 12th-73: named bookmarks — S.lib.bk[key].bmn={page:name}; adding one offers «سمِّها», the list shows the names with ✎ */
-function bkmName(key,n){const r=BKS()[key];if(!r)return;const cur=(r.bmn||{})[n]||'',v=prompt(t('bkm.ask',n),cur);if(v===null)return;r.bmn=r.bmn||{};const s=v.trim().slice(0,60);if(s)r.bmn[n]=s;else delete r.bmn[n];save();try{bkTrack()}catch(e){}}
+async function bkmName(key,n){const r=BKS()[key];if(!r)return;const cur=(r.bmn||{})[n]||'',v=await uxlAsk(t('bkm.ask',n),cur,{empty:1,max:60});if(v===null)return;r.bmn=r.bmn||{};const s=v.trim().slice(0,60);if(s)r.bmn[n]=s;else delete r.bmn[n];save();try{bkTrack()}catch(e){}}
 {hookFn('bkPanel',()=>bkPanel,f=>{bkPanel=f},'post',function(){try{const p=$('#bkPanel'),r=BKS()[BK.key];if(!p||p.hidden||!r)return;const N=r.bmn||{};
   p.querySelectorAll('.bkpi[data-go]').forEach(b=>{const n=+b.dataset.go;if(!r.bm.includes(n))return;const nm=N[n];if(nm)b.querySelector('b')?.insertAdjacentHTML('afterend',` <span class="bkmn" dir="auto">${esc(nm)}</span>`);
     const ed=document.createElement('span');ed.className='bkme';ed.setAttribute('role','button');ed.title=t('bkm.ren');ed.textContent='✎';ed.onclick=e=>{e.stopPropagation();bkmName(BK.key,n);p.hidden=true;bkPanel()};b.append(ed)})}catch(e){console.error(e)}})}
