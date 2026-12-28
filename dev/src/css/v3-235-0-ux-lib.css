@@ -16,7 +16,7 @@
 @media(max-width:700px){
   #v-lib :is(.lshdone,.lbdone,.lshm,.lshfcb,.lpvlcx,.aupp,.lh1rwx,.lchm){position:relative}
   #v-lib :is(.lshfcb,.lpvlcx){position:absolute}
-  #v-lib :is(.lshdone,.lbdone,.lshm,.lshfcb,.lpvlcx,.aupp,.lh1rwx,.lchm)::after{content:"";position:absolute;top:50%;left:50%;width:max(100%,44px);height:max(100%,46px);transform:translate(-50%,-50%);border-radius:14px}
+  #v-lib :is(.lshdone,.lbdone,.lshm,.lshfcb,.lpvlcx,.aupp,.lh1rwx,.lchm)::after{content:"";position:absolute;inset:50% auto auto 50%;width:max(100%,44px);height:max(100%,46px);transform:translate(-50%,-50%);border-radius:14px}
   #v-lib .lbl:has(.lshdone){grid-template-columns:72px minmax(0,1fr) 38px 40px;gap:6px}
   #v-lib .lbl .lshm{width:40px;height:40px}
   #v-lib .lpnav{width:44px;height:44px}
@@ -131,7 +131,7 @@ html:not(.rmotion):not(.lite) :is(.dkpill,.aujpill,.lupbox){animation:uxlrise .3
 /* small buttons of the page: same look, a full finger around them */
 @media(max-width:700px){
   #v-lib :is(.btn.sm,.chip,.bk2f){position:relative}
-  #v-lib :is(.btn.sm,.chip,.bk2f)::after{content:"";position:absolute;top:50%;left:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+  #v-lib :is(.btn.sm,.chip,.bk2f)::after{content:"";position:absolute;inset:50% auto auto 50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
   #v-lib .aurow .lshm{width:40px;height:44px}
   #v-lib .lpath .lggd{width:40px!important;justify-content:center}
   #v-lib .lpath #lpFwd:disabled{display:none}
@@ -141,5 +141,11 @@ html:not(.rmotion):not(.lite) :is(.dkpill,.aujpill,.lupbox){animation:uxlrise .3
 @media(max-width:700px){
   #v-lib .lshm:not(.lselmode *){z-index:1}
   #v-lib [data-bko]{position:relative}
-  #v-lib :is(.lshunl,[data-bko])::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+  #v-lib :is(.lshunl,[data-bko])::after{content:"";position:absolute;inset:50% auto auto 50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 }
+/* the player and the reader are dark in the light mode too: their texts, lines and chosen buttons take the dark colours */
+html.mode-light :is(.lbpl.lpv,.bkr){--text:#f3f3f5;--muted:#b3b5bd;--line:#ffffff2e;--panel:#17181c;--accent:var(--accF);--accInk:var(--accF)}
+html.mode-light :is(.lbpl.lpv,.bkr) .btn:not(.pri,.uxldng){background:#ffffff12;border-color:#ffffff22;color:#fff}
+.lbpl.lpv .lpvnx{color:#ffffffb0}
+html.mode-light :is(.lbpl.lpv,.bkr) :is(.in,.nsb){background:#ffffff14!important;border-color:#ffffff2e;color:#f3f3f5}
+html.mode-light :is(.lbpl.lpv,.bkr) .in::placeholder{color:#b3b5bd}

@@ -72,7 +72,7 @@ function uxlEnter(d){if(uxlLite())return;const H=innerHeight,x=(d>0)===uxlRtl()?
 {const _rl=renderLib;renderLib=function(...x){let st={};try{st=uxlPre()}catch(e){}const r=_rl(...x);try{uxlPost(st)}catch(e){console.error(e)}return r}}
 
 /* ---- names, states and handlers for what was drawn ---- */
-function uxlDeco(box){
+function uxlDeco(box){box.querySelectorAll('[data-reveal]:not([aria-label])').forEach(b=>{const n=b.parentElement.querySelector('span'),l=t('uxl.reveal',n&&n.firstChild?n.firstChild.textContent.trim():'');b.setAttribute('aria-label',l);b.title=l});
   box.querySelectorAll('[data-card],[data-folder],.lbl[data-play],[data-book],[data-ao],[data-rid],.lpvlc').forEach(e=>{if(uxlSelf(e))return;const n=uxlName(e),s=e.querySelector('small'),d=e.classList.contains('done');
     e.tabIndex=0;e.setAttribute('role','link');if(n){e.setAttribute('aria-label',n+(s&&s.textContent.trim()?', '+s.textContent.trim():'')+(d?', '+t('lb.watched'):''));if(!e.title)e.title=n}
     const c=e.querySelector('[data-fcover]');if(c)c.setAttribute('aria-label',t('uxl.cover',n));const x=e.querySelector('[data-lrm]');if(x){x.setAttribute('role','button');x.tabIndex=0;x.setAttribute('aria-label',t('uxl.rmLater',n));x.onclick=ev=>{ev.stopPropagation();uxlLaterDel(x.dataset.lrm)};x.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();x.click()}}}
