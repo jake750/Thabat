@@ -223,3 +223,28 @@ function uxhAskWin(kind,msg,val,done){let m=$('#uxhAsk');if(!m){m=document.creat
      const n=run(L_);if(n<L_.length&&!uxhOn('#uxhAsk')){skip.add(msg);again();skip.delete(msg)}});
    return no[kind]}catch(e){console.error(e);return old()}};
  window.confirm=ask('confirm');window.prompt=ask('prompt')}
+
+/* ---- the bar and the side rail ---- */
+/* a press on the page that is open goes up smoothly instead of jumping; from far down it starts close enough to arrive soon */
+function uxhTopTap(v){const m=$('main'),y=m.scrollTop;showView(v);if(y<40||apmRM()||m.scrollTop||curView()!==v)return;m.scrollTop=Math.min(y,innerHeight*2);if(m.scrollTop)m.scrollTo({top:0,behavior:'smooth'})}
+function uxhNav(){const n=$('nav.side');if(n)n.setAttribute('aria-label',t('uxh.nav'));const f=$('#fab');if(f)f.setAttribute('aria-label',t('uxh.add'));
+  const c=curView();$$('.navbtn[data-v]').forEach(b=>{if(b.dataset.v===c)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');if(MOB.matches)return;const l=b.dataset.v==='boards'?'nav.notes':'nav.'+b.dataset.v,k=KEYS.find(x=>x[1]===l),s=b.querySelector('span'),w=s?s.textContent.trim():'';if(!w)return;const x=k?w+'  ('+k[0]+')':w;if(b.dataset.tt)b.dataset.tt=x;else b.title=x;if(k)b.dataset.kh=k[0]})}
+hookFn('showView',()=>showView,f=>{showView=f},'post',function(v){$$('.navbtn[data-v]').forEach(b=>{if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})});
+hookFn('applyI18n',()=>applyI18n,f=>{applyI18n=f},'post',function(){try{uxhNav()}catch(e){}});
+hookFn('altHints',()=>altHints,f=>{altHints=f},'post',function(on){if(on)uxhNav()});
+domIdle(()=>uxhNav());
+/* arrows walk along the pages */
+addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('nav.side .navbtn');if(!b||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;if(!/^(Arrow|Home$|End$)/.test(e.key))return;const L_=$$('nav.side .navbtn').filter(x=>x.getClientRects().length),n=uxhStep(L_,b,e.key);uxhMine(e);if(n)n.focus({preventScroll:true})},true);
+/* one-letter shortcuts with an Arabic keyboard (the key itself is ا, ب…): by the place of the key; numbers on keyboards that need Shift for them */
+function uxhKey(e){const c=e.code||'';if(/^Digit\d$/.test(c)&&!e.shiftKey)return c[5];if(e.key.length!==1||e.key.charCodeAt(0)<128)return null;if(/^Key[A-Z]$/.test(c))return c[3].toLowerCase();if(c==='Slash')return e.shiftKey?'?':'/';return null}
+
+/* ---- pressing ---- */
+/* Enter and Space press a button the way a finger does */
+addEventListener('keydown',e=>{if(e.repeat||e.key!=='Enter'&&e.key!==' '||apmRM())return;const b=e.target;if(!b.matches||!b.matches('button,a.btn,[role=button]')||b.closest(BUB_SKIP))return;b._bubS=bubSq(b);bubRelease(b,true,1)},true);
+/* −/+ beside a number: words beside them do not press «−»; holding goes on (the settings have their own) */
+addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('label');if(!l||e.target.closest('button,input,select,textarea,a'))return;const i=l.querySelector('.nsb')&&l.querySelector('input');if(!i)return;e.preventDefault();if(!MOB.matches)i.focus()},true);
+{let hold=0,run=false;const mine=e=>{const b=e.target.closest&&e.target.closest('.nsb');return b&&!b.closest('#v-set,.uxsw,#tsBox')?b:null},stop=()=>{clearTimeout(hold);hold=0};
+ addEventListener('pointerdown',e=>{run=false;const b=mine(e);if(!b||e.button)return;const go=()=>{if(!b.isConnected||b.disabled)return stop();run=true;b.click();hold=setTimeout(go,90)};stop();hold=setTimeout(go,430)},true);
+ addEventListener('click',e=>{if(e.isTrusted&&run&&mine(e)){run=false;uxhMine(e)}},true);
+ ['pointerup','pointercancel','blur'].forEach(n=>addEventListener(n,stop,true));
+ addEventListener('pointermove',e=>{if(hold&&!mine(e))stop()},{capture:true,passive:true});addEventListener('contextmenu',e=>{if(mine(e))e.preventDefault()},true)}

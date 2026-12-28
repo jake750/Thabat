@@ -3,7 +3,7 @@
       button lights up and its highlight sets off first (graphics chip, so drawing the page cannot hold it), and the page is drawn right after that
       frame. A second tap before that wins. */
 var NBT={v:null,n:0};
-function nbtGo(v){const n=++NBT.n;if(!MOB.matches||document.hidden||v===curView()){NBT.v=null;showView(v);return}
+function nbtGo(v){const n=++NBT.n;if(v===curView()&&!document.hidden){NBT.v=null;uxhTopTap(v);return}if(!MOB.matches||document.hidden||v===curView()){NBT.v=null;showView(v);return}
   NBT.v=v;$$('.navbtn').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(NVC.m)nvcLeave();else try{l15NavPaint()}catch(e){}
   const go=()=>{if(NBT.n!==n||NBT.v!==v)return;NBT.v=null;VKP.tap=true;try{showView(v)}finally{VKP.tap=false}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,90)}
 /* anything else that opens a page in between takes over */

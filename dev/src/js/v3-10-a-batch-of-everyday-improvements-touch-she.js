@@ -17,7 +17,7 @@ $$('.modal').forEach(m=>{if(UX_NOSHEET.has(m.id))return;m.classList.add('uxsheet
 
 /* ---- each page keeps its scroll position; optionally open on the last page ---- */
 const UX_POS={};
-{const _sv=showView;showView=function(v,...a){const m=$('main'),was=curView();if(m&&was&&was!==v)UX_POS[was]=m.scrollTop;const r=_sv(v,...a);if(m&&was!==v){const p=UX_POS[v]||0;setTimeout(()=>{if(curView()===v&&m.scrollTop===0)m.scrollTop=p},30)}
+{const _sv=showView;showView=function(v,...a){const m=$('main'),was=curView();if(m&&was&&was!==v)UX_POS[was]=m.scrollTop;const r=_sv(v,...a);if(m&&was!==v){const p=UX_POS[v]||0;if(p&&!MOB.matches)requestAnimationFrame(()=>{if(curView()===v&&m.scrollTop===0)m.scrollTop=p});setTimeout(()=>{if(curView()===v&&m.scrollTop===0)m.scrollTop=p},30)}
   try{if(v!=='set')localStorage.setItem('thabat.lastView',v)}catch(e){}return r}}
 setTimeout(()=>{try{const v=localStorage.getItem('thabat.lastView');if(S.settings.openLast&&v&&v!=='today'&&$('#v-'+v)&&curView()==='today')showView(v)}catch(e){}},700);
 
