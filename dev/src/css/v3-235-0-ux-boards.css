@@ -32,7 +32,7 @@ html.nsel-on #notesWrap{padding-bottom:70px}
   .nfcard .nfdots{width:44px;height:44px;top:2px;inset-inline-end:2px}
   #v-boards .n15chip{min-height:36px;padding-inline:12px;position:relative}#v-boards .n15chip::after{content:"";position:absolute;inset:-4px -2px}
   .n15tags{row-gap:8px}
-  #ppPop .nfsw{gap:10px}#ppPop .nfsw button{width:34px;height:34px;flex:none}#ppPop .nfsw button::after{inset:-7px}
+  #ppPop .nfsw{gap:14px}#ppPop .nfsw button::after{inset:-9px}
   #ppPop.uxncm button,#ppPop.nfmenu>button{min-height:44px!important}
   #notesWrap{padding-bottom:52px}html.nsel-on #notesWrap{padding-bottom:140px}
   .selbar .btn{min-height:44px;min-width:44px;padding-inline:12px}
