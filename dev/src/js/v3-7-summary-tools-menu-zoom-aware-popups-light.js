@@ -9,25 +9,28 @@ ppFit=function(p,x,y){if(!p||!p.isConnected)return;const z=uiZoom(),W=innerWidth
 const BT_GROUPS=[['share',['stBtn','frBtn','bPdf']],['review',['rvBtn','mrBtn']],['goals',['bdBtn','glBtn','ygBtn']],['ibada',['pmBtn','hhBtn']]];
 const BT_INFO={stBtn:'bt.st',frBtn:'bt.fr',bPdf:'bt.pdf',rvBtn:'bt.rv',mrBtn:'bt.mr',bdBtn:'bt.bd',glBtn:'bt.gl',ygBtn:'bt.yg',pmBtn:'bt.pm',hhBtn:'bt.hh'};
 function btPanel(){const ctl=$('#v-brief .bctl');if(!ctl)return null;let tb=$('#btTools');
-  if(!tb){ctl.insertAdjacentHTML('afterbegin',`<button class="btn sm" id="btTools" aria-expanded="false"><span>🧰 ${t('bt.t')}</span><i class="btchev">▾</i></button><div class="btpanel card" id="btPanel" hidden>${[...BT_GROUPS.map(g=>g[0]),'more'].map(g=>`<div class="btgrp" data-g="${g}"><b>${t('bt.g.'+g)}</b><div class="btlist"></div></div>`).join('')}</div>`);
+  if(!tb){ctl.insertAdjacentHTML('afterbegin',`<button class="btn sm" id="btTools" aria-expanded="false"><span>🧰 ${t('bt.t')}</span><i class="btchev">▾</i></button><div class="btpanel card" id="btPanel" hidden>${[...BT_GROUPS.map(g=>g[0]),'more'].map(g=>`<div class="btgrp" data-g="${g}"><b>${t(g==='uxr'?'uxr.gView':'bt.g.'+g)}</b><div class="btlist"></div></div>`).join('')}</div>`);
     tb=$('#btTools');tb.onclick=e=>{e.stopPropagation();btToggle()};document.body.append($('#btPanel'))}
   return $('#btPanel')}
 function btSort(){const ctl=$('#v-brief .bctl'),P=btPanel();if(!ctl||!P)return;
   [...ctl.querySelectorAll(':scope>button:not(#btTools)'),...P.querySelectorAll('.btlist>button')].forEach(b=>{const g=(BT_GROUPS.find(x=>x[1].includes(b.id))||['more'])[0],list=P.querySelector(`.btgrp[data-g="${g}"] .btlist`);
-    if(b.parentElement!==list)list.append(b);if(!b.dataset.btd){b.dataset.btd=1;b.classList.add('btitem');if(b.id==='stBtn'&&b.textContent.trim()==='📸')b.insertAdjacentHTML('beforeend',' '+esc(t('st3.t')));const k=BT_INFO[b.id];if(k)b.insertAdjacentHTML('beforeend',`<small>${esc(t(k))}</small>`)}});
+    if(b.parentElement!==list)list.append(b);if(!b.dataset.btd){b.dataset.btd=1;b.classList.add('btitem');if(b.id==='stBtn'&&b.textContent.trim()==='📸')b.insertAdjacentHTML('beforeend',' '+esc(t('st3.t')));}
+    const k=BT_INFO[b.id];if(k&&!b.querySelector('small'))b.insertAdjacentHTML('beforeend',`<small>${esc(t(k))}</small>`)});
   const ord=id=>{for(const [,ids] of BT_GROUPS){const i=ids.indexOf(id);if(i>=0)return i}return 99};
   P.querySelectorAll('.btlist').forEach(l=>{[...l.children].sort((a,b)=>ord(a.id)-ord(b.id)).forEach(x=>l.append(x))});
   P.querySelectorAll('.btgrp').forEach(g=>g.hidden=!g.querySelector('.btlist>button'))}
-function btToggle(on){const P=$('#btPanel'),tb=$('#btTools');if(!P||!tb)return;on=on==null?P.hidden:on;P.hidden=!on;tb.setAttribute('aria-expanded',on);tb.classList.toggle('on',on);if(!on)return;
+function btOpen(){const P=$('#btPanel');return!!P&&!P.hidden&&!P.classList.contains('uxrbye')}
+function btToggle(on){const P=$('#btPanel'),tb=$('#btTools');if(!P||!tb)return;const was=btOpen();on=on==null?!was:on;tb.setAttribute('aria-expanded',on);tb.classList.toggle('on',on);if(!on){if(was)uxrBye(P,tb);return}
+  P.classList.remove('uxrbye');P.hidden=false;
   const z=uiZoom(),r=tb.getBoundingClientRect(),W=innerWidth/z,H=innerHeight/z,w=P.offsetWidth;let left=(document.documentElement.dir==='rtl'?r.right/z-w:r.left/z);left=Math.max(8,Math.min(W-w-8,left));
-  let top=r.bottom/z+8;P.style.maxHeight=Math.max(200,H-top-12)+'px';P.style.left=left+'px';P.style.top=top+'px'}
-document.addEventListener('mousedown',e=>{const P=$('#btPanel');if(P&&!P.hidden&&!P.contains(e.target)&&!e.target.closest('#btTools'))btToggle(false)},true);
-document.addEventListener('touchstart',e=>{const P=$('#btPanel');if(P&&!P.hidden&&!P.contains(e.target)&&!e.target.closest('#btTools'))btToggle(false)},{capture:true,passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')btToggle(false)});
+  let top=r.bottom/z+8;P.style.maxHeight=Math.max(200,H-top-12)+'px';P.style.left=left+'px';P.style.top=top+'px';if(!was)uxrHi(P,tb)}
+document.addEventListener('mousedown',e=>{const P=$('#btPanel');if(btOpen()&&!P.contains(e.target)&&!e.target.closest('#btTools'))btToggle(false)},true);
+document.addEventListener('touchstart',e=>{const P=$('#btPanel');if(btOpen()&&!P.contains(e.target)&&!e.target.closest('#btTools')){UXR.eatAll=Date.now()+700;btToggle(false)}},{capture:true,passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&btOpen()){btToggle(false);$('#btTools').focus({preventScroll:true})}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#btPanel .btitem');if(b)setTimeout(()=>btToggle(false),0)},true);
 {hookFn('renderBrief',()=>renderBrief,f=>{renderBrief=f},'post',function(){try{btSort()}catch(e){console.error(e)}})}
 {hookFn('showView',()=>showView,f=>{showView=f},'pre',function(...a){try{btToggle(false)}catch(e){}})}
-window.addEventListener('resize',()=>{const P=$('#btPanel');if(P&&!P.hidden)btToggle(true)});
+window.addEventListener('resize',()=>{const P=$('#btPanel');if(btOpen())btToggle(true)});
 /* light glass: on phones in automatic performance mode, keep the moving lights without live blur */
 function lgApply(){const st=S.settings;document.documentElement.classList.toggle('lg',st.style==='glass'&&(perfTier()==='mid'||isLite()&&perfGet()==='auto'))}
 {hookFn('applyTheme',()=>applyTheme,f=>{applyTheme=f},'post',function(...a){try{lgApply()}catch(e){}})}

@@ -8,7 +8,7 @@
 .btgrp>b{display:block;font-size:11.5px;font-weight:600;color:var(--muted);padding:8px 10px 4px}
 .btlist{display:flex;flex-direction:column;gap:2px}
 .btpanel .btitem{display:block!important;text-align:start;width:100%;height:auto!important;padding:9px 12px!important;border-radius:12px!important;border:none!important;background:transparent!important;box-shadow:none!important;font-size:13.5px;font-weight:600;color:var(--text);position:relative}
-.btpanel .btitem:hover{background:color-mix(in srgb,var(--accF) 12%,transparent)!important}
+@media(hover:hover){.btpanel .btitem:hover{background:color-mix(in srgb,var(--accF) 12%,transparent)!important}}
 .btpanel .btitem small{display:block;font-weight:400;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45}
 .btpanel .btitem::after{display:none!important}
 /* PC: keep the settings button above the Windows taskbar edge */
