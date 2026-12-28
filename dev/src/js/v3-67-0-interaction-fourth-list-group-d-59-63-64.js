@@ -14,9 +14,8 @@ function udoToast(){if(!UDO.snap)return;clearTimeout(UDO.tm);toastAct(t('udo.del
 
 /* 63. phones: tall sheets open at about half the screen; drag the handle up (or tap it) for the full height */
 function uxHalfCheck(m){if(!MOB.matches)return;const b=m.querySelector(':scope>.box');if(!b||!m.classList.contains('uxsheet'))return;b.classList.remove('uxfull');b.classList.toggle('uxhalf',b.scrollHeight>innerHeight*.7)}
-new MutationObserver(ms=>ms.forEach(r=>{const m=r.target;if(r.attributeName==='class'&&m.classList&&m.classList.contains('modal')&&m.classList.contains('on')&&!r.oldValue?.includes(' on')&&!/\bon\b/.test(r.oldValue||''))setTimeout(()=>uxHalfCheck(m),30)})).observe(document.body,{attributes:true,attributeOldValue:true,subtree:true,attributeFilter:['class']});
-{let g=null;document.addEventListener('touchstart',e=>{const h=e.target.closest&&e.target.closest('.uxgrab');if(!h)return;const b=h.closest('.box');if(!b||!b.classList.contains('uxhalf'))return;g={b,y:e.touches[0].clientY}},{passive:true,capture:true});
-  document.addEventListener('touchend',e=>{if(!g)return;const dy=(e.changedTouches[0]||{}).clientY-g.y;if(dy<-30||Math.abs(dy)<6){g.b.classList.remove('uxhalf');g.b.classList.add('uxfull')}g=null},{passive:true,capture:true})}
+new MutationObserver(ms=>ms.forEach(r=>{const m=r.target;if(r.attributeName==='class'&&m.classList&&m.classList.contains('modal')&&m.classList.contains('on')&&!r.oldValue?.includes(' on')&&!/\bon\b/.test(r.oldValue||'')){uxHalfCheck(m);setTimeout(()=>{if(m.classList.contains('on')&&!m.querySelector(':scope>.box.uxfull'))uxHalfCheck(m)},30)}})).observe(document.body,{attributes:true,attributeOldValue:true,subtree:true,attributeFilter:['class']});
+/* 3.235: the handle itself: v3-235-0-ux-shell.js (uxd…) */
 
 /* 69. select several notes or several events */
 const NSEL={on:false,ids:new Set()};

@@ -62,7 +62,7 @@ function tpkDPaint(){const el=TPK.el,i=TPK.inp;if(!el)return;const [y,m]=TPK.ym.
   el.querySelector('.dpkg').innerHTML=h;tpkPlace()}
 function tpkOpen(i){if(TPK.el)tpkClose();if(window.RPK&&RPK.el)rpkClose();TPK.inp=i;TPK.v0=i.value;if(i.type==='time')tpkTime();else tpkDate()}
 /* open on tap / click; the browser's own picker never opens */
-document.addEventListener('touchend',e=>{const i=e.target.closest&&e.target.closest('input');if(tpkSkip(i))return;e.preventDefault();TPK.lastT=Date.now();tpkOpen(i)},{capture:true,passive:false});
+document.addEventListener('touchend',e=>{const i=e.target.closest&&e.target.closest('input');if(tpkSkip(i)||UXH.mv)return;e.preventDefault();TPK.lastT=Date.now();tpkOpen(i)},{capture:true,passive:false});
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('input');if(tpkSkip(i))return;
   if(Date.now()-TPK.lastT<700){e.preventDefault();return}e.preventDefault();if(TPK.inp!==i)tpkOpen(i)},true);
 document.addEventListener('pointerdown',e=>{if(TPK.el&&!e.target.closest('#tpk')&&e.target!==TPK.inp)tpkClose()},true);

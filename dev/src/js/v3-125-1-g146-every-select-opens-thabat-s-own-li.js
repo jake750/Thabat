@@ -53,7 +53,7 @@ function rpkOpen(s){if(RPK.el)rpkClose();RPK.sel=s;RPK.items=rpkBuild(s);if(!RPK
 /* open on click / tap instead of the browser's list */
 document.addEventListener('mousedown',e=>{const s=e.target.closest&&e.target.closest('select');if(rpkSkip(s)||e.button!==0)return;e.preventDefault();
   if(Date.now()-RPK.lastT<700)return;RPK.lastT=Date.now();if(RPK.sel===s){rpkClose();return}rpkOpen(s)},true);
-document.addEventListener('touchend',e=>{const s=e.target.closest&&e.target.closest('select');if(rpkSkip(s))return;e.preventDefault();RPK.lastT=Date.now();rpkOpen(s)},{capture:true,passive:false});
+document.addEventListener('touchend',e=>{const s=e.target.closest&&e.target.closest('select');if(rpkSkip(s)||UXH.mv)return;e.preventDefault();RPK.lastT=Date.now();rpkOpen(s)},{capture:true,passive:false});
 document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('select');if(!rpkSkip(s))e.preventDefault()},true);
 document.addEventListener('keydown',e=>{
   if(RPK.el){const k=e.key;

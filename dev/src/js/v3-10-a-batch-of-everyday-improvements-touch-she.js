@@ -1,18 +1,12 @@
 /* ============ v3.10: a batch of everyday improvements (touch, sheets, tasks, trash, recap, cards, PC) ============ */
 /* ---- phone: dialogs open as bottom sheets; drag one down to close it ---- */
-const UX_NOSHEET=new Set(['cmdk','noteModal','setupModal','pinModal']),UX_NOSWIPE=new Set(['modal','cmdk','noteModal','setupModal','pinModal']);
+const UX_NOSHEET=new Set(['cmdk','noteModal','setupModal','pinModal']);
 function uxSheetClose(m){m.dispatchEvent(new MouseEvent('click',{bubbles:true}));if(!m.classList.contains('on'))return;
   const x=m.querySelector('.box [id$="X"],.box [data-i18n="ev.cancel"],.box [data-i18n="cancel"]');if(x){x.click();if(!m.classList.contains('on'))return}m.classList.remove('on')}
 function uxGrab(m){const b=m.querySelector(':scope>.box');if(!b||UX_NOSHEET.has(m.id))return;if(!(b.firstElementChild&&b.firstElementChild.classList.contains('uxgrab'))){const g=document.createElement('div');g.className='uxgrab';g.setAttribute('aria-hidden','true');b.prepend(g)}}
 $$('.modal').forEach(m=>{if(UX_NOSHEET.has(m.id))return;m.classList.add('uxsheet');const b=m.querySelector(':scope>.box');if(!b)return;
   new MutationObserver(()=>{if(m.classList.contains('on'))uxGrab(m)}).observe(m,{attributes:true,attributeFilter:['class']});
-  new MutationObserver(()=>{if(m.classList.contains('on'))uxGrab(m)}).observe(b,{childList:true});
-  if(UX_NOSWIPE.has(m.id))return;let y0=0,x0=0,dy=0,on=false,lock=null;
-  b.addEventListener('touchstart',e=>{if(!MOB.matches||e.touches.length!==1)return;const tg=e.target;if(tg.closest('input,textarea,select,[contenteditable],input[type=range],.hrs,.chips,.scrollx'))return;
-    let s=tg;while(s&&s!==b){if(s.scrollHeight>s.clientHeight+2&&s.scrollTop>0)return;s=s.parentElement}if(b.scrollTop>0)return;y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0;on=true;lock=null},{passive:true});
-  b.addEventListener('touchmove',e=>{if(!on)return;const y=e.touches[0].clientY-y0,x=e.touches[0].clientX-x0;if(lock===null&&(Math.abs(y)>8||Math.abs(x)>8))lock=y>0&&y>Math.abs(x)?'y':'n';if(lock!=='y'){if(lock==='n')on=false;return}
-    dy=Math.max(0,y);b.style.transition='none';b.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
-  b.addEventListener('touchend',()=>{if(!on)return;on=false;b.style.transition='transform .2s';if(lock==='y'&&dy>110){b.style.transform='translateY(100%)';setTimeout(()=>{b.style.transform='';b.style.transition='';uxSheetClose(m)},180)}else{b.style.transform='';setTimeout(()=>b.style.transition='',220)}},{passive:true})});
+  new MutationObserver(()=>{if(m.classList.contains('on'))uxGrab(m)}).observe(b,{childList:true});});   /* 3.235: dragging a sheet lives in v3-235-0-ux-shell.js (uxd…) */
 
 /* ---- phone: swipe on the calendar grid changes the month ---- */
 (()=>{const c=$('#cal');if(!c)return;let sx=0,sy=0,st=0,ok=false;

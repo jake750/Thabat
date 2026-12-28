@@ -7,7 +7,7 @@ function ux8Tm(el,ms){let left=ms,t0=Date.now(),id=0,done=false;
   const go=()=>{t0=Date.now();clearTimeout(id);id=setTimeout(out,left)};
   const hold=()=>{clearTimeout(id);left=Math.max(1200,left-(Date.now()-t0))};
   el.addEventListener('mouseenter',hold);el.addEventListener('mouseleave',go);
-  el.addEventListener('touchstart',hold,{passive:true});el.addEventListener('touchend',go,{passive:true});
+  el.addEventListener('touchstart',hold,{passive:true});el.addEventListener('touchend',go,{passive:true});el.addEventListener('touchcancel',go,{passive:true});
   go();return{stop(){done=true;clearTimeout(id)}}}
 function ux8Ms(ms){ms=+ms||0;return ms>=3000&&ms<=12000?6000:ms}
 
