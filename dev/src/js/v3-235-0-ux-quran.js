@@ -88,8 +88,8 @@ function uxqUndo(msg,fn){toastAct(msg,t('undo'),fn,7000)}
 function uxqIn(sel){const m=$('#infoModal');return!!(m&&m.classList.contains('on')&&$('#infoBox')&&$('#infoBox').querySelector(sel))}
 function uxqCol(c){const i=['#e0a800','#3d8bff','#22a35a','#e0457b','#8a5cf6','#f97316'].indexOf(c);return i<0?c:t('uxq.c'+i)}
 /* a list drawn again in the same window keeps its place; the rows that stay slide to where they go */
-const UXQ_ROW='.qbmr[data-qbm],.qb2lr,.kheWr,[data-uxqr]';
-function uxqKey(r){return r.dataset.qbm||r.dataset.uxqr||[...r.querySelectorAll('[data-go],[data-del],[data-q8ld]')].map(x=>x.dataset.go||x.dataset.del||x.dataset.q8ld).join('|')}
+const UXQ_ROW='.qbmr[data-qbm],.qb2lr,.kheWr,.qcbtab[data-k],[data-uxqr]';
+function uxqKey(r){return r.dataset.qbm||r.dataset.uxqr||r.dataset.k||[...r.querySelectorAll('[data-go],[data-del],[data-q8ld]')].map(x=>x.dataset.go||x.dataset.del||x.dataset.q8ld).join('|')}
 function uxqFlip(fn){const b=$('#infoBox'),P=new Map();if(b)b.querySelectorAll(UXQ_ROW).forEach(r=>P.set(uxqKey(r),r.getBoundingClientRect().top));const st=b?b.scrollTop:0,r=fn();
   const go=()=>{const x=$('#infoBox');if(!x)return;x.scrollTop=st;if(apmRM())return;const L=[...x.querySelectorAll(UXQ_ROW)].slice(0,60),D=L.map(e=>{const a=P.get(uxqKey(e));return a==null?0:a-e.getBoundingClientRect().top});
     L.forEach((e,i)=>{if(Math.abs(D[i])>1&&e.animate)e.animate([{transform:`translateY(${D[i]/(uiZoom()||1)}px)`},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})})};
@@ -216,3 +216,10 @@ function uxqFs(){clearTimeout(UXQ.fsT);const u=$('#qFsUi');if(!u||!u.classList.c
   const up=e=>{if(!d||e.pointerId!==d.id)return;const g=d;d=null;if(Math.abs(g.dx)<=6)return;UXQ.pill=Date.now();if(Math.abs(g.dx)>70&&e.type==='pointerup'){QB2.from=0;clearTimeout(QB2.tm);g.b.id='';g.b.style.pointerEvents='none';const a=g.b.animate([{transform:g.b.style.transform,opacity:g.b.style.opacity},{transform:`translateX(calc(-50% + ${g.dx>0?320:-320}px))`,opacity:0}],{duration:apmRM()?1:200,easing:'ease-in',fill:'forwards'});a.onfinish=()=>g.b.remove();setTimeout(()=>g.b.remove(),400)}
     else{g.b.style.transform='';g.b.style.opacity='';if(!apmRM())g.b.animate([{transform:`translateX(calc(-50% + ${g.dx}px))`},{transform:'translateX(-50%)'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}};
   ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,up,true));document.addEventListener('click',e=>{if(Date.now()-(UXQ.pill||0)<300&&e.target.closest&&e.target.closest('.qb2back')){e.stopPropagation();e.preventDefault()}},true)}
+
+/* an order button: the moved row slides to its new place and the focus goes with it */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#infoBox [data-up],#infoBox [data-qdbu],#infoBox [data-qdbt]');if(!b||b._uxq||!b.onclick||curView()!=='quran')return;b._uxq=1;e.stopImmediatePropagation();const k=b.closest('.qcbtab').dataset.k,f=b.onclick;uxqFlip(()=>f.call(b,e));
+  setTimeout(()=>{const r=$(`#infoBox .qcbtab[data-k="${CSS.escape(k)}"]`);if(!r)return;const n=r.querySelector('button:not(:disabled)')||(r.nextElementSibling&&r.nextElementSibling.querySelector('button:not(:disabled)'));if(n)n.focus({preventScroll:true});r.classList.add('uxqmv');setTimeout(()=>r.classList.remove('uxqmv'),700)},20)},true);
+/* a number field: its value is picked when touched, so the first digit replaces it; Enter keeps it and puts the keyboard away */
+document.addEventListener('focusin',e=>{const i=e.target;if(curView()==='quran'&&i.matches&&i.matches('#infoBox input[type=number],#v-quran input[type=number],#ppPop input[type=number]'))setTimeout(()=>{try{if(document.activeElement===i)i.select()}catch(x){}},0)});
+document.addEventListener('keydown',e=>{const i=e.target;if(e.key==='Enter'&&!e.defaultPrevented&&!i.onkeydown&&i.matches&&i.matches('#infoBox .qpdset input[type=number]')){e.preventDefault();i.blur()}});

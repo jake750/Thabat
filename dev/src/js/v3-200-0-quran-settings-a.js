@@ -177,7 +177,7 @@ function qsaAfter(){const set=$('#infoBox .qpdset'),box=$('#infoBox');if(!set||s
   const et=$('#qEdgeT');if(et&&!(matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0))qsaOff(et.closest('.field'),t('qsa.onlyTouch'));
   qsaMods();
   /* 3 layout: search on top, side tabs on wide screens, folding sections on phones */
-  QSA.wide=(innerWidth/(uiZoom()||1))>=760;box.classList.toggle('qsaw',QSA.wide);set.classList.toggle('qsawide',QSA.wide);set.classList.toggle('qsanar',!QSA.wide);
+  QSA.wide=(WIN.w/(uiZoom()||1))>=760;box.classList.toggle('qsaw',QSA.wide);set.classList.toggle('qsawide',QSA.wide);set.classList.toggle('qsanar',!QSA.wide);
   if(QSA.wide&&!QSA.sec)QSA.sec='mushaf';
   const body=document.createElement('div');body.className='qsabody';set.querySelectorAll(':scope>section').forEach(s=>body.append(s));
   set.insertAdjacentHTML('afterbegin',`<div class="qsax qsaq">${uicSvg('search','')}<input type="search" class="in" id="qsaQ" autocomplete="off" placeholder="${esc(t('qsa.ph'))}" aria-label="${esc(t('qsa.ph'))}"></div>`+
