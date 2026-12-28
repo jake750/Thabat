@@ -135,3 +135,84 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ---- tafsir: the notes inside the text open with the keys too ---- */
 function uxqNotes(){$$('#tfsBody .tfn:not([role])').forEach((n,i)=>{n.setAttribute('role','button');n.tabIndex=0;n.setAttribute('aria-label',t('uxq.note',i+1));n.setAttribute('aria-expanded',String(n.classList.contains('open')));n.addEventListener('click',()=>setTimeout(()=>n.setAttribute('aria-expanded',String(n.classList.contains('open'))),0));n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();n.click()}})})}
 {const b=$('#tfsBody');if(b)new MutationObserver(()=>{clearTimeout(UXQ.nt);UXQ.nt=setTimeout(uxqNotes,60)}).observe(b,{childList:true,subtree:true})}
+
+/* ============ the khatma, the wird and the hifz map ============ */
+function uxqJuz(n){return n===1?t('uxq.jz1'):n===2?t('uxq.jz2'):n>10?t('uxq.jzM',n):t('q8f.juzFull',n)}
+/* undo: what the action may change is kept as it was; taking it back returns only what did change */
+const UXQ_UK=['page','kStart','khatmas','rdT','kRe','kAd','target','start','memorized','memS','mlv','memAt','rvLast','tfsQ','qlog','hplan','wSes','fsw'];
+function uxqSnap(){const Q=S.quran,k=todayKey(),d=(S.days[k]||{}).quran;return{k,q:UXQ_UK.map(x=>[x,Q[x]===undefined?null:JSON.stringify(Q[x])]),d:d?JSON.stringify(d):null}}
+function uxqRest(s){const Q=S.quran;s.q.forEach(([x,v])=>{if((Q[x]===undefined?null:JSON.stringify(Q[x]))===v)return;if(v===null)delete Q[x];else Q[x]=JSON.parse(v)});
+  const D=S.days[s.k];if(D&&(D.quran?JSON.stringify(D.quran):null)!==s.d){if(s.d)D.quran=JSON.parse(s.d);else delete D.quran}save();try{renderQAll()}catch(e){}}
+/* the same action several times in a row is one step: one message, and undo returns to where it began */
+function uxqStep(kind,snap,msg,after){const U=UXQ.un;let s=snap;if(U&&U.kind===kind&&U.el.isConnected){s=U.s;U.el.remove()}uxqUndo(msg,()=>{UXQ.un=null;uxqRest(s);if(after)after()});UXQ.un={kind,s,el:$('#toasts').lastElementChild}}
+const UXQ_ST=[['#v-quran #qK1,#v-quran #qKW,#v-quran [data-kj],#v-quran [data-qa=p1],#v-quran [data-bm]','page'],['#v-quran #qNewK,#kheNw','newk'],['#qURem,#qSelUn','mem'],['#infoBox [data-sx]','ses'],['#infoBox [data-fd]','fsw']];
+window.addEventListener('click',e=>{if(!e.target.closest||curView()!=='quran')return;let k='',b=null;for(const[q,n]of UXQ_ST){b=e.target.closest(q);if(b){k=n;break}}if(!k||UXQ.mute)return;const s=uxqSnap(),Q=S.quran,p0=Q.page,M0=(Q.memorized||[]).slice(),n0=JSON.stringify([Q.wSes,Q.fsw]);
+  setTimeout(()=>{if(k==='page'){if(Q.page!==p0)uxqStep('page',s,t('uxq.pgTo',Q.page))}
+    else if(k==='newk'){if(Q.page!==p0)uxqStep('newk',s,t('uxq.newK'))}
+    else if(k==='mem'){const M=new Set(Q.memorized||[]),L=M0.filter(p=>!M.has(p));if(L.length)uxqStep('mem',s,t('uxq.unmem',rangesStr(L)))}
+    else if(JSON.stringify([Q.wSes,Q.fsw])!==n0)uxqStep(k,s,t(k==='ses'?'uxq.sesDel':'uxq.fswDel'),()=>{if(uxqIn('.khesl'))kheOpen();else if(uxqIn('.khefl'))kheFswOpen()})},0)},true);
+/* a small label over the finger */
+function uxqTip(tx,x,y,ms){let u=$('#uxqBub');if(!u){u=document.createElement('div');u.id='uxqBub';u.setAttribute('aria-hidden','true');document.body.append(u)}const z=uiZoom()||1;u.textContent=tx;u.style.top=Math.max(4,y/z-46)+'px';u.style.left=Math.max(8,Math.min(innerWidth/z-u.offsetWidth-8,x/z-u.offsetWidth/2))+'px';clearTimeout(UXQ.tipT);if(ms)UXQ.tipT=setTimeout(uxqTipX,ms)}
+function uxqTipX(){clearTimeout(UXQ.tipT);const u=$('#uxqBub');if(u)u.remove()}
+/* «+1» held down counts up, faster and faster; the pages are logged once when it is let go */
+{let h=null;const end=e=>{if(!h)return;const g=h;h=null;clearTimeout(g.tm);uxqTipX();if(!g.n)return;UXQ.hs=Date.now();if(e.type==='pointercancel')return;const s=uxqSnap(),p0=S.quran.page;let p=p0;for(let i=0;i<g.n;i++){if(p&&qCovered(p)>=604)break;p=qNextPage(p)}if(p!==p0){qSetPage(p);if(S.quran.page!==p0)uxqStep('page',s,t('uxq.pgTo',S.quran.page))}};
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#v-quran #qK1,#v-quran [data-qa=p1]');if(!b||e.button)return;const r=b.getBoundingClientRect(),left=604-qCovered(S.quran.page),g=h={n:0,tm:0,x:e.clientX,y:e.clientY};
+    const up=()=>{if(h!==g)return;g.n=Math.min(left,g.n+1);uxqTip(t('uxq.plus',g.n),r.left+r.width/2,r.top);vib(5);g.tm=setTimeout(up,Math.max(70,190-g.n*8))};g.tm=setTimeout(up,450)},true);
+  document.addEventListener('pointermove',e=>{if(h&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>24){clearTimeout(h.tm);h=null;uxqTipX()}},true);
+  ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,end,true));
+  window.addEventListener('click',e=>{if(Date.now()-(UXQ.hs||0)<350&&e.target.closest&&e.target.closest('#qK1,[data-qa=p1]')){e.stopImmediatePropagation();e.preventDefault()}},true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#v-quran #qK1,#v-quran [data-qa=p1],#hmap'))e.preventDefault()},true)}
+/* today's list: the words of a row answer like its circle */
+document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('#qToday .qchk:not(.dis) .lb');if(!l||e.target.closest('button,a,input,select,label,[role=button]')||String(getSelection()))return;const c=l.parentElement.querySelector('.qck');if(c)c.click()});
+/* the khatma ring fills to its new share; the start box opens with a motion */
+hookFn('renderQSide',()=>renderQSide,f=>{renderQSide=f},'post',function(){try{const r=$('#qKhatma .khat>.ring');if(!r)return;const v=parseFloat(r.style.getPropertyValue('--p'))||0,o=UXQ.rg;UXQ.rg=v;r.style.setProperty('--uxqp',v);if(o!=null&&Math.abs(o-v)>.01&&!apmRM()&&r.animate)r.animate([{'--uxqp':o},{'--uxqp':v}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#qStEd')){const b=$('#qStBox');if(b&&b.classList.contains('on')&&!apmRM())b.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}});
+/* «memorised» on the page: the button answers after the page is drawn again */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#spread [data-mem],#spread [data-bm]');if(!b)return;const q=b.dataset.mem?`[data-mem="${b.dataset.mem}"]`:`[data-bm="${b.dataset.bm}"]`;vib(8);setTimeout(()=>{const n=$('#spread '+q);if(n&&n.animate&&!apmRM())n.animate([{transform:'scale(.9)'},{transform:'scale(1.12)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'})},0)});
+
+/* ---- the hifz map under a finger: a tap picks a page, a held finger paints a range, a moving finger scrolls ---- */
+function uxqSelBar(){const b=$('#qSelBar');if(!b)return;b.classList.toggle('on',qSel.size>0);const n=$('#qSelN');if(n)n.textContent=qSel.size===1?t('uxq.pg',[...qSel][0],qSurahAt([...qSel][0]).name):t('q.selN',qSel.size);
+  let o=b.querySelector('.uxqop');if(qSel.size===1&&!o){o=document.createElement('button');o.type='button';o.className='btn sm uxqop';o.innerHTML=uicSvg('book','')+' '+esc(t('uxq.open'));o.onclick=()=>{const p=[...qSel][0];if(!p)return;qSel.clear();qShow(p);const m=$('#mushaf');if(m)m.scrollIntoView({behavior:apmRM()?'auto':'smooth',block:'start'})};n.after(o)}else if(qSel.size!==1&&o)o.remove()}
+hookFn('renderQMap',()=>renderQMap,f=>{renderQMap=f},'post',function(){try{const hm=$('#hmap');if(!hm)return;uxqSelBar();if(hm._uxq)return;hm._uxq=1;const f=hm.onpointerdown;let g=null;
+  const set=(c,on,x,y)=>{const p=+c.dataset.p;if(on)qSel.add(p);else qSel.delete(p);c.classList.toggle('sel',on);uxqTip(t('uxq.pg',p,qSurahAt(p).name),x,y,1100);uxqSelBar()},at=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest('#hmap .hc[data-p]')};
+  hm.onpointerdown=e=>{if(e.pointerType!=='touch'){f.call(hm,e);return}const c=e.target.closest('.hc[data-p]');g=null;if(!c||!e.isPrimary)return;const s=g={c,x:e.clientX,y:e.clientY,p:0};s.tm=setTimeout(()=>{if(g!==s)return;s.p=1;s.on=!qSel.has(+c.dataset.p);set(c,s.on,s.x,s.y);vib(12)},320)};
+  hm.addEventListener('touchmove',e=>{if(!g)return;const q=e.touches[0];if(e.touches.length>1){clearTimeout(g.tm);g=null;return}if(g.p){e.preventDefault();const c=at(q.clientX,q.clientY);if(c&&qSel.has(+c.dataset.p)!==g.on)set(c,g.on,q.clientX,q.clientY)}else if(Math.hypot(q.clientX-g.x,q.clientY-g.y)>9){clearTimeout(g.tm);g=null}},{passive:false});
+  hm.addEventListener('pointerup',e=>{setTimeout(uxqSelBar,0);const s=g;g=null;if(!s||e.pointerType!=='touch')return;clearTimeout(s.tm);if(!s.p)set(s.c,!qSel.has(+s.c.dataset.p),e.clientX,e.clientY)});
+  hm.addEventListener('pointercancel',()=>{if(g){clearTimeout(g.tm);g=null}});hm.addEventListener('pointerover',()=>{if(qDrag!==null)setTimeout(uxqSelBar,0)})}catch(e){console.error(e)}});
+
+/* ============ the year of reading ============ */
+function uxqYear(){const box=$('#infoBox'),G=box&&box.querySelector('.qygg');if(!G||curView()!=='quran'||G._uxq)return;G._uxq=1;const L=[...G.querySelectorAll('i[data-k]')];if(!L.length)return;
+  const ln=document.createElement('p');ln.className='uxqyl';ln.setAttribute('aria-live','polite');ln.textContent=t('uxq.yrHint');box.querySelector('.qygsc').after(ln);let i=-1;
+  G.tabIndex=0;G.setAttribute('role','group');G.setAttribute('aria-label',t('uxq.yrHint'));
+  const pick=n=>{if(n<0||n>=L.length)return;if(i>=0)L[i].classList.remove('uxqd');i=n;const c=L[n];c.classList.add('uxqd');ln.textContent=c.title;ln.classList.add('on');const s=G.parentElement,a=c.getBoundingClientRect(),b=s.getBoundingClientRect(),z=uiZoom()||1;if(a.left<b.left+8)s.scrollLeft-=(b.left+40-a.left)/z;else if(a.right>b.right-8)s.scrollLeft+=(a.right-b.right+40)/z};
+  G.addEventListener('click',e=>{const r=G.getBoundingClientRect();let c=e.target.closest('i[data-k]');if(!c&&e.clientX){let d=1e9;L.forEach(x=>{const q=x.getBoundingClientRect(),k=Math.hypot(q.left+q.width/2-e.clientX,q.top+q.height/2-e.clientY);if(k<d){d=k;c=x}})}if(!c)return;e.stopImmediatePropagation();pick(L.indexOf(c))},true);
+  G.addEventListener('mouseover',e=>{const c=e.target.closest('i[data-k]');if(c&&matchMedia('(hover:hover)').matches)ln.textContent=c.title});G.addEventListener('mouseleave',()=>{ln.textContent=i>=0?L[i].title:t('uxq.yrHint')});
+  G.addEventListener('keydown',e=>{const rt=document.documentElement.dir==='rtl',m={ArrowUp:-1,ArrowDown:1,ArrowLeft:rt?7:-7,ArrowRight:rt?-7:7}[e.key];if(!m)return;e.preventDefault();e.stopPropagation();pick(i<0?L.length-1:Math.max(0,Math.min(L.length-1,i+m)))})}
+hookFn('qygOpen',()=>qygOpen,f=>{qygOpen=f},'post',function(){try{uxqYear()}catch(e){console.error(e)}});
+hookFn('qc1Cal',()=>qc1Cal,f=>{qc1Cal=f},'post',function(){try{uxqYear()}catch(e){console.error(e)}});
+
+/* ============ every Quran window: focus stays on the button that drew it again, switches, days, empty searches ============ */
+{let F=null;hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'pre',function(title){F=null;const a=document.activeElement;if(curView()!=='quran'||!a||!a.closest('#infoBox')||!uxqIn('h2'))return;const i=document.createElement('i');i.innerHTML=title;if(i.textContent.trim()!==$('#infoBox h2').textContent.trim())return;
+    const d=[...a.attributes].filter(x=>x.name.startsWith('data-')&&!/^data-(uxi|frm|i18n)/.test(x.name));if(a.id)F='#'+CSS.escape(a.id);else if(d.length)F=a.tagName.toLowerCase()+d.map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('')});
+  hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'post',function(){const f=F;F=null;if(curView()!=='quran')return;setTimeout(()=>{if(f&&uxqIn(f)&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))try{let x=$('#infoBox '+f);if(x.disabled)x=x.nextElementSibling||x.previousElementSibling||x;x.focus({preventScroll:true})}catch(e){}uxqBox()},0)})}
+function uxqBox(){const b=$('#infoBox');if(!b)return;
+  b.querySelectorAll('.hpld .chk>span').forEach(s=>{const i=s.parentElement.querySelector('input'),n=+(i.dataset.fdy??i.dataset.hd);if(!(n>=0)||s.title)return;s.title=s.textContent;i.setAttribute('aria-label',s.textContent);s.textContent=L().sdays[n]});
+  b.querySelectorAll('.qdbmk').forEach(l=>{const c=l.querySelector('input[type=color]'),n=l.querySelector('.in');if(c&&n){const f=()=>c.setAttribute('aria-label',t('uxq.colOf',n.value||n.placeholder));f();if(!n._uxq){n._uxq=1;n.addEventListener('input',f)}}});
+  b.querySelectorAll('.sw-toggle').forEach(s=>{const f=s.closest('.field'),l=f&&f.querySelector('label');if(!s.getAttribute('aria-label')&&l)s.setAttribute('aria-label',l.textContent.trim());s.setAttribute('role','switch');s.setAttribute('aria-checked',String(s.classList.contains('on')));if(!s._uxq){s._uxq=1;new MutationObserver(()=>{const v=String(s.classList.contains('on'));if(s.getAttribute('aria-checked')!==v)s.setAttribute('aria-checked',v)}).observe(s,{attributes:true,attributeFilter:['class']})}})}
+hookFn('qpdSetOpen',()=>qpdSetOpen,f=>{qpdSetOpen=f},'post',function(){setTimeout(uxqBox,0)});
+/* the words of a settings row answer like its switch */
+document.addEventListener('click',e=>{if(curView()!=='quran'||!e.target.closest||e.target.closest('button,a,input,select,textarea'))return;const f=e.target.closest('#infoBox .qpdset .field');if(!f)return;const s=f.querySelectorAll('.sw-toggle');if(s.length===1&&!f.querySelector('select,input')&&!String(getSelection())){e.preventDefault();s[0].click()}});
+/* a search inside bookmarks or links that finds nothing says so */
+document.addEventListener('input',e=>{const i=e.target;if(!i.matches||!i.matches('#infoBox #q8cQ,#infoBox .q8cq'))return;setTimeout(()=>{const l=$('#infoBox .qbml')||$('#infoBox .qb2ll');if(!l)return;const any=[...l.children].some(x=>!x.classList.contains('q8cno')&&!x.classList.contains('uxqem'));let m=l.querySelector('.uxqem');if(any){if(m)m.remove();return}if(m)return;
+    m=document.createElement('div');m.className='empty uxqem';m.innerHTML=`<p>${esc(t('uxq.none'))}</p><button type="button" class="btn sm">${esc(t('uxq.clear'))}</button>`;m.querySelector('button').onclick=()=>{i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()};l.append(m)},0)});
+
+/* ============ full screen and what floats ============ */
+/* the controls leave by themselves after 4 s without a touch */
+function uxqFs(){clearTimeout(UXQ.fsT);const u=$('#qFsUi');if(!u||!u.classList.contains('show'))return;UXQ.fsT=setTimeout(()=>{if(u.querySelector(':focus-visible')||document.querySelector('#ppPop,.modal.on,.qbsh.on')){uxqFs();return}u.classList.remove('show')},4000)}
+{const u=$('#qFsUi');if(u){new MutationObserver(uxqFs).observe(u,{attributes:true,attributeFilter:['class']});u.addEventListener('pointerdown',uxqFs,true);u.addEventListener('keydown',uxqFs,true)}}
+/* the «back to page» pill can be pushed aside */
+{let d=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#qb2Back');if(b)d={b,x:e.clientX,id:e.pointerId,dx:0}},true);
+  document.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;d.dx=(e.clientX-d.x)/(uiZoom()||1);if(Math.abs(d.dx)>6){d.b.style.transform=`translateX(calc(-50% + ${d.dx}px))`;d.b.style.opacity=Math.max(.2,1-Math.abs(d.dx)/220)}},true);
+  const up=e=>{if(!d||e.pointerId!==d.id)return;const g=d;d=null;if(Math.abs(g.dx)<=6)return;UXQ.pill=Date.now();if(Math.abs(g.dx)>70&&e.type==='pointerup'){QB2.from=0;clearTimeout(QB2.tm);g.b.id='';g.b.style.pointerEvents='none';const a=g.b.animate([{transform:g.b.style.transform,opacity:g.b.style.opacity},{transform:`translateX(calc(-50% + ${g.dx>0?320:-320}px))`,opacity:0}],{duration:apmRM()?1:200,easing:'ease-in',fill:'forwards'});a.onfinish=()=>g.b.remove();setTimeout(()=>g.b.remove(),400)}
+    else{g.b.style.transform='';g.b.style.opacity='';if(!apmRM())g.b.animate([{transform:`translateX(calc(-50% + ${g.dx}px))`},{transform:'translateX(-50%)'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})}};
+  ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,up,true));document.addEventListener('click',e=>{if(Date.now()-(UXQ.pill||0)<300&&e.target.closest&&e.target.closest('.qb2back')){e.stopPropagation();e.preventDefault()}},true)}
