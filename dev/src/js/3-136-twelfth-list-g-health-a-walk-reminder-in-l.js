@@ -9,7 +9,8 @@ setInterval(()=>{try{wlkTick()}catch(e){}},60000);
 
 /* 12th-79: S.settings.steps={on,goal}; day.steps (typed by hand); a Today chip and a month map */
 function stpCfg(){return Object.assign({on:false,goal:8000},S.settings.steps||{})}
-function stpAsk(k){k=k||todayKey();const d=day(k);uiAsk(t('stp.ask',gShort(keyToDate(k))),d.steps||'',v=>{const n=Math.max(0,Math.min(200000,parseInt(String(v).replace(/[^\d٠-٩]/g,'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)),10)||0));if(n)d.steps=n;else delete d.steps;save();try{renderTodayEv()}catch(e){}try{if(curView()==='brief')renderBrief()}catch(e){}},{max:7,num:1})}
+function stpAsk(k,back){k=k||todayKey();const d=day(k);uiAsk(t('stp.ask',gShort(keyToDate(k))),d.steps||'',v=>{const n=Math.max(0,Math.min(200000,parseInt(String(v).replace(/[^\d٠-٩]/g,'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)),10)||0));if(n)d.steps=n;else delete d.steps;save();try{renderTodayEv()}catch(e){}try{if(curView()==='brief')renderBrief()}catch(e){}if(back)back()},{max:7,num:1});
+  if(back)$('#uiaX').onclick=()=>{$('#infoModal').classList.remove('on');back()}}   /* 3.237: asked from the map: the map comes back after the answer, it used to be drawn over the question */
 {hookFn('renderTodayEv',()=>renderTodayEv,f=>{renderTodayEv=f},'post',function(){try{const C=stpCfg(),box=$('#todayEv');if(!C.on||!box||box.querySelector('[data-stp]'))return;const n=(S.days[todayKey()]||{}).steps||0;
   box.insertAdjacentHTML('beforeend',`<span class="evchip stpc" data-stp style="--c:#22c55e"><i></i>🚶 ${esc(t('stp.chip',n.toLocaleString(LANG==='ar'?'ar-EG':lngLoc()),C.goal.toLocaleString(LANG==='ar'?'ar-EG':lngLoc())))}${n>=C.goal?' ✓':''}<button class="stpm" aria-label="${esc(t('stp.map'))}">▦</button></span>`);
   const c=box.querySelector('[data-stp]');c.onclick=e=>{if(e.target.closest('.stpm')){e.stopPropagation();stpMap();return}stpAsk()}}catch(e){}})}
@@ -20,7 +21,7 @@ function stpMap(ym){const td=todayKey();ym=ym||td.slice(0,7);const y=+ym.slice(0
   openInfo('🚶 '+esc(t('stp.t')),`<div class="qygnav"><button class="btn sm ghost" data-sm="${prev}">‹</button><b>${esc(L().months[m-1]+' '+y)}</b><button class="btn sm ghost" data-sm="${next}"${next>td.slice(0,7)?' disabled':''}>›</button></div>
     <div class="qygst ady3"><span><b>${hit}</b>${esc(t('stp.hit'))}</span><span><b>${days?Math.round(sum/days).toLocaleString():0}</b>${esc(t('stp.avg'))}</span><span><b>${C.goal.toLocaleString()}</b>${esc(t('stp.goal'))}</span></div>
     <div class="stpw">${(L().sdays||L().days).slice(1).concat([(L().sdays||L().days)[0]]).map(d=>`<em>${esc(String(d).slice(0,LANG==='ar'?3:2))}</em>`).join('')}</div><div class="stpg">${cells}</div><small class="muted">${esc(t('stp.tap'))}</small>`);
-  $('#infoBox').classList.add('sdybox');$$('#infoBox [data-sm]').forEach(b=>b.onclick=()=>stpMap(b.dataset.sm));$$('#infoBox .stpd[data-k]').forEach(b=>b.onclick=()=>{stpAsk(b.dataset.k);stpMap(ym)})}
+  $('#infoBox').classList.add('sdybox');$$('#infoBox [data-sm]').forEach(b=>b.onclick=()=>stpMap(b.dataset.sm));$$('#infoBox .stpd[data-k]').forEach(b=>b.onclick=()=>{stpAsk(b.dataset.k,()=>stpMap(ym))})}
 
 /* settings rows after the day-challenge row: walk reminder (on + minutes) and steps (on + goal) */
 {hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){try{const r=$('#c30Row');if(!r||$('#wlkRow'))return;const W=wlkCfg(),P=stpCfg();
