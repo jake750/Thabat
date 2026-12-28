@@ -114,6 +114,7 @@ html:not(.rmotion) :is(#infoBox,#ltBox) :is(.qc2r,.qsr,.qbmgo,.qc1kr,.qsmr,.hzdt
 /* longer words (English, Turkish): the switches two in a row and never squeezed, a bookmark's buttons under its text */
 .qaopt>i{flex:none}
 @media(max-width:700px){html:not([lang=ar]) #qbTools .qaopts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  html:not([lang=ar]) #infoBox .qbmr{flex-wrap:wrap;justify-content:flex-end}html:not([lang=ar]) #infoBox .qbmr>.qbmgo{flex:1 1 70%}}
-@media(max-width:700px){html:not([lang=ar]) #infoBox .qbmr>.qbmgo{flex-basis:calc(100% - 50px)}
+  #infoBox .qbmr{flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:700px){#infoBox .qbmr>.qbmgo{flex:1 1 calc(100% - 50px)}
   body[data-view="quran"] #infoBox :is(.qbmr,.qb2lr,.qygnav,.khesr,.khefr,.hzdsr,.qcbtab,.qc1rp) .btn{display:inline-flex;align-items:center;justify-content:center}}
+@media(max-width:700px){#tfxSDl{min-height:44px;padding-inline:8px}}

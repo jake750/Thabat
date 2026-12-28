@@ -3,7 +3,7 @@
 {const m=$('#mushaf');let tx=0,ty=0,tt=0,moved=false;
   m.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now();moved=false},{passive:true});
   m.addEventListener('touchmove',e=>{const t0=e.touches[0];if(Math.abs(t0.clientX-tx)>10||Math.abs(t0.clientY-ty)>10)moved=true},{passive:true});
-  m.addEventListener('touchend',e=>{if(moved||Date.now()-tt>350||QZ.s>1.01)return;if(S.settings.qEdgeTap===false)return;const sp=$('#spread');if(!sp||!sp.classList.contains('one'))return;if(e.target.closest('button,a,.qbtn,.mp span[data-a],.qmark'))return;
+  m.addEventListener('touchend',e=>{if(moved||Date.now()-tt>350||QZ.s>1.01)return;if(S.settings.qEdgeTap===false)return;const sp=$('#spread');if(!sp||!sp.classList.contains('one'))return;if(e.target.closest('button,a,[role=button],.qbtn,.mp span[data-a],.qmark'))return;
     const r=sp.getBoundingClientRect(),x=e.changedTouches[0].clientX,y=e.changedTouches[0].clientY;if(y<r.top||y>r.bottom)return;const w=r.width*.18;
     if(x<r.left+w){e.preventDefault();qStep(1)}else if(x>r.right-w){e.preventDefault();qStep(-1)}},{passive:false})}
 /* 19. pinch / double-tap zoom on the current page */
