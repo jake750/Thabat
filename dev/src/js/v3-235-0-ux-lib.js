@@ -20,7 +20,7 @@ addEventListener('keydown',()=>{UXL.kb=true},true);addEventListener('pointerdown
 /* ---- press: a card answers the finger at once and lets go when you scroll ---- */
 {let p=null;const off=()=>{if(!p)return;const{el,a,s}=p;p=null;removeEventListener('pointermove',mv,true);if(a)a.cancel();uxlMove(el,[{transform:`scale(${s})`},{transform:'none'}],320,{ease:'bouncy'})},
   mv=e=>{if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>9)off()};
-  document.addEventListener('pointerdown',e=>{if(e.button>0||!e.target.closest||apmRM())return;const el=e.target.closest(UXL_IT);if(!el||uxlSelf(el)||LORD.on)return;const b=e.target.closest('button,input,select,a,[role=button]');if(b&&b!==el&&el.contains(b))return;
+  document.addEventListener('pointerdown',e=>{if(e.button>0||!e.target.closest||apmRM())return;const el=e.target.closest('#v-lib .lbf button')||e.target.closest(UXL_IT);if(!el||uxlSelf(el)||LORD.on)return;const b=e.target.closest('button,input,select,a,[role=button]');if(b&&b!==el&&el.contains(b))return;
     off();const s=el.matches('.lbl,[data-rid]')?.985:.965;p={el,s,x:e.clientX,y:e.clientY,a:uxlMove(el,[{transform:'none'},{transform:`scale(${s})`}],110,{ease:'out',fill:'forwards'})};addEventListener('pointermove',mv,true)},true);
   ['pointerup','pointercancel','dragstart','blur'].forEach(k=>addEventListener(k,off,true))}
 
