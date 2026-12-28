@@ -93,20 +93,20 @@ $('#audModal').onclick=e=>{if(e.target.id==='audModal')$('#audModal').classList.
 const EVCOLS=['#4f8cff','#22c55e','#f59e0b','#ef4444','#a855f7','#ec4899','#14b8a6','#94a3b8'];
 function EVS(){return S.events||(S.events=[])}
 function evOccurs(e,k){if(k<e.date)return false;if(e.until&&k>e.until)return false;
-  switch(e.rep){case'yearly':{const a=e.date.slice(5),b=k.slice(5);if(a===b)return true;const y=+k.slice(0,4);return a==='02-29'&&b==='02-28'&&!(y%4===0&&(y%100!==0||y%400===0))}
+  switch(e.rep){case'daily':return true;case'yearly':{const a=e.date.slice(5),b=k.slice(5);if(a===b)return true;const y=+k.slice(0,4);return a==='02-29'&&b==='02-28'&&!(y%4===0&&(y%100!==0||y%400===0))}
     case'hyearly':{const a=hNum(keyToDate(e.date)),b=hNum(keyToDate(k));return a.d===b.d&&a.m===b.m}
     case'monthly':return k.slice(8)===e.date.slice(8);case'weekly':return keyToDate(k).getDay()===keyToDate(e.date).getDay();default:return k===e.date}}
 function evsOn(k){return EVS().filter(e=>evOccurs(e,k)).sort((a,b)=>(b.big?1:0)-(a.big?1:0)||(a.time?1:0)-(b.time?1:0)||String(a.time).localeCompare(String(b.time)))}
 function evYears(e,k){if(e.rep==='yearly')return(+k.slice(0,4))-(+e.date.slice(0,4));if(e.rep==='hyearly')return hNum(keyToDate(k)).y-hNum(keyToDate(e.date)).y;return 0}
 function evWhen(e){return e.time?(e.end?e.time+'–'+e.end:e.time):t('ev.allDay')}
-function calEvHTML(k,date){const L_=evsOn(k),big=L_.filter(e=>e.big),rest=L_.filter(e=>!e.big),d=S.days[k],fk=fastKinds(date);
+function calEvHTML(k,date){const ln=uxcLanes(),L_=evsOn(k).filter(e=>!ln.has(e.id)),big=L_.filter(e=>e.big),rest=L_.filter(e=>!e.big),d=S.days[k],fk=fastKinds(date);
   return(L_.length?`<div class="cevs">${big.slice(0,2).map(e=>`<span class="cevt" style="--c:${e.color}" title="${esc(e.title)}">${esc(e.title)}</span>`).join('')}${rest.length?`<span class="cevd">${rest.slice(0,4).map(e=>`<i style="--c:${e.color}" title="${esc(evWhen(e)+' '+e.title)}"></i>`).join('')}</span>`:''}</div>`:'')+(d&&d.fast?`<span class="cfast" title="${esc(t('fast.done'))}">🌙</span>`:fk.length&&k>=todayKey()?`<span class="cfast up" title="${esc(fastLabel(date))}">🌙</span>`:'')}
 function evDetailHTML(k){const L_=evsOn(k),date=keyToDate(k),fk=fastKinds(date),d=S.days[k];
   return`<div class="evsec">${L_.filter(e=>e.big).map(e=>`<div class="evbig" style="--c:${e.color}" data-ev="${e.id}">${esc(e.title)}${evYears(e,k)>0?` <small style="font-weight:500;color:var(--muted)">· ${t('ev.years',evYears(e,k))}</small>`:''}</div>`).join('')}
    ${L_.filter(e=>!e.big).map(e=>`<div class="evli" style="--c:${e.color}" data-ev="${e.id}"><i></i><span class="tm">${esc(evWhen(e))}</span><span dir="auto">${esc(e.title)}</span>${e.rep!=='none'?`<span class="rp">🔁 ${t('ev.rep.'+e.rep)}${evYears(e,k)>0?' · '+t('ev.years',evYears(e,k)):''}</span>`:''}</div>`).join('')}
-   <div class="evaddrow"><button class="btn sm" data-evnew>＋ ${t('ev.add')}</button>${fk.length||(d&&d.fast)||k<=todayKey()?`<button class="btn sm ${d&&d.fast?'on':''}" data-fast>🌙 ${d&&d.fast?t('fast.done'):fk.length?fastLabel(date):t('fast.mark')}</button>`:''}</div></div>`}
+   <div class="evaddrow"><button class="btn sm" data-evnew>＋ ${t('ev.add')}</button>${fk.length||(d&&d.fast)||k<=todayKey()?`<button class="btn sm ${d&&d.fast?'on':''}" data-fast aria-pressed="${!!(d&&d.fast)}">🌙 ${d&&d.fast?t('fast.done'):fk.length?fastLabel(date):t('fast.mark')}</button>`:''}</div></div>`}
 function bindEvDetail(k){$$('#detail [data-ev]').forEach(b=>b.onclick=()=>openEv(b.dataset.ev,k));const n=$('#detail [data-evnew]');if(n)n.onclick=()=>openEv(null,k);
-  const f=$('#detail [data-fast]');if(f)f.onclick=()=>{const d=day(k);d.fast=d.fast?0:1;if(!d.fast)delete d.fast;save();renderCal();if(k===todayKey())renderTodayEv()}}
+  const f=$('#detail [data-fast]');if(f)f.onclick=()=>{const d=day(k);d.fast=d.fast?0:1;if(!d.fast)delete d.fast;save();renderCal();if(k===todayKey())renderTodayEv();toast(t(d.fast?'uxc.fOn':'uxc.fOff',dayLabel(k)))}}
 function renderTodayEv(){const box=$('#todayEv');if(!box)return;const k=todayKey(),L_=evsOn(k),fk=fastKinds(keyToDate(k)),d=S.days[k];
   box.innerHTML=L_.map(e=>`<span class="evchip ${e.big?'big':''}" style="--c:${e.color}" data-ev="${e.id}"><i></i>${e.big?'':`<small>${esc(evWhen(e))}</small>`}<span dir="auto">${esc(e.title)}</span></span>`).join('')+(fk.length?`<span class="evchip fast">🌙 ${esc(fastLabel(keyToDate(k)))}<button class="btn sm ${d&&d.fast?'on':''}" data-fastt>${d&&d.fast?'✓ '+t('fast.fasting'):t('fast.iFast')}</button></span>`:'');
   box.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>openEv(b.dataset.ev,k));const ft=box.querySelector('[data-fastt]');if(ft)ft.onclick=e=>{e.stopPropagation();const dd=day(k);dd.fast=dd.fast?0:1;if(!dd.fast)delete dd.fast;save();renderTodayEv()}}
@@ -118,20 +118,20 @@ function renderEvEd(){const e=EVE;$('#evBox').innerHTML=`<h2>${t(e._new?'ev.new'
   <div class="evf"><input class="in" id="evT" dir="auto" placeholder="${esc(t('ev.titlePh'))}" value="${esc(e.title)}">
    <label class="chk"><input type="checkbox" id="evBig" ${e.big?'checked':''}><span>${t('ev.big')}</span></label>
    <div class="evrow"><label><span>${t('ev.date')}</span><input class="in" type="date" id="evD" value="${e.date}"></label><label><span>${t('ev.time')}</span><input class="in" type="time" id="evTm" value="${e.time||''}"></label><label><span>${t('ev.end')}</span><input class="in" type="time" id="evEnd" value="${e.end||''}"></label></div>
-   <div class="evrow"><label><span>${t('ev.rep')}</span><select class="in" id="evRep">${['none','weekly','monthly','yearly','hyearly'].map(r=>`<option value="${r}" ${e.rep===r?'selected':''}>${t('ev.rep.'+r)}</option>`).join('')}</select></label><label><span>${t('ev.rem')}</span><select class="in" id="evRem">${['','0','10','30','60','1440'].map(v=>`<option value="${v}" ${String(e.rem??'')===v?'selected':''}>${t('ev.rem.'+(v||'none'))}</option>`).join('')}</select></label></div>
+   <div class="evrow"><label><span>${t('ev.rep')}</span><select class="in" id="evRep">${['none','daily','weekly','monthly','yearly','hyearly'].map(r=>`<option value="${r}" ${e.rep===r?'selected':''}>${t('ev.rep.'+r)}</option>`).join('')}</select></label><label><span>${t('ev.rem')}</span><select class="in" id="evRem">${['','0','10','30','60','1440'].map(v=>`<option value="${v}" ${String(e.rem??'')===v?'selected':''}>${t('ev.rem.'+(v||'none'))}</option>`).join('')}</select></label></div>
    <small class="evhint" id="evHint"></small>
-   <div class="evcols">${EVCOLS.map(c=>`<button class="evc ${e.color===c?'on':''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+   <div class="evcols">${EVCOLS.map(c=>`<button type="button" class="evc ${e.color===c?'on':''}" data-c="${c}" aria-label="${esc(uxcCol(c))}" title="${esc(uxcCol(c))}" style="background:${c}"></button>`).join('')}</div>
    <textarea class="in" id="evN" dir="auto" placeholder="${esc(t('ev.notesPh'))}">${esc(e.notes||'')}</textarea></div>
   <div class="evact">${e._new?'':`<button class="btn sm ghost danger" id="evDel">${t('del')}</button>`}<span style="flex:1"></span><button class="btn sm ghost" id="evCancel">${t('ev.cancel')}</button><button class="btn sm pri" id="evSave">${t('ev.save')}</button></div>`;
   $$('#evBox [data-c]').forEach(b=>b.onclick=()=>{EVE.color=b.dataset.c;$$('#evBox [data-c]').forEach(x=>x.classList.toggle('on',x===b))});
   $('#evD').onchange=evHint;$('#evRep').onchange=evHint;evHint();
   $('#evCancel').onclick=()=>$('#evModal').classList.remove('on');
-  $('#evSave').onclick=()=>{const title=$('#evT').value.trim();if(!title){toast(t('ev.needTitle'));$('#evT').focus();return}const date=$('#evD').value||todayKey();
-    const rec={id:EVE.id,title,date,time:$('#evTm').value||'',end:$('#evTm').value?($('#evEnd').value||''):'',color:EVE.color,rep:$('#evRep').value,rem:$('#evRem').value===''?null:+$('#evRem').value,notes:$('#evN').value.trim(),big:$('#evBig').checked};
-    const i=EVS().findIndex(x=>x.id===rec.id);if(i>=0)S.events[i]=rec;else EVS().push(rec);save();$('#evModal').classList.remove('on');evRefresh();toast(t('ev.saved'))};
+  $('#evSave').onclick=()=>{const title=$('#evT').value.trim();if(!title){uxcNoTitle();return}const date=$('#evD').value||todayKey();
+    const rec={id:EVE.id,title,date,time:$('#evTm').value||'',end:$('#evTm').value?($('#evEnd').value||''):'',color:EVE.color,rep:$('#evRep').value,rem:$('#evRem').value===''?null:+$('#evRem').value,notes:$('#evN').value.trim(),big:$('#evBig').checked};if(EVE.until&&rec.rep!=='none')rec.until=EVE.until;
+    const i=EVS().findIndex(x=>x.id===rec.id);if(i>=0)S.events[i]=rec;else EVS().push(rec);save();$('#evModal').classList.remove('on');evRefresh()};
   const del=$('#evDel');if(del)del.onclick=()=>{if(!confirm(t('ev.delQ',EVE.title)))return;S.events=EVS().filter(x=>x.id!==EVE.id);save();$('#evModal').classList.remove('on');evRefresh()}}
 $('#evModal').onclick=e=>{if(e.target.id==='evModal')$('#evModal').classList.remove('on')};
-function evRefresh(){renderTodayEv();if(curView()==='cal')renderCal();if(ANDROID)setTimeout(androidSchedule,0)}
+function evRefresh(){if(UXC.ev1){UXC.ev1=2;return}renderTodayEv();if(curView()==='cal')renderCal();if(ANDROID)setTimeout(androidSchedule,0)}
 function evAlarmAt(e,k){const base=e.time?atTime(keyToDate(k),e.time):atTime(keyToDate(k),'09:00');return base-(e.rem||0)*6e4}
 function evCheck(){const now=Date.now(),td=keyToDate(todayKey());for(let i=0;i<3;i++){const k=dKey(addDays(td,i));for(const e of evsOn(k)){if(e.rem==null)continue;const at=evAlarmAt(e,k),nk=k+'ev'+e.id;if(now>=at&&now<at+30*6e4&&!S.notified[nk]){S.notified[nk]=1;saveQuiet();alertUser(e.title,(i===0?t('ev.today'):i===1?t('ev.tomorrow'):gStr(keyToDate(k)))+' · '+evWhen(e)+(e.notes?' — '+e.notes:''),ICON_CLOCK)}}}}
 setInterval(evCheck,3e4);setTimeout(evCheck,3000);

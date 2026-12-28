@@ -25,24 +25,24 @@ async function cdnLoadImgs(){for(const c of CDNS())if(CDN.img[c.id]===undefined)
 async function cdnOpen(){await cdnLoadImgs();const L_=cdnSorted();
   openInfo(t('cdn.t'),`<div class="cdnbar"><button type="button" class="btn pri" id="cdnAdd">＋ ${esc(t('cdn.add'))}</button></div>${L_.length?`<div class="cdng">${L_.map(cdnCard).join('')}</div>`:`<div class="empty">${esc(t('cdn.none'))}</div>`}`);
   const box=$('#infoBox');box.classList.add('cdnbox');$('#cdnAdd').onclick=()=>cdnForm(null);
-  box.querySelectorAll('[data-cdp]').forEach(b=>b.onclick=()=>{const c=CDNS().find(x=>x.id===b.dataset.cdp);if(!c)return;c.pin=!c.pin;save();renderToday();cdnOpen()});
+  box.querySelectorAll('[data-cdp]').forEach(b=>b.onclick=()=>{const c=CDNS().find(x=>x.id===b.dataset.cdp);if(!c)return;c.pin=!c.pin;save();renderToday();b.textContent=t(c.pin?'cdn.unpin':'cdn.pin')});
   box.querySelectorAll('[data-cde]').forEach(b=>b.onclick=()=>cdnForm(b.dataset.cde));
-  box.querySelectorAll('[data-cdx]').forEach(b=>b.onclick=()=>{const i=CDNS().findIndex(x=>x.id===b.dataset.cdx);if(i<0)return;const [c]=S.cdn.splice(i,1);save();renderToday();cdnOpen();toastAct(t('cdn.deleted'),t('undo'),()=>{S.cdn.splice(i,0,c);save();renderToday();cdnOpen()})});
+  box.querySelectorAll('[data-cdx]').forEach(b=>b.onclick=()=>{const i=CDNS().findIndex(x=>x.id===b.dataset.cdx);if(i<0)return;const [c]=S.cdn.splice(i,1);save();renderToday();cdnOpen();toastAct(t('cdn.deleted'),t('undo'),()=>{S.cdn.splice(i,0,c);save();renderToday();if($('#infoBox .cdnbar')&&$('#infoModal').classList.contains('on'))cdnOpen()})});
   clearInterval(CDN.tick);CDN.tick=setInterval(()=>{const b=$('#infoBox');if(!b||!b.classList.contains('cdnbox')||!b.closest('.modal.on')){clearInterval(CDN.tick);return}
     b.querySelectorAll('[data-cdt]').forEach(el=>{const c=CDNS().find(x=>x.id===el.dataset.cdt);if(!c)return;const p=cdnParts(cdnTarget(c).ms-Date.now());el.querySelectorAll('.cdnu b').forEach((x,i)=>{const v=String(p[i]);if(x.textContent!==v)x.textContent=v})})},1000)}
 function cdnForm(id,pre){const c=id?CDNS().find(x=>x.id===id):Object.assign({n:'',d:dKey(addDays(keyToDate(todayKey()),7)),tm:'',col:CDN_COLS[0],rep:'none'},pre||{});if(!c)return;let col=c.col,file=null,dropImg=false;
   openInfo(t(id?'cdn.edit':'cdn.add'),`<div class="cdnf"><label>${esc(t('cdn.f.n'))}<input class="in" id="cdnN" maxlength="60" value="${esc(c.n)}" placeholder="${esc(t('cdn.f.nph'))}"></label>
     <div class="cdnf2"><label>${esc(t('cdn.f.d'))}<input class="in" type="date" id="cdnD" value="${c.d}"></label><label>${esc(t('cdn.f.tm'))}<input class="in" type="time" id="cdnTm" value="${c.tm||''}"></label></div>
     <label>${esc(t('cdn.f.rep'))}<select class="in" id="cdnRep"><option value="none">${esc(t('cdn.r.none'))}</option><option value="year">${esc(t('cdn.r.year'))}</option><option value="hyear">${esc(t('cdn.r.hyear'))}</option></select></label>
-    <div><small>${esc(t('cdn.f.col'))}</small><div class="cdncols">${CDN_COLS.map(x=>`<button type="button" data-cdc="${x}" style="--c:${x}" class="${x===col?'on':''}" aria-label="${x}"></button>`).join('')}</div></div>
+    <div><small>${esc(t('cdn.f.col'))}</small><div class="cdncols">${CDN_COLS.map(x=>`<button type="button" data-cdc="${x}" style="--c:${x}" class="${x===col?'on':''}" aria-label="${esc(uxcCdCol(x))}" aria-pressed="${x===col}"></button>`).join('')}</div></div>
     <div class="cdnimgrow"><button type="button" class="btn ghost" id="cdnPic">${esc(t('cdn.f.pic'))}</button>${id&&CDN.img[id]?`<button type="button" class="btn ghost" id="cdnPicX">${esc(t('cdn.f.picX'))}</button>`:''}<small id="cdnPicN"></small></div>
     <div class="cdnfa"><button type="button" class="btn ghost" id="cdnBack">${esc(t('ev.cancel'))}</button><button type="button" class="btn pri" id="cdnSave">${esc(t('ev.save'))}</button></div></div>`);
   const box=$('#infoBox');box.classList.add('cdnbox');$('#cdnRep').value=c.rep||'none';
-  box.querySelectorAll('[data-cdc]').forEach(b=>b.onclick=()=>{col=b.dataset.cdc;box.querySelectorAll('[data-cdc]').forEach(x=>x.classList.toggle('on',x===b))});
+  box.querySelectorAll('[data-cdc]').forEach(b=>b.onclick=()=>{col=b.dataset.cdc;box.querySelectorAll('[data-cdc]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})});
   $('#cdnPic').onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.display='none';document.body.append(f);f.onchange=()=>{file=f.files[0]||null;dropImg=false;$('#cdnPicN').textContent=file?file.name:'';f.remove()};f.click()};
   if($('#cdnPicX'))$('#cdnPicX').onclick=()=>{dropImg=true;file=null;$('#cdnPicN').textContent=t('cdn.f.picGone')};
-  $('#cdnBack').onclick=()=>cdnOpen();
-  $('#cdnSave').onclick=async()=>{const n=$('#cdnN').value.trim(),d=$('#cdnD').value;if(!n||!/^\d{4}-\d\d-\d\d$/.test(d)){toast(t('cdn.f.need'));return}
+  $('#cdnBack').onclick=()=>cdnOpen();$('#cdnN').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#cdnSave').click()}});
+  $('#cdnSave').onclick=async()=>{const n=$('#cdnN').value.trim(),d=$('#cdnD').value;if(!n||!/^\d{4}-\d\d-\d\d$/.test(d)){toast(t('cdn.f.need'));uxcBad(n?$('#cdnD'):$('#cdnN'));return}
     const o=id?c:{id:uid(),at:Date.now(),pin:true};Object.assign(o,{n,d,tm:$('#cdnTm').value||'',col,rep:$('#cdnRep').value});if(pre&&pre.ev)o.ev=pre.ev;
     if(o.rep==='hyear'){const h=hNum(keyToDate(d));o.hm=h.m;o.hd=h.d}else{delete o.hm;delete o.hd}
     if(!id)CDNS().push(o);

@@ -14,13 +14,6 @@ $$('.modal').forEach(m=>{if(UX_NOSHEET.has(m.id))return;m.classList.add('uxsheet
     dy=Math.max(0,y);b.style.transition='none';b.style.transform=`translateY(${dy}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
   b.addEventListener('touchend',()=>{if(!on)return;on=false;b.style.transition='transform .2s';if(lock==='y'&&dy>110){b.style.transform='translateY(100%)';setTimeout(()=>{b.style.transform='';b.style.transition='';uxSheetClose(m)},180)}else{b.style.transform='';setTimeout(()=>b.style.transition='',220)}},{passive:true})});
 
-/* ---- phone: swipe on the calendar grid changes the month ---- */
-(()=>{const c=$('#cal');if(!c)return;let sx=0,sy=0,st=0,ok=false;
-  c.addEventListener('touchstart',e=>{ok=MOB.matches&&e.touches.length===1;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
-  c.addEventListener('touchmove',e=>{if(ok&&Math.abs(e.touches[0].clientX-sx)>12)e.stopPropagation()},{passive:true});
-  c.addEventListener('touchend',e=>{if(!ok)return;const t0=e.changedTouches[0],dx=t0.clientX-sx,dy=t0.clientY-sy;if(Math.abs(dx)<60||Math.abs(dy)>50||Date.now()-st>700)return;e.stopPropagation();
-    const rtl=document.documentElement.dir==='rtl',nx=(dx<0)!==rtl;const b=$(nx?'#calNext':'#calPrev');if(b){b.click();vib(8)}},{passive:true})})();
-
 /* ---- each page keeps its scroll position; optionally open on the last page ---- */
 const UX_POS={};
 {const _sv=showView;showView=function(v,...a){const m=$('main'),was=curView();if(m&&was&&was!==v)UX_POS[was]=m.scrollTop;const r=_sv(v,...a);if(m&&was!==v){const p=UX_POS[v]||0;setTimeout(()=>{if(curView()===v&&m.scrollTop===0)m.scrollTop=p},30)}

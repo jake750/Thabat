@@ -4,7 +4,7 @@ function qPreFix(){const r=S.quran.riwaya;$$('#spread .qimg img[data-p].pre').fo
 {hookFn('renderQuran',()=>renderQuran,f=>{renderQuran=f},'post',function(...a){try{qPreFix()}catch(e){}})}
 
 /* tasks of any past day can be ticked or unticked */
-function dtToggle(k,id){const d=S.days[k],x=d&&d.tasks.find(q=>q.id===id);if(!x)return;x.done=!x.done;x.doneAt=x.done?(k===todayKey()?Date.now():keyToDate(k).getTime()+20*36e5):null;save();if(x.done)chimeSoft();renderCal();if(k===todayKey())renderTasks()}
+function dtToggle(k,id){const d=S.days[k],x=d&&d.tasks.find(q=>q.id===id);if(!x)return;x.done=!x.done;x.doneAt=x.done?(k===todayKey()?Date.now():keyToDate(k).getTime()+20*36e5):null;save();if(x.done)chimeSoft();UXC.tick=x.done?id:null;renderDetail(k);if(k===todayKey())renderTasks()}
 
 /* Quran of a day: wird, memorizing and review can be set for a past day too */
 function dqToggle(k,kind){if(k===todayKey()){qToggle(kind);renderCal();return}const q=qDay(k),Q=S.quran;
@@ -22,8 +22,8 @@ function dqHTML(k){const d=S.days[k],q=(d&&d.quran)||{},g=qPgsOf(k),w=qWirdDone(
 
 /* sessions of a day: list by category, edit (category, from, to, note) and delete with undo */
 function dsAfter(k){save();renderCal();if(k===todayKey()){try{renderGlass();renderLog();renderMedia()}catch(e){}}}
-function dsDel(k,id){const d=day(k),s=d.sessions.find(x=>x.id===id);if(!s)return;d.sessions=d.sessions.filter(x=>x.id!==id);if(s.mediaId){const m=(d.media||[]).find(x=>x.id===s.mediaId);if(m)m.counted=false}
-  dsAfter(k);toastAct(t('undo.sess'),t('undo'),()=>{const dd=day(k);dd.sessions.push(s);dd.sessions.sort((a,b)=>a.start-b.start);dsAfter(k);if(DSX.cat!=null)dsOpen(k,DSX.cat)},10000)}
+function dsDel(k,id){const d=day(k),s=d.sessions.find(x=>x.id===id);if(!s)return;d.sessions=d.sessions.filter(x=>x.id!==id);const m=s.mediaId&&(d.media||[]).find(x=>x.id===s.mediaId),mc=m&&m.counted;if(m)m.counted=false;
+  dsAfter(k);toastAct(t('undo.sess'),t('undo'),()=>{const dd=day(k);if(m)m.counted=mc;dd.sessions.push(s);dd.sessions.sort((a,b)=>a.start-b.start);dsAfter(k);if(DSX.cat!=null)dsOpen(k,DSX.cat)},10000)}
 const DSX={k:null,cat:null};
 function dsHM(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function dsRowHTML(s){const c=catOf(s.cat);return`<div class="ds-r" data-sid="${s.id}"><i class="dot" style="background:${c.color}"></i><div class="ds-t"><b>${esc(s.note||kidName(catRaw(s.cat)||c))}</b><small><span dir="ltr">${fmtT(s.start)} – ${fmtT(s.end)}</span> · ${fmtHM(s.end-s.start)}${s.note?' · '+esc(kidName(catRaw(s.cat)||c)):''}</small></div><button class="btn sm ghost ds-b" data-dse="${s.id}" title="${esc(t('edit'))}">✎</button><button class="btn sm ghost ds-b ds-del" data-dsd="${s.id}" title="${esc(t('del'))}">✕</button></div>`}
@@ -59,7 +59,7 @@ function dsOpen(k,cat,editId){DSX.k=k;DSX.cat=cat;const d=S.days[k];let ss=d?d.s
   else if(qs)qs.remove();
   det.querySelectorAll('[data-dq]').forEach(b=>b.onclick=()=>dqToggle(k,b.dataset.dq));
   det.querySelectorAll('[data-tck]').forEach(b=>b.onclick=e=>{e.stopPropagation();dtToggle(k,b.dataset.tck)});
-  det.querySelectorAll('[data-dcat]').forEach(li=>{li.classList.add('ds-open');li.tabIndex=0;li.title=t('ds.open');const go=()=>dsOpen(k,li.dataset.dcat);li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter')go()}});
+  det.querySelectorAll('[data-dcat]').forEach(li=>{li.classList.add('ds-open');li.tabIndex=0;li.title=t('ds.open');const go=()=>dsOpen(k,li.dataset.dcat);li.onclick=go;li.setAttribute('role','button')});
   det.querySelectorAll('[data-edits]').forEach(b=>b.onclick=e=>{e.stopPropagation();dsOpen(k,'note:'+b.dataset.edits,b.dataset.edits)});
  }catch(e){console.error(e)}return r}}
 

@@ -7,7 +7,7 @@ function occList(){const td=keyToDate(todayKey()),out=[];for(let i=0;i<=365;i++)
     OCC_BI.forEach(([m,dd,key])=>{if(h.m===m&&h.d===dd)out.push({k,n:t(key),i,bi:1})});
     try{EVS().filter(e=>e.rep==='hyearly'&&evOccurs(e,k)).forEach(e=>out.push({k,n:e.title||'',i,ev:1}))}catch(x){}}return out}
 function occOpen(){const L_=occList();openInfo('🗓 '+esc(t('occ.t')),`<p class="crsub">${esc(t('occ.sub'))}</p><div class="occl">${L_.map(o=>{const d=keyToDate(o.k);return`<button class="occr${o.ev?' own':''}" data-k="${o.k}"><b dir="auto">${esc(o.n)}</b><small>${esc(hStr(d))} · ${esc(gStr(d))}</small><span>${o.i?esc(t('occ.in',o.i)):esc(t('occ.today'))}</span></button>`}).join('')||`<p class="muted">—</p>`}</div><p class="muted occh">${esc(t('occ.how'))}</p>`);
-  const b=$('#infoBox');b.classList.add('occbox');b.querySelector('.occl').onclick=e=>{const r=e.target.closest('[data-k]');if(!r)return;$('#infoModal').classList.remove('on');selKey=r.dataset.k;calM=keyToDate(r.dataset.k);calM.setDate(1);showView('cal');renderCal()}}
+  const b=$('#infoBox');b.classList.add('occbox');b.querySelector('.occl').onclick=e=>{const r=e.target.closest('[data-k]');if(!r)return;$('#infoModal').classList.remove('on');uxcJump(r.dataset.k)}}
 
 /* old 66: two months side by side (PC) / one under the other (phone): S.settings.cal2. The second grid is the calendar's own render of the next month, copied. */
 const CAL2={busy:false};
@@ -16,7 +16,7 @@ function cal2Paint(){const wrap=$('#calSkyWrap');if(!wrap)return;let box=$('#cal
   /* the next month is drawn by the calendar itself (then the current month again), only when the month or the data changed; a day click reuses it */
   const ck=calM.getFullYear()+'-'+calM.getMonth()+'|'+(S._savedAt||0)+'|'+LANG;
   if(CAL2.key!==ck){CAL2.busy=true;const cm=calM,sel=selKey;try{calM=new Date(cm.getFullYear(),cm.getMonth()+1,1);renderCal();CAL2.html=$('#cal').innerHTML;CAL2.ttl=$('#calTtl').textContent}finally{calM=cm;selKey=sel;renderCal();CAL2.busy=false}CAL2.key=ck}
-  if(!box){box=document.createElement('div');box.id='cal2Box';box.className='cal2box';const col=wrap.parentElement;(col&&col.parentElement&&col.parentElement.classList.contains('calwrap')?col:wrap).after(box);box.addEventListener('click',e=>{const c=e.target.closest('.cell[data-k]');if(!c)return;selKey=c.dataset.k;renderCal()})}
+  if(!box){box=document.createElement('div');box.id='cal2Box';box.className='cal2box';const col=wrap.parentElement;(col&&col.parentElement&&col.parentElement.classList.contains('calwrap')?col:wrap).after(box);box.addEventListener('click',e=>{const c=e.target.closest('.cell[data-k]');if(!c)return;uxcPick(c.dataset.k)})}
   box.innerHTML=`<div class="cal2t">${esc(CAL2.ttl||'')}</div><div class="cal cal2">${CAL2.html||''}</div>`;box.querySelectorAll('.cmetc').forEach(x=>x.remove());box.querySelectorAll('.cell').forEach(c=>c.classList.toggle('sel',c.dataset.k===selKey))}
 /* phones: if prev / today / next / agenda do not fit one row (a larger interface size), they keep only their icons */
 function calTight(){const r=$('.calhead .row');if(!r)return;r.classList.remove('caltight');if(!MOB.matches)return;const out=()=>{const b=[...r.querySelectorAll('button')].filter(x=>x.offsetParent).map(x=>x.getBoundingClientRect());return r.scrollWidth>r.clientWidth+2||b.some(q=>q.left<-1||q.right>innerWidth+1)};if(out())r.classList.add('caltight')}
