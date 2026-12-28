@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     ctx = b.new_context(viewport={'width': 1536, 'height': 832} if pc else {'width': 411, 'height': 860}, device_scale_factor=1.25 if pc else 2, is_mobile=not pc, has_touch=not pc, locale='ar')
     ctx.route('**/127.0.0.1:478*/**', lambda r: r.abort()); ctx.route('http://localhost:478*/**', lambda r: r.abort())
     pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.add_init_script(JS + "localStorage.setItem('thabat.perf','%s');" % ('full' if CASE == 'motion' else 'lite' if CASE == 'lite' else 'auto'))
+    pg.add_init_script(JS + "localStorage.setItem('thabat.ptour',JSON.stringify({today:1,quran:1,cal:1,brief:1,boards:1,lib:1,set:1}));localStorage.setItem('thabat.perf','%s');" % ('full' if CASE == 'motion' else 'lite' if CASE == 'lite' else 'auto'))
     pg.goto((ROOT / 'Thabat/Thabat.html').as_uri() + '?navtest=1', wait_until='load')
     pg.wait_for_function('typeof S==="object"&&typeof showView==="function"&&document.querySelector(".view.on")', timeout=60000); pg.wait_for_timeout(2500)
     pg.evaluate("S.welcomed=S.setupDone=S.tourDone=true;S.settings.lang='%s';S.settings.mode='%s';LANG=S.settings.lang;applyI18n();renderAll();try{applyTheme()}catch(e){};document.querySelectorAll('.modal.on').forEach(e=>e.classList.remove('on'))" % ('en' if CASE in ('en', 'shortlt') else 'ar', 'light' if CASE in ('light', 'shortlt') else 'dark'))

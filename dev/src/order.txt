@@ -266,6 +266,7 @@ css/v3-235-0-ux-set.css
 css/v3-235-0-ux-brief.css
 css/v3-235-0-ux-quran.css
 css/v3-235-0-ux-boards.css
+css/v3-235-0-ux-shell.css
 body.html
 js/core.js
 js/helpers.js
@@ -624,5 +625,6 @@ js/v3-235-0-ux-set.js
 js/v3-235-0-ux-brief.js
 js/v3-235-0-ux-quran.js
 js/v3-235-0-ux-boards.js
+js/v3-235-0-ux-shell.js
 js/loop.js
 tail.html

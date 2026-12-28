@@ -5,7 +5,7 @@
    data-native on the input (or S.settings.nativeSel) keeps the browser's picker. The native ⏱/📅 icon stays but no longer opens anything. */
 const TPK={inp:null,el:null,v0:'',ym:null,lastT:0};
 const tpkPad=n=>String(n).padStart(2,'0');
-function tpkSkip(i){return !i||i.tagName!=='INPUT'||!/^(time|date)$/.test(i.type)||i.disabled||i.readOnly||i.dataset.native!=null||(window.S&&S.settings&&S.settings.nativeSel)}
+function tpkSkip(i){return !i||i.tagName!=='INPUT'||!/^(time|date)$/.test(i.type)||i.disabled||i.readOnly||i.dataset.native!=null||!!S.settings.nativeSel}
 function tpkSet(v){const i=TPK.inp;if(!i||i.value===v)return;i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}
 function tpkClose(){if(!TPK.el)return;const i=TPK.inp;TPK.el.remove();TPK.el=null;TPK.inp=null;
   if(i&&i.value!==TPK.v0)i.dispatchEvent(new Event('change',{bubbles:true}))}
@@ -21,8 +21,8 @@ function tpkShell(inner){const i=TPK.inp,el=document.createElement('div');el.id=
   el.addEventListener('click',e=>{if(!e.target.closest('.rpkbox'))tpkClose()});
   if(MOB.matches){const box=el.querySelector('.rpkbox');let y0=null,dy=0;
     box.addEventListener('touchstart',e=>{y0=e.target.closest('.rpkgrab,.rpkh,.tpkd')?e.touches[0].clientY:null;dy=0},{passive:true});
-    box.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){box.style.transform=`translateY(${dy/uiZoom()}px)`;box.style.transition='none'}},{passive:true});
-    box.addEventListener('touchend',()=>{if(y0==null)return;box.style.transition='';if(dy>90)tpkClose();else box.style.transform='';y0=null},{passive:true})}
+    box.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){box.style.translate=`0 ${dy/uiZoom()}px`;box.style.transition='none'}},{passive:true});
+    box.addEventListener('touchend',()=>{if(y0==null)return;box.style.transition='';if(dy>90)tpkClose();else box.style.translate='';y0=null},{passive:true})}
   return el}
 /* ---- time ---- */
 function tpkTime(){const i=TPK.inp,[h,m]=(i.value||'').split(':').map(x=>+x);const has=/^\d\d:\d\d/.test(i.value||'');
@@ -60,9 +60,9 @@ function tpkDPaint(){const el=TPK.el,i=TPK.inp;if(!el)return;const [y,m]=TPK.ym.
   for(let d=1;d<=n;d++){const k=y+'-'+tpkPad(m)+'-'+tpkPad(d);let hd='';try{hd=hNum(new Date(y,m-1,d,12)).d}catch(e){}
     const dis=(mn&&k<mn)||(mx&&k>mx);h+=`<button type="button" class="dpkd${k===i.value?' on':''}${k===tk?' td':''}" data-k="${k}"${dis?' disabled':''}><b>${d}</b><small>${hd||''}</small></button>`}
   el.querySelector('.dpkg').innerHTML=h;tpkPlace()}
-function tpkOpen(i){if(TPK.el)tpkClose();if(window.RPK&&RPK.el)rpkClose();TPK.inp=i;TPK.v0=i.value;if(i.type==='time')tpkTime();else tpkDate()}
+function tpkOpen(i){if(TPK.el)tpkClose();if(RPK.el)rpkClose();TPK.inp=i;TPK.v0=i.value;if(i.type==='time')tpkTime();else tpkDate()}
 /* open on tap / click; the browser's own picker never opens */
-document.addEventListener('touchend',e=>{const i=e.target.closest&&e.target.closest('input');if(tpkSkip(i))return;e.preventDefault();TPK.lastT=Date.now();tpkOpen(i)},{capture:true,passive:false});
+document.addEventListener('touchend',e=>{const i=e.target.closest&&e.target.closest('input');if(tpkSkip(i)||UXH.mv)return;e.preventDefault();TPK.lastT=Date.now();tpkOpen(i)},{capture:true,passive:false});
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('input');if(tpkSkip(i))return;
   if(Date.now()-TPK.lastT<700){e.preventDefault();return}e.preventDefault();if(TPK.inp!==i)tpkOpen(i)},true);
 document.addEventListener('pointerdown',e=>{if(TPK.el&&!e.target.closest('#tpk')&&e.target!==TPK.inp)tpkClose()},true);

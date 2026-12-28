@@ -15,11 +15,7 @@ if(ANDROID){{hookFn('applyTheme',()=>applyTheme,f=>{applyTheme=f},'post',functio
   if(r.bottom>vh-12||r.top<8)a.scrollIntoView({block:'center',behavior:'smooth'})};
   document.addEventListener('focusin',()=>{clearTimeout(tm);tm=setTimeout(keep,350)});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(keep,120)})}
 
-/* 129. phones: a sheet scrolled to its top closes when dragged down from its content (not only from the handle) */
-{let G=null;document.addEventListener('touchstart',e=>{G=null;if(!MOB.matches||e.touches.length!==1)return;const b=e.target.closest&&e.target.closest('.modal.uxsheet.on>.box');if(!b||e.target.closest('input,textarea,select,[contenteditable],.uxgrab,canvas,input[type=range]'))return;
-    let s=e.target,sc=false;while(s&&s!==b){if(s.scrollHeight>s.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(s).overflowY)&&s.scrollTop>0){sc=true;break}s=s.parentElement}if(sc||b.scrollTop>0)return;G={b,y:e.touches[0].clientY,x:e.touches[0].clientX,dy:0}},{passive:true,capture:true});
-  document.addEventListener('touchmove',e=>{if(!G)return;const p=e.touches[0],dy=p.clientY-G.y,dx=Math.abs(p.clientX-G.x);if(dx>40||dy<-10){G.b.style.transform='';G=null;return}G.dy=dy;if(dy>0&&G.b.scrollTop<=0){G.b.style.transition='none';G.b.style.transform=`translateY(${Math.min(dy,400)/(uiZoom()||1)}px)`}},{passive:true,capture:true});
-  document.addEventListener('touchend',()=>{if(!G)return;const b=G.b,dy=G.dy;G=null;b.style.transition='transform .2s';if(dy>110){b.style.transform='';try{uxSheetClose(b.parentElement)}catch(e){b.parentElement.classList.remove('on')}}else b.style.transform='';setTimeout(()=>{b.style.transition=''},220)},{passive:true,capture:true})}
+/* 129. phones: a sheet scrolled to its top closes when dragged down from its content: v3-235-0-ux-shell.js (uxd…) */
 
 /* 126. phones: note cards show a small copy of their picture (made once, kept on the device) */
 const NTH=new Map();
