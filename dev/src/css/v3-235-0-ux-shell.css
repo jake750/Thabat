@@ -36,10 +36,22 @@ select.uxhopen,input.uxhopen{border-color:var(--accent)!important;box-shadow:0 0
 .cmdhint:empty{display:none}
 .modal .box .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .nsb{touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.helpbtn::after{content:'';position:absolute;inset:-9px -4px}   /* the round buttons at the top: small to the eye, not to the finger */
+.helpbtn::after{content:'';position:absolute;inset:-6px -4px}   /* the round buttons at the top: 32 px to the eye, 44 high to the finger */
+/* one size for every round button at the top (his choice, 2026-12-28) */
+.helpbtn,.nclbtn,.n17tmb,.tdaring{width:32px;height:32px}.helpbtn,.nclbtn{font-size:16px;top:10px}
+.helpbtn.gsbtn{inset-inline-end:54px;font-size:15px}.nclbtn{inset-inline-end:94px!important}
+.nclbtn svg{width:18px;height:18px}.nclbtn.paused::before{width:23px}
 html.rmotion :is(button,.btn,.chip,[role=button]):active:not(:disabled){opacity:.6}   /* no movement: the press shows as a fade */
+@container pgt (max-width:200px){.lklogo{display:none!important}}   /* a very narrow page: the name gives its place to the score ring */
 @media(max-width:700px){
-  .helpbtn::after{inset:-8px -3px -12px}
+  .helpbtn::after{inset:-8px -4px -4px}
+  .helpbtn,.nclbtn{top:8px}.helpbtn.gsbtn{inset-inline-end:48px}.nclbtn{inset-inline-end:88px!important}
+  .gsbtn[hidden]~.nclbtn{inset-inline-end:48px!important}   /* no hole where the search button is not shown */
+  #v-today>.pgt{padding-inline-end:112px;container:pgt/inline-size}html.ux8sh #v-today>.pgt{padding-inline-end:124px}   /* the title's row keeps clear of the three buttons */
+  .n17tmb,.tdaring{flex:none}
+  #fab.nvcoff,html.navhide #fab{pointer-events:none}   /* the + leaves with the bar: js nvcFrame, or here for the bars that slide away */
+  html:is(.nvs-edge,.nvs-clear) #fab{transition:rotate .34s var(--apm-snappy),translate .3s var(--apm-smooth)}html.rmotion #fab{transition:none!important}
+  html.navhide #fab{translate:0 calc(100% + 100px + var(--andman,0px))}
   .nsb{width:44px;height:44px}
   #infoX,#mOk,.modal .evact .btn{min-height:44px}
   #v-today,#v-brief,#v-cal{padding-bottom:46px}   /* the last line can be scrolled clear of the + */

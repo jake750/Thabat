@@ -24,8 +24,8 @@ def ck(name, ok, info=''):
 JS = r'''window.WMAX=0;(function w(){if(document.scrollingElement)WMAX=Math.max(WMAX,document.scrollingElement.scrollWidth,innerWidth);requestAnimationFrame(w)})();window.NT={bar(){return{getBoundingClientRect(){const a=document.querySelector('.navpill').getBoundingClientRect();if(!NVC.m)return a;const b=document.querySelector('.nvw').getBoundingClientRect(),l=Math.max(a.left,b.left),r=Math.min(a.right,b.right);return{left:l,right:r,width:r-l,height:a.height,top:a.top,bottom:a.bottom,x:l,y:a.top}}}},sl:ms=>new Promise(r=>setTimeout(r,ms)),
  snap(){const r=e=>{if(!e)return null;const b=e.getBoundingClientRect();return[b.x,b.y,b.width,b.height].map(v=>Math.round(v*10)/10)};const p=document.querySelector('.navpill');
   return{pill:r(p),set:r(document.querySelector('.navset')),ind:r(document.querySelector('#l15Nav')),btn:[...p.querySelectorAll('.navbtn')].map(r),sty:[p,document.querySelector('nav.side'),document.querySelector('.navset'),...p.querySelectorAll('.navbtn')].map(e=>e.getAttribute('style')||'').join('')}},
- go(y){const m=document.querySelector('main'),a=m.scrollTop;let i=0;const f=()=>{m.dispatchEvent(new Event('wheel'));m.scrollTop=a+(y-a)*++i/6;if(i<6)setTimeout(f,16)};f()},
- idle(){return!NVC.an&&!NVI.an&&!document.getAnimations().some(a=>a.playState==='running'&&a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('nav.side'))},
+ go(y){const m=document.querySelector('main'),a=m.scrollTop;let i=0;const f=()=>{m.dispatchEvent(new Event('wheel'));m.scrollTop=a+(y-a)*++i/6;NT.busy=i<6;if(i<6)setTimeout(f,16)};f()},
+ idle(){return!NT.busy&&!NVC.an&&!NVI.an&&!document.getAnimations().some(a=>a.playState==='running'&&a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('nav.side'))},
  curve(on){const o=[];nvcSet(on);const p=NT.bar(),A=NVC.an;if(!A){const b=p.getBoundingClientRect();return[[0,b.width,b.height,b.left+b.width/2,0,0,b.bottom]]}A.forEach(a=>a.pause());for(let i=0;i<NVC.path.length;i++){A.forEach(a=>{a.currentTime=i*1000/60});const b=p.getBoundingClientRect();o.push([i/60*1000,b.width,b.height,b.left+b.width/2,0,0,b.bottom])}A.forEach(a=>a.finish());return o},
  frames(on){const o=[];nvcSet(on);const A=NVC.an;if(!A)return o;A.forEach(a=>a.pause());const st=document.querySelector('.navset'),P=document.querySelector('.navpill');
   for(let i=0;i<NVC.path.length;i++){A.forEach(a=>{a.currentTime=i*1000/60});const g=NT.bar().getBoundingClientRect(),q=P.getBoundingClientRect(),sr=st&&+getComputedStyle(st).opacity>.05?st.getBoundingClientRect():null;
@@ -124,10 +124,10 @@ with sync_playwright() as pw:
         c = pg.evaluate('NT.curve(true)'); shot('1-pill')
         W = [x[1] for x in c]; full, end = rest['pill'][2], W[-1]; d = full - end
         cir = pg.evaluate("(()=>{nvcSet(true);NVC.an&&NVC.an.forEach(a=>a.finish());const r=NT.bar().getBoundingClientRect(),c=e=>{const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]};return{l:r.left,r:r.right,cx:(r.left+r.right)/2,cy:(r.top+r.bottom)/2,fab:c(document.querySelector('#fab')),ic:c(document.querySelector('.navpill .navbtn.on svg')),press:[...document.querySelectorAll('.navpill .navbtn')].filter(b=>getComputedStyle(b).pointerEvents!=='none').length,set:getComputedStyle(document.querySelector('.navset')).pointerEvents,op:+getComputedStyle(document.querySelector('.navset')).opacity}})()"); Z = 1.2 if CASE == 'zoom' else 1
-        gear = rest['set'][0] + rest['set'][2] / 2; side = cir['l'] - rest['pill'][0] if CASE == 'en' else cir['r'] - rest['pill'][0] - full
+        side = cir['l'] - rest['pill'][0] if CASE == 'en' else cir['r'] - rest['pill'][0] - full
         ck('gathers into a circle at the corner where it starts', abs(end - 52 * Z) < 1.5 and abs(end - c[-1][2]) < 1.5 and abs(side) < 1, (full, end, c[-1][2], side))
         ck('the page icon sits in the middle of the circle', abs(cir['ic'][0] - cir['cx']) < 1.2 and abs(cir['ic'][1] - cir['cy']) < 1.2, (cir['ic'], cir['cx'], cir['cy']))
-        ck('the + takes the place of the gear, on the same line', abs(cir['fab'][0] - gear) < 1.5 and abs(cir['fab'][1] - cir['cy']) < 1.5 and cir['op'] < .02, (cir['fab'], gear, cir['cy'], cir['op']))
+        ck('the gear and the + leave with the bar and take no taps', cir['op'] < .02 and pg.evaluate("(()=>{const f=document.querySelector('#fab'),c=getComputedStyle(f);return c.opacity==='0'&&c.pointerEvents==='none'})()"), cir['op'])
         if CASE != 'rm':
             t50 = next(x[0] for x in c if x[1] < full - d * .5)
             ck('no bounce: it only gets smaller', all(b <= a + .3 for a, b in zip(W, W[1:]))); ck('half way after about 85 ms', 45 < t50 < 130, f'{t50:.0f} ms')

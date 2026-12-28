@@ -1,7 +1,7 @@
 /* ============ v3.228.0, rebuilt in 3.230.0: the phone's bottom bar gathers into one round button of the current page ============ */
 /* 3.230 (his report: closing is heavy, drops frames, and the gathered shape and its place are ugly). Two things changed:
-   LOOK: the bar draws in to the corner where it starts (right in Arabic) and ends as a circle with the current page's icon; the gear fades and the «+»
-   comes down into the gear's place, so both corners hold one round button on the same line and the middle of the page is free to read.
+   LOOK: the bar draws in to the corner where it starts (right in Arabic) and ends as a circle with the current page's icon; the gear fades and so does the «+»
+   (2026-12-28, his choice: it no longer takes the gear's place), so one round button is all that stays over the page. Both come back with the bar.
    SPEED: only `transform` and `opacity` move, so the graphics chip does the whole motion by itself and a busy page cannot make it stutter. The old one
    changed width, height and clip-path each frame: layout, paint and a new blur of the glass, on the thread that was busy scrolling the page.
    How a round-ended glass changes its length with no layout: two windows, one inside the other. The bar itself (.navpill, overflow:clip) is the outer one and
@@ -18,9 +18,9 @@ function nvcEls(){const nav=$('nav.side.flt');return nav&&{nav,pill:nav.querySel
 function nvcMeasure(){const E=nvcEls();if(!E||!E.pill||!E.pill.offsetWidth)return null;const{nav,pill,set}=E,w=pill.offsetWidth,h=pill.offsetHeight,rtl=getComputedStyle(pill).direction==='rtl',k=Math.min(1,52/h);
   const it=[...pill.querySelectorAll('.navbtn')].filter(b=>b.offsetWidth).map(b=>({el:b,w:b.offsetWidth,c:b.offsetLeft+pill.clientLeft+b.offsetWidth/2,ic:b.querySelector('svg'),lb:b.querySelector('span')}));if(!it.length)return null;
   const cur=it.find(i=>i.el.classList.contains('on'));if(cur&&cur.ic){const r=cur.ic.getBoundingClientRect(),q=pill.getBoundingClientRect();cur.up=((q.top+q.height/2)-(r.top+r.height/2))/(uiZoom()||1)}
-  const z=uiZoom()||1,box=e=>{const r=e.getBoundingClientRect();return[(r.left+r.width/2)/z,(r.top+r.height/2)/z,r.width/z]},P=pill.getBoundingClientRect(),gy=(P.bottom/z)-h*k/2,fab=$('#fab'),S=set&&set.offsetWidth?box(set):null;
-  /* the «+» lands centred on the gear's column and on the circle's line */
-  let F=null;if(fab&&fab.offsetWidth&&S){const f=box(fab);F={el:fab,x:S[0]-f[0],y:gy-f[1]}}
+  const fab=$('#fab'),S=set&&set.offsetWidth;
+  /* the «+» leaves with the bar and comes back with it (his choice, 2026-12-28; before that it took the gear's place) */
+  const F=fab&&fab.offsetWidth?{el:fab,o:+getComputedStyle(fab).opacity||1}:null;
   return{nav,pill,set:S?set:null,win:pill.querySelector('.nvw'),st:pill.querySelector('.nvs'),bg:pill.querySelector('.nvcbg'),cap:pill.querySelector('.nvcap'),ind:$('#l15Nav'),w,h,k,sg:rtl?1:-1,X:w-h,it,cur,fab:F}}
 function nvcEnter(){const g=nvcMeasure();if(!g||!g.win||!(g.cur||g.set&&g.set.classList.contains('on')))return false;NVC.g=g;   /* no current page on the bar: it stays whole */
   nviStop();NVC.m=true;g.nav.classList.add('nvcm');g.pill.style.transformOrigin=(g.sg>0?'100%':'0')+' 100%';return true}
@@ -36,10 +36,10 @@ function nvcFrame(p){const g=NVC.g,c01=x=>x<0?0:x>1?1:x,r=x=>Math.round(x*100)/1
     F.push([i.el,{transform:T(dx),opacity:r(Math.min(op,c01((len-far)/room)))}])}
   if(g.ind)F.push([g.ind,{translate:r(dx)+'px 0px',opacity:cur?r(op):0}]);
   if(g.set)F.push([g.set,cur?{transform:`scale(${r(.6+.4*op)})`,opacity:r(op)}:{transform:'scale(1)',opacity:1}]);
-  if(g.fab)F.push([g.fab.el,{translate:`${r(g.fab.x*q)}px ${r(g.fab.y*q)}px`}]);
+  if(g.fab)F.push([g.fab.el,{transform:`translate(0px,${r(18*q)}px) scale(${r(1-.45*q)})`,opacity:r(g.fab.o*c01((p-.3)/.6))}]);
   return F}
 function nvcLeave(){const g=NVC.g;nvcStop();NVC.x=1;NVC.v=0;NVC.on=false;if(!NVC.m)return;NVC.m=false;
-  if(g){nvcFrame(1).forEach(([e,o])=>{for(const k in o)e.style.removeProperty(k)});g.pill.style.removeProperty('transform-origin');g.nav.classList.remove('nvcp');setTimeout(()=>{if(!NVC.m)g.nav.classList.remove('nvcm')},90)}   /* the transitions come back after the styles have gone, or the icon would still be on its way when the bar is measured again */
+  if(g){nvcFrame(1).forEach(([e,o])=>{for(const k in o)e.style.removeProperty(k)});g.pill.style.removeProperty('transform-origin');g.nav.classList.remove('nvcp');if(g.fab)g.fab.el.classList.remove('nvcoff');setTimeout(()=>{if(!NVC.m)g.nav.classList.remove('nvcm')},90)}   /* the transitions come back after the styles have gone, or the icon would still be on its way when the bar is measured again */
   NVC.g=null;NVI.ok=false;try{l15NavPaint()}catch(e){}}
 function nvcPaint(){if(NVC.g)nvcFrame(NVC.x).forEach(([e,o])=>{for(const k in o)e.style[k]=o[k]})}
 /* the spring from (x, v) to its rest, sixty points a second (ζ about .91: no bounce to see) */
@@ -54,14 +54,14 @@ function nvcStop(){const A=NVC.an;NVC.an=NVC.path=null;if(A)A.forEach(a=>{a.onfi
 function nvcEnd(){NVC.x=NVC.on?0:1;NVC.v=0;if(NVC.on){nvcPaint();nvcStop()}else nvcLeave()}
 /* on: true = gathered, false = the whole bar */
 function nvcSet(on){on=!!on;if(on===NVC.on)return;if(on&&!nvcOk())return;if(on&&!NVC.m&&!nvcEnter())return;if(!NVC.m){NVC.on=false;return}
-  if(NVC.an)[NVC.x,NVC.v]=nvcAt(NVC.an,NVC.path);NVC.on=on;NVC.g.nav.classList.toggle('nvcp',on);
+  if(NVC.an)[NVC.x,NVC.v]=nvcAt(NVC.an,NVC.path);NVC.on=on;NVC.g.nav.classList.toggle('nvcp',on);if(NVC.g.fab)NVC.g.fab.el.classList.toggle('nvcoff',on);
   if(apmRM()||document.hidden){nvcEnd();return}
   const P=nvcSim(NVC.x,NVC.v,on?0:1),A=nvcPlay(P.map(p=>nvcFrame(p[0])),nvcEnd);nvcStop();NVC.path=P;NVC.an=A;
   /* the end is written under the running animations, so taking them away changes nothing */
   nvcFrame(on?0:1).forEach(([e,o])=>Object.assign(e.style,o))}
 /* the pill only opens the bar; it does not press the page's button under the finger */
 {const E=nvcEls();if(E){E.nav.addEventListener('click',e=>{if(!NVC.on)return;e.preventDefault();e.stopPropagation();nvcSet(false);try{vib(6)}catch(x){}},true);
-  E.nav.addEventListener('focusin',e=>{if(NVC.on&&e.target.matches&&e.target.matches(':focus-visible'))nvcSet(false)});
+  [E.nav,$('#fab')].forEach(x=>x&&x.addEventListener('focusin',e=>{if(NVC.on&&e.target.matches&&e.target.matches(':focus-visible'))nvcSet(false)}));
   /* the page ends above the bar: its height, also with the phone's own navigation bar under it (no forced layout: read in the observer) */
   try{new ResizeObserver(()=>{if(!NVC.m)nvcFit()}).observe(E.pill)}catch(e){}
   try{let was=0;new ResizeObserver(es=>{if(NVC.m)return;const h=Math.round(es[0].borderBoxSize?es[0].borderBoxSize[0].blockSize:es[0].contentRect.height);if(h&&h!==was&&MOB.matches){was=h;$('main').style.setProperty('--nvh',h+'px')}}).observe(E.nav)}catch(e){}}}
