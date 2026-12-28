@@ -179,3 +179,47 @@ function uxhTpkBack(){const i=TPK.inp,v=TPK.v0;if(i&&i.value!==v){i.value=v;i.di
 function uxhCpkBack(){const c=CPK;if(!c)return;if(c.hex!==c.start){cpkSet(c.start);clearTimeout(c.tm);c.tm=0;cpkSend('input')}closePP()}
 /* notices: over the windows, and at the top of the phone while one is open (its buttons are at the bottom) */
 function uxhTstPlace(){const b=$('#toasts');if(b)b.classList.toggle('uxhtop',MOB.matches&&!!uxhTop())}
+
+/* ---- short messages: they leave with a movement, the others slide to their new place, a finger can push one away ---- */
+function uxhTstOut(el,dx){if(!el||el._gone)return;el._gone=true;const end=()=>{if(!el.isConnected)return;const L_=[...el.parentElement.children].filter(e=>e!==el&&!e._gone),a=L_.map(e=>e.getBoundingClientRect().top);el.remove();if(apmRM())return;const z=uiZoom()||1;L_.forEach((e,i)=>{const d=(a[i]-e.getBoundingClientRect().top)/z;if(Math.abs(d)>1)apmAnim(e,[{translate:`0 ${d}px`},{translate:'0 0'}],{duration:300,easing:apmCurve('snappy')})})};
+  if(dx&&!apmRM()){el.style.pointerEvents='none';const a=apmAnim(el,[{translate:el.style.translate||'0 0',opacity:el.style.opacity||1},{translate:(dx>0?1:-1)*innerWidth+'px 0',opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'});if(!a)return end();setTimeout(end,210);return}
+  el.classList.add('ux8out');setTimeout(end,220)}
+{const box=$('#toasts');box.setAttribute('role','status');box.setAttribute('aria-live','polite');let el=null,x=0,y=0,d=0,lx=0,lt=0,v=0,go=0;
+ box.addEventListener('touchstart',e=>{el=e.touches.length===1?e.target.closest('.toast'):null;if(!el)return;x=lx=e.touches[0].clientX;y=e.touches[0].clientY;d=v=go=0;lt=e.timeStamp},{passive:true});
+ box.addEventListener('touchmove',e=>{if(!el)return;const p=e.touches[0];d=p.clientX-x;if(!go){if(Math.abs(p.clientY-y)>10&&Math.abs(p.clientY-y)>Math.abs(d)){el=null;return}if(Math.abs(d)<8)return;go=1}v=(p.clientX-lx)/Math.max(1,e.timeStamp-lt);lx=p.clientX;lt=e.timeStamp;el.style.translate=d/(uiZoom()||1)+'px 0';el.style.opacity=Math.max(.2,1-Math.abs(d)/300)},{passive:true});
+ const up=e=>{const n=el;el=null;if(!n||!go)return;UXH.sw=performance.now();if(e.type==='touchend'&&(Math.abs(d)>84||Math.abs(v)>.5&&Math.abs(d)>24&&v*d>0)){uxhTstOut(n,d);return}const f=n.style.translate,o=n.style.opacity;n.style.translate=n.style.opacity='';apmAnim(n,[{translate:f,opacity:o},{translate:'0 0',opacity:1}],{duration:320,easing:apmCurve('snappy')})};
+ box.addEventListener('touchend',up,{passive:true});box.addEventListener('touchcancel',up,{passive:true});
+ box.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-(UXH.sw||-1e4)<250)uxhMine(e)},true)}
+
+/* ---- search everywhere: a close button on the phone, lines as a list, above the keyboard ---- */
+{const i=$('#cmdIn');i.setAttribute('role','combobox');i.setAttribute('aria-controls','cmdRes');i.setAttribute('aria-expanded','true');i.setAttribute('aria-autocomplete','list');i.setAttribute('enterkeyhint','go');i.setAttribute('autocapitalize','off');i.spellcheck=false;$('#cmdRes').setAttribute('role','listbox');
+ const x=document.createElement('button');x.type='button';x.id='uxhCmdX';x.textContent='✕';x.onclick=()=>cmdClose();i.after(x);
+ const fit=()=>{const r=$('#cmdRes'),vv=window.visualViewport;if(!vv||!uxhOn('#cmdk'))return;const kb=MOB.matches&&vv.height<innerHeight-120;r.style.maxHeight=kb?Math.max(120,(vv.height+vv.offsetTop-r.getBoundingClientRect().top-14)/(uiZoom()||1))+'px':''};
+ if(window.visualViewport)visualViewport.addEventListener('resize',()=>readSoon('uxhCmd',fit));
+ hookFn('cmdOpen',()=>cmdOpen,f=>{cmdOpen=f},'post',function(){x.setAttribute('aria-label',t('uxh.close'));i.setAttribute('aria-label',t('cmd.ph'));$('#cmdRes').setAttribute('aria-label',t('cmd.ph'));readSoon('uxhCmd',fit)})}
+
+/* ---- questions in the app's own window instead of the browser's ----
+   Code all over the app asks with confirm() and prompt() and goes on with the answer in the same line, which only the browser can do.
+   So the first run is told «no answer» (every caller stops there), the app's window asks, and the same press is made again with the answer ready.
+   UXH_ASKN: callers that have already changed something before asking; they keep the browser's window, and so does everything that asks after waiting. */
+const UXH_ASKN=['q2.ask','lxc.name'];
+const UXH_DEL=['tr.emptyQ','rc.delQ','adh.delQ','bk2.delQ','evt.delQ','tsd.delQ','q8g.delQ','q8j.emptyQ','q8j.dropQ','q8j.oldQ','dk.dropAllQ','dkq.dropQ','tsm.dropDevQ','tsm.dropPcQ','pin.resetQ','lk.resetQ','sync.unlinkQ','hpl.stopQ','q8c.hlClrQ'];
+function uxhRun(f){const was=UXH.re;UXH.re=()=>uxhRun(f);try{return f()}finally{UXH.re=was}}   /* something started from a list, not from a press */
+function uxhAgain(){if(UXH.re)return UXH.re;const e=window.event;if(!e||!e.target||!/^(click|dblclick|contextmenu|keydown)$/.test(e.type))return null;const g=e.target,out=e.currentTarget===window||e.currentTarget===document;if(out&&(g===document||!g.isConnected))return null;
+  const o={bubbles:true,cancelable:true,composed:true,view:window,ctrlKey:e.ctrlKey,shiftKey:e.shiftKey,altKey:e.altKey,metaKey:e.metaKey};return e.type==='keydown'?()=>g.dispatchEvent(new KeyboardEvent('keydown',{...o,key:e.key,code:e.code})):()=>g.dispatchEvent(new MouseEvent(e.type,{...o,clientX:e.clientX,clientY:e.clientY,button:e.button,detail:1}))}
+function uxhAskWin(kind,msg,val,done){let m=$('#uxhAsk');if(!m){m=document.createElement('div');m.className='modal';m.id='uxhAsk';m.innerHTML='<div class="box infobox uiabox"></div>';document.body.append(m);m.addEventListener('click',e=>{if(e.target===m&&!(m._i&&m._i.value!==m._v))m.classList.remove('on')})}
+  const b=m.firstElementChild,pr=kind==='prompt',del=!pr&&UDO_KEYS.concat(UXH_DEL).some(k=>udoRe(k).test(msg)),num=pr&&/^\d+([.,]\d+)?$/.test(val);b.removeAttribute('aria-label');
+  b.innerHTML=`<h2 class="uxhq">${esc(msg)}</h2>${pr?`<input class="in uia-in" id="uxhIn" dir="auto" autocomplete="off" enterkeyhint="done"${num?' inputmode="decimal"':''} value="${esc(val)}">`:''}<div class="uxhr"><button class="btn sm ghost" id="uxhNo">${esc(t('lt.cancel'))}</button><button class="btn pri${del?' uxhdel':''}" id="uxhYes">${esc(t(pr?'pdl.save':del?'uxh.del':'uxh.yes'))}</button></div>`;
+  const i=$('#uxhIn'),yes=$('#uxhYes');if(i)i.setAttribute('aria-label',msg);m._i=i;m._v=val;m.classList.add('on');
+  yes.onclick=()=>{const v=pr?i.value:true;m.classList.remove('on');setTimeout(()=>done(v),0)};$('#uxhNo').onclick=()=>m.classList.remove('on');
+  if(i){i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();yes.click()}};i.focus({preventScroll:true});i.select()}else(del?$('#uxhNo'):yes).focus({preventScroll:true})}
+{const nat={confirm:window.confirm,prompt:window.prompt},no={confirm:false,prompt:null};let ans=null,busy=false;const skip=new Set();
+ const ask=kind=>function(msg,val){msg=String(msg==null?'':msg);val=val==null?'':String(val);const old=()=>nat[kind].call(window,msg,val);
+  if(ans&&ans.i<ans.L.length&&ans.L[ans.i].m===msg)return ans.L[ans.i++].v;
+  try{if(skip.has(msg)||document.readyState!=='complete'||uxhOn('#lockOv')||UXH_ASKN.some(k=>udoRe(k).test(msg)))return old();
+   if(kind==='confirm'){if(!S.settings.askDel&&UDO_KEYS.some(k=>udoRe(k).test(msg)))return old();const A=S.settings.askSkip||{};if(ASK_SOFT.some(k=>A[k]&&udoRe(k).test(msg)))return old()}
+   if(busy)return no[kind];const again=uxhAgain();if(!again)return old();const L_=ans?ans.L.slice():[];busy=true;setTimeout(()=>{busy=false},0);
+   uxhAskWin(kind,msg,val,v=>{const run=l=>{ans={L:l,i:0};try{again()}finally{const n=ans.i;ans=null;return n}};L_.push({m:msg,v});const sk=kind==='confirm'&&ASK_SOFT.find(k=>udoRe(k).test(msg));if(sk){const C=ASK.cnt;C[sk]=(C[sk]||0)+1;if(C[sk]>=2)setTimeout(()=>toastAct(t('ask.never'),t('ask.ok'),()=>{(S.settings.askSkip||(S.settings.askSkip={}))[sk]=1;save();toast(t('ask.done'))},7000),60)}
+     const n=run(L_);if(n<L_.length&&!uxhOn('#uxhAsk')){skip.add(msg);again();skip.delete(msg)}});
+   return no[kind]}catch(e){console.error(e);return old()}};
+ window.confirm=ask('confirm');window.prompt=ask('prompt')}

@@ -77,11 +77,14 @@ addEventListener('resize',()=>{clearTimeout(wide4Check.t);wide4Check.t=setTimeou
 {const _tc=tmvCols;tmvCols=function(m){const r=_tc(m);if(r&&(m||tmvMode())==='cards'&&$('#uxCol4'))r.push($('#uxCol4'));return r}}
 
 /* 141. one tooltip style everywhere instead of the browser's (after a short pause) */
-{let tip=null,tm=null,cur=null;const hide=()=>{clearTimeout(tm);tm=null;cur=null;if(tip)tip.classList.remove('on')};
-  document.addEventListener('mouseover',e=>{if(!PC()||S.settings.nativeTips)return;const el=e.target.closest&&e.target.closest('[title],[data-tt]');if(!el||el===cur)return;if(el.closest('svg')&&el.tagName.toLowerCase()!=='svg'&&!el.closest('button'))return;
+{let tip=null,tm=null,cur=null,off=null,seen=0;const hide=()=>{clearTimeout(tm);tm=null;cur=null;if(tip&&tip.classList.contains('on')){tip.classList.remove('on');seen=performance.now()}};
+  const show=(e,key)=>{
+if(!PC()||S.settings.nativeTips)return;const el=e.target.closest&&e.target.closest('[title],[data-tt]');if(!el||el===cur||el===off)return;if(el.closest('svg')&&el.tagName.toLowerCase()!=='svg'&&!el.closest('button'))return;
     const tx=el.getAttribute('title');if(tx){el.dataset.tt=tx;el.removeAttribute('title');if(!el.getAttribute('aria-label')&&!el.textContent.trim())el.setAttribute('aria-label',tx)}const s=el.dataset.tt;if(!s)return;hide();cur=el;
     tm=setTimeout(()=>{if(cur!==el||!el.isConnected)return;if(!tip){tip=document.createElement('div');tip.className='ttip';tip.setAttribute('role','tooltip');document.body.append(tip)}tip.textContent=s;const z=uiZoom()||1,r=el.getBoundingClientRect();tip.classList.add('on');
-      const w=tip.offsetWidth,h=tip.offsetHeight;let x=(r.left+r.width/2)/z-w/2,y=r.bottom/z+8;if(y+h>innerHeight/z-6)y=r.top/z-h-8;x=Math.max(6,Math.min(innerWidth/z-w-6,x));tip.style.left=x+'px';tip.style.top=y+'px'},450)},true);
+      const w=tip.offsetWidth,h=tip.offsetHeight;let x=(r.left+r.width/2)/z-w/2,y=r.bottom/z+8;if(y+h>innerHeight/z-6)y=r.top/z-h-8;x=Math.max(6,Math.min(innerWidth/z-w-6,x));tip.style.left=x+'px';tip.style.top=y+'px'},key?700:performance.now()-seen<400?60:450)};   /* the next one comes at once when one has just been read */
+  document.addEventListener('mouseover',e=>show(e),true);document.addEventListener('focusin',e=>{if(UXH.kb&&e.target.matches&&e.target.matches('[title],[data-tt]')&&!uxhTyping(e.target))show(e,true)},true);document.addEventListener('focusout',hide,true);
+  document.addEventListener('mousedown',e=>{off=e.target.closest?e.target.closest('[title],[data-tt]'):null},true);document.addEventListener('mouseout',e=>{if(off&&(!e.relatedTarget||!off.contains(e.relatedTarget)))off=null},true);   /* a pressed button does not explain itself again until the pointer comes back */
   document.addEventListener('mouseout',e=>{if(cur&&(!e.relatedTarget||!cur.contains(e.relatedTarget)))hide()},true);['mousedown','keydown','wheel','scroll'].forEach(ev=>document.addEventListener(ev,hide,{capture:true,passive:true}))}
 
 /* 142. the mouse wheel scrolls horizontal strips (chips, course rows) */

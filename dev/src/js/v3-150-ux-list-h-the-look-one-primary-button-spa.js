@@ -3,7 +3,7 @@ const UX8={pend:0};
 
 /* 100. toasts: plain ones 3 s, with an action 6 s; held while the pointer or a finger is on them; a short exit */
 function ux8Tm(el,ms){let left=ms,t0=Date.now(),id=0,done=false;
-  const out=()=>{if(done)return;done=true;el.classList.add('ux8out');setTimeout(()=>el.remove(),220)};
+  const out=()=>{if(done)return;if(document.hidden||el.contains(document.activeElement)&&el.querySelector(':focus-visible')){id=setTimeout(out,1200);return}done=true;uxhTstOut(el)};   /* waits while nobody can see it, or while the keyboard is on its button */
   const go=()=>{t0=Date.now();clearTimeout(id);id=setTimeout(out,left)};
   const hold=()=>{clearTimeout(id);left=Math.max(1200,left-(Date.now()-t0))};
   el.addEventListener('mouseenter',hold);el.addEventListener('mouseleave',go);
