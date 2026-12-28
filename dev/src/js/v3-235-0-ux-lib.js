@@ -50,7 +50,7 @@ function uxlBack(){const r=UXL.ret;UXL.ret=null;if(r&&r.isConnected)r.focus({pre
 document.addEventListener('keydown',e=>{const p=$('#ppPop');if(!p||!uxlMine()||p.contains(document.activeElement))return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){const b=p.querySelector('button');if(b){e.preventDefault();e.stopPropagation();b.focus()}}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePP()}},true);
 
 /* ---- the same element after a redraw ---- */
-const UXL_K=['card','folder','play','book','ao','rid','done','lm','bkm','am','lrm','fcover','aplay','up','dn','lpath','open','reveal','dl','course','lct','sc'];
+const UXL_K=['card','folder','play','book','ao','rid','done','lm','bkm','am','lrm','fcover','aplay','up','dn','lpath','open','reveal','dl','course','lct','sc','ux6c','bkf','lh1lf','lh1g','ctx','d'];
 function uxlKey(a){if(!a||!a.dataset)return'';if(a.id)return'#'+uxlCss(a.id);for(const k of UXL_K)if(a.dataset[k]!=null)return`${a.tagName.toLowerCase()}[data-${k}="${uxlCss(a.dataset[k])}"]`;return''}
 function uxlFocus(k,sel){const a=document.activeElement;if(a&&a!==document.body)return;let el=null;try{el=$('#v-lib '+k)}catch(e){}if(!el)return;el.focus({preventScroll:true});if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}
 
@@ -102,7 +102,9 @@ function uxlHead(box){const re=$('#lbRe'),st=box.querySelector('.lbst');const bu
   if(h&&any&&!busy&&!LIB.base&&LIB.err&&LIB.err!=='setup'&&!String(LIB.open||'').startsWith('au:')&&!$('#uxlOff'))h.insertAdjacentHTML('afterend',`<div class="uxloff" id="uxlOff"><span>${esc(t(ANDROID?'uxl.offT':'uxl.offPc'))}</span><button class="btn sm" id="uxlRt">${esc(t('uxl.retry'))}</button></div>`);
   const rt=$('#uxlRt');if(rt)rt.onclick=()=>libLoad(true);
   const em=box.querySelector('.lbempty');if(em&&busy&&LIBS().token)em.outerHTML=`<div class="lshgrid uxlsk" aria-hidden="true">${'<div><i></i><b></b><b></b></div>'.repeat(4)}</div>`}
-{const _l=libLoad;libLoad=async function(...a){if(LIB.busy)return;UXL.load++;try{return await _l(...a)}finally{UXL.load--;const b=$('#libBox');if(b)uxlHead(b)}}}
+{const _l=libLoad;libLoad=async function(...a){if(LIB.busy)return;UXL.load++;const f=document.activeElement&&document.activeElement.id==='lbRe';try{return await _l(...a)}finally{UXL.load--;const b=$('#libBox');if(b)uxlHead(b);if(f&&curView()==='lib')uxlFocus('#lbRe')}}}
+/* a filter, a chip or a button that draws its part of the page again stays the chosen one, so Tab goes on from it */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#libBox :is(button,[tabindex])');if(!b)return;const k=uxlKey(b),o=LIB.open;if(k)[0,250].forEach(ms=>setTimeout(()=>{if(curView()==='lib'&&LIB.open===o&&!$('.modal.on')&&!$('#uxlAk')&&!$('#ppPop'))uxlFocus(k)},ms))},true);
 
 /* ---- chapters fold and unfold with a movement, and from the keyboard ---- */
 function uxlFolds(){$$('#libBox .lbch.lchtg').forEach(h=>{if(h.dataset.uxl)return;h.dataset.uxl=1;h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!h.classList.contains('lchshut')));const m=h.querySelector('.lchm');if(m)m.setAttribute('aria-label',m.title);

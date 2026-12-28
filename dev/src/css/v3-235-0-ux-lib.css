@@ -126,3 +126,15 @@ html.rmotion .lpvtl :is(.lpvplayed,.lpvknob){transition:none}
 html:not(.rmotion):not(.lite) :is(.dkpill,.aujpill,.lupbox){animation:uxlrise .36s var(--apm-smooth)}
 .uxlakr .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center}
 .lpvhint{direction:ltr;unicode-bidi:isolate}
+/* one clear button in the search field, not the general one under it */
+.lshsearch .srchx{display:none!important}
+/* small buttons of the page: same look, a full finger around them */
+@media(max-width:700px){
+  #v-lib :is(.btn.sm,.chip,.bk2f){position:relative}
+  #v-lib :is(.btn.sm,.chip,.bk2f)::after{content:"";position:absolute;top:50%;left:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
+  #v-lib .aurow .lshm{width:40px;height:44px}
+  #v-lib .lpath .lggd{width:40px!important;justify-content:center}
+  #v-lib .lpath #lpFwd:disabled{display:none}
+  #v-lib .lpath button[data-d]{min-width:30px;min-height:44px}
+  #v-lib .lshck{min-height:44px}#v-lib .lshck input{width:20px;height:20px}
+}
