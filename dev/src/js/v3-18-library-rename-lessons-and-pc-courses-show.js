@@ -1,8 +1,8 @@
 /* ============ v3.18: library — rename lessons and PC courses (shown name only; files on the PC keep their names), back/forward between the pages, and the full path on top that you can drop things on ============ */
 /* names: S.lib.meta[id].n; the tree keeps the real names, so the order of lessons (sorted by file name) never changes */
 function lrnName(id){const m=LIBS().meta[id];return m&&m.n||''}
-function lrnAsk(id){const node=libFind(id);if(!node)return;const isDir=node.k==='d',orig=isDir?node.n:libTitle(node.n),cur=lrnName(id)||orig;
-  const v=prompt(t('lrn.ask',orig),cur);if(v===null)return;const n=v.trim(),L_=LIBS();L_.meta[id]=L_.meta[id]||{};
+async function lrnAsk(id){const node=libFind(id);if(!node)return;const isDir=node.k==='d',orig=isDir?node.n:libTitle(node.n),cur=lrnName(id)||orig;
+  const v=await uxlAsk(t('lrn.ask',orig),cur,{empty:1});if(v===null)return;const n=v.trim(),L_=LIBS();L_.meta[id]=L_.meta[id]||{};
   if(!n||n===orig)delete L_.meta[id].n;else L_.meta[id].n=n;save();renderLib();toast(n&&n!==orig?t('lrn.done'):t('lrn.reset'))}
 /* the player, «continue», saved progress and the media log read their names from libItem */
 {const _li=libItem;libItem=function(id){const it=_li(id);if(!it)return it;const n=lrnName(it.id);if(n)it.n=n+(/\.[^.]+$/.exec(it.n)||['.x'])[0];const cn=lrnName(it.course.id);if(cn)it.course={...it.course,n:cn};return it}}

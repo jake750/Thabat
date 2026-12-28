@@ -15,13 +15,13 @@ async function bkSource(b,L){
   const r=await libFetch(url,300000);if(!r.ok)throw new Error('gone');return{data:new Uint8Array(await r.arrayBuffer())}}
 function bkDocOpts(src){return{...src,isEvalSupported:false,enableXfa:false,disableAutoFetch:true,disableStream:true,standardFontDataUrl:'pdfjs/standard_fonts/'}}
 bkOpen=async function(b){let ov=$('#bkReader');if(!ov){ov=document.createElement('div');ov.id='bkReader';ov.className='bkr';document.body.append(ov)}
-  ov.innerHTML=`<div class="bkload">⏳ ${t('bk.opening')}</div>`;ov.classList.add('on');document.documentElement.classList.add('bkr-on');
+  ov.innerHTML=`<div class="bkload" role="status">⏳ ${t('bk.opening')}<br><button class="btn sm" id="bkX0">${t('cancel')}</button></div>`;$('#bkX0').onclick=bkClose;ov.classList.add('on');document.documentElement.classList.add('bkr-on');
   try{const L=await bkLoadLib(),src=await bkSource(b,L),doc=await L.getDocument(bkDocOpts(src)).promise;if(!$('#bkReader.on')){try{doc.destroy()}catch(e){}return}
     BK2.q.clear();BK2.tasks.clear();BK2.act=0;
     const st=BKS(),r=st[b.key]||(st[b.key]={});r.t=b.n;r.n=doc.numPages;r.at=Date.now();r.bm=r.bm||[];r.hl=r.hl||{};r.nt=r.nt||{};
     Object.assign(BK,{key:b.key,doc,title:b.n,zoom:1,hl:false,read:0,lastAct:Date.now(),rendered:new Set(),cur:Math.min(doc.numPages,r.pg||1),dir:r.dir||''});
     BK.night=LIBS().bkNight===true?'night':(LIBS().bkNight||'');bkBuild(ov,r.pg||1);clearInterval(BK.tick);BK.tick=setInterval(bkTick,15000)}
-  catch(e){console.warn(e);ov.innerHTML=`<div class="bkload">⚠ ${t(e.message==='off'?'lb.off':e.message==='gone'?'lb.gone':'bk.fail')}<br><button class="btn sm" id="bkX0">${t('cancel')}</button></div>`;$('#bkX0').onclick=bkClose}}
+  catch(e){console.warn(e);ov.innerHTML=`<div class="bkload">⚠ ${t(e.message==='off'?'lb.off':e.message==='gone'?'lb.gone':'bk.fail')}<br><button class="btn sm pri" id="uxlBr">${t('uxl.retry')}</button> <button class="btn sm" id="bkX0">${t('cancel')}</button></div>`;$('#bkX0').onclick=bkClose;$('#uxlBr').onclick=()=>bkOpen(b)}}
 /* the page direction: Arabic text → pages turn to the left side like a printed Arabic book */
 async function bkDirOf(){const r=BKS()[BK.key];if(r&&r.dir)return r.dir;let ar=0,la=0;const doc=BK.doc;
   for(let n=1;n<=Math.min(4,doc.numPages);n++){try{const tc=await(await doc.getPage(n)).getTextContent();tc.items.forEach(i=>{const s=i.str||'';ar+=(s.match(/[؀-ۿ]/g)||[]).length;la+=(s.match(/[A-Za-z]/g)||[]).length})}catch(e){}}
@@ -83,7 +83,7 @@ var bkNightPaint;
 /* finishing a book */
 function bkSetDone(key,on){const r=BKS()[key]||(BKS()[key]={});if(on){r.done=Date.now();if(r.n)r.pg=r.n}else delete r.done;r.at=Date.now();save();if(BK.key===key)bkTrack();if(curView()==='lib'&&!BK.doc)renderLib();if(on){toast('✓ '+t('bk2.doneT',r.t||''));}}
 function bkAskDone(){const key=BK.key;if(!key||bkAskDone._k===key)return;bkAskDone._k=key;toastAct(t('bk2.lastPage'),'✓ '+t('bk2.done'),()=>bkSetDone(key,true),10000)}
-function bkSetProgress(key){const r=BKS()[key]||{},N=r.n||0,v=prompt(N?t('bk2.progQ',N):t('bk2.progQ0'),N?String(r.pg||1):'');if(v==null)return;const s=v.trim();let pg=null;
+async function bkSetProgress(key){const r=BKS()[key]||{},N=r.n||0,v=await uxlAsk(N?t('bk2.progQ',N):t('bk2.progQ0'),N?String(r.pg||1):'',{num:1,max:6});if(v==null)return;const s=v.trim();let pg=null;
   if(/%$/.test(s)||(!N&&s)){const p=parseFloat(s);if(isFinite(p)&&N)pg=Math.round(Math.max(0,Math.min(100,p))/100*N);else if(isFinite(p)&&!N){toast(t('bk2.openFirst'));return}}else{const n=parseInt(s,10);if(isFinite(n))pg=n}
   if(pg==null||!N){toast(t('bk2.progBad'));return}pg=Math.max(1,Math.min(N,pg));const st=BKS()[key]||(BKS()[key]={});st.pg=pg;st.at=Date.now();if(pg>=N)st.done=st.done||Date.now();else delete st.done;save();if(BK.key===key)bkGoPage(pg);else renderLib();toast(t('bk2.progSet',Math.round(pg/N*100)))}
 bkPct=function(key){const r=BKS()[key];if(!r)return 0;if(r.done)return 100;return r.n?Math.round((r.pg||1)/r.n*100):0};
@@ -109,7 +109,7 @@ function bkMenu(anchor,key){const b=bkAll().find(x=>x.key===key);if(!b)return;co
     else if(a==='cov'){delete BK2.cov[key];delete BK2.fail[key];idbSet('bcov:'+key,null).catch(()=>{});BK2.covQ.unshift(key);renderLib();bkCovPump()}
     else if(a==='del')bkRemove(b);
     else if(a==='hide'){const H=bkHid();if(hid)delete H[key];else H[key]=1;save();renderLib();if(!hid)toastAct(t('bk2.hidden'),t('lsh.undo'),()=>{delete bkHid()[key];save();renderLib()})}})}
-bkRemove=async function(b){if(!confirm(t('bk2.delQ',b.n)))return;bkLocalSave(bkLocal().filter(x=>x.id!==b.id));try{await idbSet('book:'+b.id,null);await idbSet('bcov:'+b.key,null)}catch(e){}delete BK2.cov[b.key];
+bkRemove=async function(b){if(!await uxlConfirm(t('bk2.delQ',b.n)))return;bkLocalSave(bkLocal().filter(x=>x.id!==b.id));try{await idbSet('book:'+b.id,null);await idbSet('bcov:'+b.key,null)}catch(e){}delete BK2.cov[b.key];
   const L_=LIBS();(L_.shelf||[]).forEach(f=>{if(f.items)f.items=f.items.filter(z=>!(z.t==='b'&&z.id===b.key))});save();toast(t('bk2.deleted'));renderLib()};
 /* the shelf: filters, finished books last, hidden PC books apart */
 bkShelfHTML=function(){const H=bkHid(),st=BKS(),all=bkAll(),hidN=all.filter(b=>H[b.key]).length,F=BK2.filter;

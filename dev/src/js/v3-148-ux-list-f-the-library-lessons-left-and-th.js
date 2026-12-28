@@ -58,9 +58,9 @@ function ux6CatSel(){let c='';try{c=localStorage.getItem('thabat.bkcat')||''}cat
     const chip=(id,label,cnt)=>`<button class="bk2f ux6cf${cur===id?' on':''}" data-ux6c="${id}"${id&&!UX6C.some(c=>c[0]===id)?' data-ux6u="1"':''}>${label}${cnt!=null?` <small>${cnt}</small>`:''}</button>`;
     const row=`<div class="bk2fs ux6cats" role="group" aria-label="${esc(t('ux6.catsT'))}">${chip('',t('ux6.cAll2'),vis.length)}${UX6C.map(c=>chip(c[0],c[1]+' '+t(c[2]),n[c[0]]||0)).join('')}${ux6Cats().map(c=>chip(c.id,'🏷 '+esc(c.n),n[c.id]||0)).join('')}<button class="bk2f ux6cadd" data-ux6add="1" title="${esc(t('ux6.cNew'))}" aria-label="${esc(t('ux6.cNew'))}">＋</button></div>`;
     const i=h.indexOf('<div class="bk2fs">');if(i>=0)h=h.slice(0,i)+row+h.slice(i)}}catch(e){console.error(e)}return h}}
-function ux6CatNew(then){const n=(prompt(t('ux6.cNewQ'))||'').trim().slice(0,30);if(!n)return;const id='c'+Date.now().toString(36);ux6Cats().push({id,n});save();if(then)then(id);else renderLib()}
+async function ux6CatNew(then){const n=(await uxlAsk(t('ux6.cNewQ'),'',{max:30})||'').trim().slice(0,30);if(!n)return;const id='c'+Date.now().toString(36);ux6Cats().push({id,n});save();if(then)then(id);else renderLib()}
 function ux6CatEdit(anchor,id){const c=ux6Cats().find(x=>x.id===id);if(!c)return;const p=lshMenu(anchor,`<div class="aymh" dir="auto">🏷 ${esc(c.n)}</div><button data-a="ren">✏ ${t('ux6.cRen')}</button><button data-a="del" class="dng">🗑 ${t('ux6.cDel')}</button>`);
-  p.querySelector('[data-a="ren"]').onclick=()=>{closePP();const n=(prompt(t('ux6.cNewQ'),c.n)||'').trim().slice(0,30);if(n){c.n=n;save();renderLib()}};
+  p.querySelector('[data-a="ren"]').onclick=async()=>{closePP();const n=(await uxlAsk(t('ux6.cNewQ'),c.n,{max:30})||'').trim().slice(0,30);if(n){c.n=n;save();renderLib()}};
   p.querySelector('[data-a="del"]').onclick=()=>{closePP();const L_=LIBS(),bak={cats:JSON.parse(JSON.stringify(ux6Cats())),map:JSON.parse(JSON.stringify(ux6CatMap()))};L_.bkCats=ux6Cats().filter(x=>x.id!==id);const M=ux6CatMap();Object.keys(M).forEach(k=>{if(M[k]===id)delete M[k]});save();renderLib();
     toastAct(t('ux6.cDeleted'),t('lsh.undo'),()=>{L_.bkCats=bak.cats;L_.bkCat=bak.map;save();renderLib()},6000)}}
 function ux6CatPick(anchor,key){const cur=ux6Cat(bkAll().find(b=>b.key===key)||{key}),all=[...UX6C.map(c=>c[0]),...ux6Cats().map(c=>c.id)];

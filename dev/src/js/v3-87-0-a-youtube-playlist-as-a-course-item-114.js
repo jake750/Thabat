@@ -55,7 +55,7 @@ function ytcAct(e,id){const b=e.target.closest('[data-ya]');if(!b)return;const c
 function ytcMenu(anchor,id){const c=ytcGet(id);if(!c)return;const p=lshMenu(anchor,`<button data-ym="ren">✏ ${esc(t('lsh.rename'))}</button>`+(ytcPc()?`<button data-ym="ref">↻ ${esc(t('ytc.refresh'))}</button>`:'')+
     (c.mode==='link'&&ytcPc()&&LIB.tree&&LIB.tree.length?`<button data-ym="todl">⬇ ${esc(t('ytc.toDl'))}</button>`:'')+(c.mode==='dl'?`<button data-ym="tolink">🔗 ${esc(t('ytc.toLink'))}</button>`:'')+`<button data-ym="del" class="dng">🗑 ${esc(t('ytc.del'))}</button>`);
   p.querySelectorAll('[data-ym]').forEach(b=>b.onclick=async()=>{closePP();const a=b.dataset.ym;
-    if(a==='ren'){const v=prompt(t('lsh.rename'),c.n);if(v&&v.trim()){if(c.mode==='dl'&&c.items.some(x=>x.dl)){toast(t('ytc.renDl'))}else{c.n=v.trim().slice(0,120);save();ytcOpen(id);renderLib()}}}
+    if(a==='ren'){const v=await uxlAsk(t('lsh.rename'),c.n);if(v&&v.trim()){if(c.mode==='dl'&&c.items.some(x=>x.dl)){toast(t('ytc.renDl'))}else{c.n=v.trim().slice(0,120);save();ytcOpen(id);renderLib()}}}
     else if(a==='ref')ytcRefresh(id);
     else if(a==='todl'){c.mode='dl';c.ri=0;save();ytcOpen(id);ytcRun(id)}
     else if(a==='tolink'){c.mode='link';save();ytcOpen(id);renderLib()}

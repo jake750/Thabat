@@ -6,8 +6,8 @@ function lxGet(id){return(LIBS().meta||{})[id]||{}}
 /* item 106: named chapters (timestamps) in a lesson, shown as chips under the title and gold marks on the timeline */
 function lxcList(id){return(lxGet(id).chp||[]).slice().sort((a,b)=>a[0]-b[0])}
 function lxcAt(id,sec){let c=null;for(const x of lxcList(id)){if(x[0]<=sec+.5)c=x;else break}return c}
-function lxcAdd(){const v=$('#lvV'),it=LIB.cur;if(!v||!it)return;const sec=Math.floor(v.currentTime||0),was=!v.paused;v.pause();
-  const n=prompt(t('lxc.name',fmtTC(sec)),'');if(was)v.play().catch(()=>{});if(n==null||!n.trim())return;
+async function lxcAdd(){const v=$('#lvV'),it=LIB.cur;if(!v||!it)return;const sec=Math.floor(v.currentTime||0),was=!v.paused;v.pause();
+  const n=await uxlAsk(t('lxc.name',fmtTC(sec)),'');if(was)v.play().catch(()=>{});if(n==null||!n.trim())return;
   const m=lxMeta(it.id);m.chp=(m.chp||[]).filter(c=>c[0]!==sec);m.chp.push([sec,n.trim().slice(0,80)]);save();lxcPaint();toast(t('lxc.added',fmtTC(sec)))}
 function lxcDel(sec){const it=LIB.cur;if(!it)return;const m=lxMeta(it.id),old=(m.chp||[]).slice();m.chp=old.filter(c=>c[0]!==sec);save();lxcPaint();toastAct(t('lxc.deleted'),t('undo'),()=>{lxMeta(it.id).chp=old;save();lxcPaint()})}
 function lxcPaint(){const it=LIB.cur,col=$('#libPlayer .lpvinfo');if(!it||!col)return;const L_=lxcList(it.id),v=$('#lvV');let s=col.querySelector('.lxchs');

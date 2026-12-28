@@ -85,14 +85,14 @@ function lshBindBody(b){if(!b)return;const L_=LIBS();
   if(f&&$('#lshUp')){$('#lshUp').onclick=()=>{LIB.open=f.parent?'f:'+f.parent:null;renderLib()};
     $('#lshIsC').onchange=e=>{f.course=e.target.checked;save();renderLib()};
     $('#lshAdd').onclick=()=>lshPicker(f);$('#lshSub').onclick=()=>lshNewFolder(f.id);$('#lshMore').onclick=e=>lshFolderMenu(e.currentTarget,f)}}
-function lshNewFolder(parent){const n=prompt(t('lsh.folderName'));if(!n||!n.trim())return;const f={id:uid(),n:n.trim(),parent:parent||null,course:false,items:[]};LSH().push(f);save();LIB.open='f:'+f.id;renderLib()}
+async function lshNewFolder(parent){const n=await uxlAsk(t('lsh.folderName'));if(!n||!n.trim())return;const f={id:uid(),n:n.trim(),parent:parent||null,course:false,items:[]};LSH().push(f);save();LIB.open='f:'+f.id;renderLib()}
 /* menus */
 function lshMenu(anchor,html){const r=anchor.getBoundingClientRect();return qPopAt(html,r.left+r.width/2,r.bottom-6,'aymenu lshmenu')}
 
 var lshItemMenu;
 function lshFolderMenu(anchor,f){const p=lshMenu(anchor,`<button data-a="ren">✏ ${t('lsh.rename')}</button><button data-a="move">📂 ${t('lsh.move')}</button><button data-a="cover">🖼 ${t('lsh.cover')}</button><button data-a="rate">★ ${t('lsh.rate')}</button><button data-a="del">🗑 ${t('lsh.delete')}</button>`);
-  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{closePP();const a=b.dataset.a;
-    if(a==='ren'){const n=prompt(t('lsh.folderName'),f.n);if(n&&n.trim()){f.n=n.trim();save();renderLib()}}
+  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{closePP();const a=b.dataset.a;
+    if(a==='ren'){const n=await uxlAsk(t('lsh.folderName'),f.n);if(n&&n.trim()){f.n=n.trim();save();renderLib()}}
     else if(a==='move'){fpMoveFolder(f)}
     else if(a==='cover')lshCoverPick(f.id);else if(a==='rate')lshRate(anchor,f.id);
     else if(a==='del'){if(!confirm(t('lsh.delQ',f.n)))return;const sh=LSH();lshKids(f.id).forEach(k=>k.parent=f.parent||null);sh.splice(sh.indexOf(f),1);save();LIB.open=f.parent?'f:'+f.parent:null;renderLib()}})}
