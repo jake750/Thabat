@@ -9,3 +9,18 @@
 }
 @keyframes uxhdown{to{transform:translateY(100%)}}
 @media(max-width:700px){html:not(.rmotion) .modal.mdxout.uxsheet.uxhdrop>.box{animation:uxhdown .24s cubic-bezier(.2,.6,.4,1) both}}   /* let go by a finger: no wind-up first */
+.uxhsay{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pppop button:focus-visible,.pppop a:focus-visible,.rpkbox button:focus-visible,.cpksv:focus-visible,.cpkhue:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.aymenu button:focus-visible{outline-offset:-2px;background:color-mix(in srgb,var(--accF) 12%,transparent)}
+select.uxhopen,input.uxhopen{border-color:var(--accent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 28%,transparent)}
+#fab{transition:rotate .34s var(--apm-snappy)}#fab[aria-expanded=true]{rotate:45deg}
+.rpkgrab{position:relative}.rpkgrab::before{content:'';position:absolute;inset:-12px -140px -20px}
+.rpk.mob .rpkbox{transition:translate .32s var(--apm-snappy)}
+.dpkg{grid-template-rows:auto repeat(6,42px)}.tpk.mob .dpkg{grid-template-rows:auto repeat(6,50px)}   /* six weeks always: the buttons under the month stay in place */
+.dpkt{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.35}.dpkt small{font-size:12px;font-weight:500;color:var(--muted)}
+.dpkn,.tpk.mob .dpkn{width:44px;height:44px;flex:none;touch-action:manipulation;-webkit-user-select:none;user-select:none}.dpkn:disabled{opacity:.3;cursor:default}.dpkn:disabled:hover{background:none}
+.dpkd:focus-visible,.tpki:focus-visible{outline-offset:-2px!important}
+.tpk .dpkg{touch-action:pan-y}
+.cpkhx:has([data-bad]){border-color:var(--danger,#e5484d);box-shadow:0 0 0 2px color-mix(in srgb,var(--danger,#e5484d) 25%,transparent)}
+.cpkhx:focus-within{border-color:var(--accent)}
+@media(max-width:700px){.cpksw{gap:6px 0}.cpksw button{position:relative;width:34px;height:34px;margin:auto}.cpksw button::after{content:'';position:absolute;inset:-5px}.cpkok{min-height:44px;min-width:64px}.cpkhx{height:44px}.cpkhue::before{inset:-15px 0}}

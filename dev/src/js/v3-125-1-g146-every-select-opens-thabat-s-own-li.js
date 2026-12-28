@@ -3,7 +3,7 @@
    a dropdown under the field on PC, a bottom sheet on phones, with group headings, a search box for long lists and ✓ on the current item.
    Choosing sets the value and fires input + change. data-native on a select (or S.settings.nativeSel) keeps the browser's list. */
 const RPK={sel:null,el:null,items:[],act:-1,lastT:0};
-function rpkSkip(s){return !s||s.tagName!=='SELECT'||s.multiple||(s.size>1)||s.disabled||s.dataset.native!=null||(window.S&&S.settings&&S.settings.nativeSel)}
+function rpkSkip(s){return !s||s.tagName!=='SELECT'||s.multiple||(s.size>1)||s.disabled||s.dataset.native!=null||!!S.settings.nativeSel}
 function rpkLabel(s){const a=s.getAttribute('aria-label')||s.title;if(a)return a;
   const f=s.closest('.field,label,.row');const l=f&&f.querySelector('label');return l&&!l.contains(s)?l.textContent.trim():''}
 function rpkSplit(s,txt){/* the riwaya lists: «قالون» big, «عن نافع المدني» under it */
@@ -48,8 +48,8 @@ function rpkOpen(s){if(RPK.el)rpkClose();RPK.sel=s;RPK.items=rpkBuild(s);if(!RPK
   /* phones: drag the sheet down to close it */
   if(MOB.matches){const box=el.querySelector('.rpkbox'),l=el.querySelector('.rpkl');let y0=null,dy=0;
     box.addEventListener('touchstart',e=>{if(e.target.closest('.rpks'))return;y0=(l.scrollTop<=0||e.target.closest('.rpkgrab,.rpkh'))?e.touches[0].clientY:null;dy=0},{passive:true});
-    box.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){box.style.transform=`translateY(${dy/uiZoom()}px)`;box.style.transition='none'}},{passive:true});
-    box.addEventListener('touchend',()=>{if(y0==null)return;box.style.transition='';if(dy>90)rpkClose();else box.style.transform='';y0=null},{passive:true})}}
+    box.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){box.style.translate=`0 ${dy/uiZoom()}px`;box.style.transition='none'}},{passive:true});
+    box.addEventListener('touchend',()=>{if(y0==null)return;box.style.transition='';if(dy>90)rpkClose();else box.style.translate='';y0=null},{passive:true})}}
 /* open on click / tap instead of the browser's list */
 document.addEventListener('mousedown',e=>{const s=e.target.closest&&e.target.closest('select');if(rpkSkip(s)||e.button!==0)return;e.preventDefault();
   if(Date.now()-RPK.lastT<700)return;RPK.lastT=Date.now();if(RPK.sel===s){rpkClose();return}rpkOpen(s)},true);
