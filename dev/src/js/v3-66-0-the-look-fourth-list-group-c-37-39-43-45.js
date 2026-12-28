@@ -66,7 +66,7 @@ function lkLogo(){$$('.view>.pgt').forEach(h=>{if(h.querySelector('.lklogo'))ret
 {const m=$('main');if(m)m.addEventListener('scroll',()=>{document.documentElement.classList.toggle('lkscr',m.scrollTop>40)},{passive:true})}
 
 /* 39. the look sheet: every choice with a live preview; nothing changes until «Apply» */
-function lkOpen(){const st=S.settings,P={color:st.color||'yellow',mode:st.mode||'dark',style:st.style||'minimal',lk:LK()};
+function lkOpen(){const st=S.settings,P={color:st.color||'yellow',mode:st.mode||'dark',style:st.style||'minimal',lk:LK()};if(UXS.lk){Object.assign(P,UXS.lk);UXS.lk=null}   /* 3.235: «reset» shows the defaults here; nothing is saved before «Apply» */
   const seg=(k,opts,cur)=>`<div class="seg lkseg" data-k="${k}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
   const row=(lab,ctl)=>`<div class="lkrow"><span>${lab}</span>${ctl}</div>`;const T=k=>t('lka.'+k);
   openInfo('🎨 '+T('t'),`<div class="lkwrap"><div class="lkpv" id="lkPv"><div class="lkpvbg"><div class="card"><h3><span>${T('pvT')}</span></h3><div class="l15pvo"></div><div class="lkpvtask"><i class="ck"></i><span>${T('pvTask')}</span><small>17:30</small></div><div class="lkpvtask done"><i class="ck on">✓</i><span>${T('pvDone')}</span></div><div class="lkpvn"><b>68%</b><span>${T('pvWall')}</span></div><div class="l15pvbar"><i></i></div><div class="row" style="gap:6px"><span class="lkpvbtn">${T('pvBtn')}</span><span class="lkpvchip">${T('pvChip')}</span></div><hr></div></div></div>
@@ -79,7 +79,7 @@ function lkOpen(){const st=S.settings,P={color:st.color||'yellow',mode:st.mode||
     <div class="lkh">${T('gShape')}</div>
     ${row(T('shape'),seg('shape',[['',T('shDef')],['flat',T('shFlat')],['line',T('shLine')],['raised',T('shRaised')],['bare',t('l15.bare')]],P.lk.shape))}
     ${row(t('l15.rad'),seg('rad',[['',t('l15.rRound')],['less',t('l15.rLess')],['sq',t('l15.rSq')]],P.lk.rad))}
-    ${row(T('glass'),`<input type="range" min="0" max="100" step="5" data-k="glass" value="${P.lk.glass}">`)}
+    ${row(T('glass'),`<input type="range" min="0" max="100" step="5" data-k="glass" value="${P.lk.glass}" aria-label="${esc(T('glass'))}"><output class="uxs-out">${P.lk.glass}%</output>`)}
     ${row(T('icw'),seg('icw',[[1.4,T('thin')],[1.8,T('normal')],[2.3,T('bold')]],P.lk.icw))}
     ${row(t('l15.txs'),seg('txs',[[0.9,'90%'],[1,'100%'],[1.1,'110%'],[1.2,'120%'],[1.3,'130%']],P.lk.txs))}
     ${row(t('l15.orn'),seg('orn',[['',t('l15.oNone')],['line',t('l15.oLine')],['star',t('l15.oStar')]],P.lk.orn))}
@@ -105,10 +105,10 @@ function lkOpen(){const st=S.settings,P={color:st.color||'yellow',mode:st.mode||
   $$('.lkcols [data-cf]').forEach(b=>b.onclick=()=>{P.lk.calFill=b.dataset.cf;$$('.lkcols [data-cf]').forEach(x=>x.classList.toggle('on',x===b));pv()});
   $$('.lkseg').forEach(sg=>sg.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const k=sg.dataset.k;let v=b.dataset.v;if(v==='true')v=true;else if(v==='false')v=false;else if(k==='icw'||k==='txs')v=+v;
     if(k==='mode'||k==='style')P[k]=v;else P.lk[k]=v;sg.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));pv()}));
-  $$('.lkrow input[type=range]').forEach(i=>i.oninput=()=>{P.lk[i.dataset.k]=+i.value;pv()});
+  $$('.lkrow input[type=range]').forEach(i=>i.oninput=()=>{P.lk[i.dataset.k]=+i.value;const o=i.nextElementSibling;if(o&&o.matches('.uxs-out'))o.textContent=i.value+'%';pv()});
   $('#lkApply').onclick=()=>{st.color=P.color;st.mode=P.mode;st.style=P.style;st.lk=Object.assign({},P.lk);save();applyTheme();try{applyLook2()}catch(e){}try{renderSettings()}catch(e){}document.querySelectorAll('.modal.on').forEach(m=>{if(m.querySelector('#lkPv'))m.classList.remove('on')});toast(T('ok'))};
   $('#lkCancel').onclick=()=>{document.querySelectorAll('.modal.on').forEach(m=>{if(m.querySelector('#lkPv'))m.classList.remove('on')})};
-  $('#lkReset').onclick=()=>{P.lk=Object.assign({},LK_D);delete st.lk;lkOpen()};pv()}
+  $('#lkReset').onclick=()=>{UXS.lk={color:P.color,mode:P.mode,style:P.style,lk:Object.assign({},LK_D)};lkOpen()};pv()}
 function lkPreview(P){const el=$('#lkPv');if(!el)return;const C=COLORS[P.color]||COLORS.yellow;const ss=S.settings.color;S.settings.color=P.color;const sf=surfaces(P.mode,C.sh);S.settings.color=ss;
   for(const k in sf)el.style.setProperty('--'+k,sf[k]);let acc=P.mode==='light'?C.l:C.d;if(P.lk.calm)acc=`color-mix(in oklab,${acc} 62%,#8a8a8a)`;el.style.setProperty('--accent',acc);const fil=P.mode==='light'&&C.lf||(P.mode==='light'?C.l:C.d);el.style.setProperty('--accF',P.lk.calm?`color-mix(in oklab,${fil} 62%,#8a8a8a)`:fil);el.style.setProperty('--onAccent',lum(fil)>0.33?'#0b0e13':'#ffffff');
   el.style.setProperty('--icw',P.lk.icw);el.style.setProperty('--gB',Math.round(6+P.lk.glass*.4)+'px');

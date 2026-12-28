@@ -1,0 +1,119 @@
+/* ============ v3.235 UX pass, the settings section (dev/lists/2026-12-21-ux-set.md) ============ */
+.uxs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 5. rows that answer a press on their words */
+#v-set .field.uxs-r>div:first-child{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#v-set .field.uxs-r{--uxr:transparent;background:var(--uxr);box-shadow:-9px 0 0 var(--uxr),9px 0 0 var(--uxr);transition:background-color .18s var(--apm-out),box-shadow .18s var(--apm-out)}
+#v-set .field.uxs-r:has(>div:first-child:active){--uxr:color-mix(in srgb,var(--text) 8%,transparent);transition-duration:0s}
+@media(hover:hover){#v-set .field.uxs-r:has(>div:first-child:hover){--uxr:color-mix(in srgb,var(--text) 4%,transparent)}}
+/* 22. «saved» */
+.uxs-ok{display:inline-flex;align-items:center;gap:3px;margin-inline-start:8px;padding:0 7px 0 5px;height:18px;border-radius:9px;font-size:11px;line-height:18px;font-weight:600;vertical-align:middle;color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent);animation:uxsIn .34s var(--apm-snappy) both}
+.uxs-ok:not(.warn){position:absolute;white-space:nowrap;margin-top:1px}   /* outside the line: a long name no longer wraps and pushes the row */
+.uxs-ok i{font-style:normal}.uxs-ok svg{width:12px;height:12px}.uxs-ok.warn{color:#d97706;background:color-mix(in srgb,#d97706 15%,transparent);padding:0 8px;white-space:nowrap}
+.uxs-ok.bye{animation:uxsOut .24s var(--apm-smooth) both}
+@keyframes uxsIn{from{opacity:0;transform:scale(.7)}}@keyframes uxsOut{to{opacity:0;transform:scale(.8)}}
+html.rmotion .uxs-ok{animation-duration:.01s}
+/* 8. off means off */
+#v-set .uxs-off,#v-set .uxs-dim>*:not(:first-child),#v-set .nsb:disabled,#v-set button.link:disabled,#hMinus:disabled,#hPlus:disabled{opacity:.42}
+#v-set .uxs-dim .uxs-off,#v-set .uxs-dim .nsb:disabled,#v-set .uxs-dim .link:disabled{opacity:1}
+#v-set :is(input,select,button):disabled{cursor:default}
+/* 20. sliders take the app's colour and a finger-sized track */
+#v-set input[type=range]{accent-color:var(--accF);cursor:pointer;height:28px}
+#v-set .nsb{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#v-set .uxs-hd{color:var(--accent)}
+#v-set .offs .uxs-at{display:block;font-weight:600;color:var(--text);font-size:13px;font-variant-numeric:tabular-nums}
+/* 25. a visible ring for the keyboard */
+#v-set :is(button,input,select,a,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#v-set .sgrow:focus-visible{outline-offset:-3px;border-radius:14px}
+@media(max-width:700px){
+ /* 12, 24, 28, 29. finger-sized controls */
+ #v-set .nsb,#v-set #hMinus,#v-set #hPlus{width:44px;height:44px;min-width:44px;min-height:44px;margin:0 3px}
+ #v-set .btn.sm,#v-set .seg button{min-height:44px}
+ #v-set .card input[type=color]{width:44px;height:44px;padding:4px}
+ #v-set input[type=range]{height:44px}
+ #v-set button.link{min-height:44px;padding-inline:6px}
+ #v-set .field{padding-block:12px}
+ /* 9. the switch stays beside the name of its setting; the fields go on the line below */
+ #v-set .field:has(>.inline>.sw-toggle):has(>.inline input,>.inline select)>.inline{display:contents}
+ #v-set .field:has(>.inline>.sw-toggle):has(>.inline input,>.inline select)>div:first-child,#v-set .field:has(>.sw-toggle):has(>.nstepw)>div:first-child{order:-2;flex:1 1 calc(100% - 106px)}
+ #v-set .field:has(>.inline>.sw-toggle):has(>.inline input,>.inline select)>.inline>.sw-toggle,#v-set .field:has(>.sw-toggle):has(>.nstepw)>.sw-toggle{order:-1}
+ /* 2, 10. one prayer, one day per line */
+ #v-set .offs,#v-set .wdgoals{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;width:100%}
+ #v-set .offs>div,#v-set .wdgoals label{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--text);min-height:50px;text-align:start}
+ #v-set .offs .uxs-at{order:1;margin-inline-start:auto;color:var(--muted);font-weight:500}
+ #v-set .offs .nstepw{order:2;flex:none}#v-set .wdgoals .nstepw{margin-inline-start:auto;flex:none}
+ #v-set .offs input,#v-set .wdgoals input{width:64px;margin-top:0}
+}
+
+/* ---- the list, the bar of a group, the search ---- */
+#v-set{overflow-x:clip}
+/* 31. nothing shows through or above the bar of a group */
+#sgBar.crumbs{top:-15px;background:var(--panel);backdrop-filter:none;padding:10px 10px 8px;border-radius:14px}
+html.st-glass #sgBar.crumbs{background:color-mix(in srgb,var(--panel) 97%,var(--bg))}
+#sgBar.crumbs #sgBack{min-height:40px;padding-inline:10px;border-radius:10px}#sgBar.crumbs b{cursor:pointer;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v-set .field{scroll-margin:90px 0 110px}
+.sgrow{-webkit-tap-highlight-color:transparent}.sgrow:active{background:color-mix(in srgb,var(--text) 10%,transparent);transition-duration:0s}
+@media(hover:none){.sgrow:hover:not(:active){background:transparent}}
+.sgrow.uxs-was{animation:uxsWas .9s var(--apm-out)}@keyframes uxsWas{0%,35%{background-color:color-mix(in srgb,var(--accF) 20%,transparent)}100%{background-color:transparent}}
+.uxs-noh{display:none!important}
+.foldh::after{content:none!important}
+#uxsFound{max-width:760px;margin:-4px auto 12px;color:var(--muted);font-size:13px}#uxsFound[hidden]{display:none}
+#uxsFound.none{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 12px;text-align:center}#uxsFound.none b{color:var(--text);font-size:15px}
+::highlight(uxs){background-color:color-mix(in srgb,var(--accF) 38%,transparent);color:var(--text)}
+#v-set h3:has(.uxs-go){display:flex;align-items:center;justify-content:space-between;gap:10px}
+.uxs-go{color:var(--accent);font-size:12.5px;font-weight:500;min-height:36px;padding:0 10px;border-radius:10px;margin-block:-8px}.uxs-go:hover{background:color-mix(in srgb,var(--accF) 12%,transparent)}
+@media(min-width:701px){#sgBar.crumbs{top:-25px}#v-set .setq input{max-width:none}#v-set .setq{display:flex}#v-set[data-sg=search] .set{columns:1;max-width:760px;margin-inline:auto}}
+@media(max-width:700px){#sgBar.crumbs{margin-inline:-6px}#sgBar.crumbs #sgBack{min-height:44px}#v-set .srchx{width:36px;height:36px;background:none;font-size:14px;margin-inline-start:-40px;margin-inline-end:4px}#setQ.has-srchx{padding-inline-end:44px}.uxs-go{min-height:44px;margin-block:-12px}}
+
+/* ---- the windows settings opens ---- */
+.uxsw input[type=checkbox]{width:24px;height:24px;accent-color:var(--accF);flex:none;cursor:pointer}.uxsw input[type=range]{accent-color:var(--accF)}
+.uxsw :is(button,input,select,a):focus-visible,#tsBox :is(button,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.uxsw .nsb,#tsBox .nsb{touch-action:manipulation;-webkit-user-select:none;user-select:none}.uxsw .nsb:disabled,#tsBox .nsb:disabled,.uxsw .hlrow button:disabled{opacity:.35;cursor:default}
+.uxs-out{min-width:3.4em;text-align:center;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hlrow.uxs-hid>span:first-child{opacity:.45;text-decoration:line-through}
+.uxs-cop{color:var(--ok)!important}.uxs-cop svg{width:14px;height:14px;vertical-align:-2px}
+.uxsw .maccmd code{-webkit-user-select:all;user-select:all;cursor:text}
+.uxsw .arrow{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s var(--apm-out)}.uxsw .arrow:active{background:color-mix(in srgb,var(--text) 9%,var(--panel2));transition-duration:0s}
+.uxsw .eidr{min-height:46px;cursor:pointer}
+#stuOn{accent-color:var(--accF)}
+@media(max-width:700px){
+ .uxsw .hlrow .btn,.uxsw .qdrow .btn.ghost{min-width:44px;min-height:44px}
+ .uxsw .duck,.uxsw .ssnck{width:30px;height:30px;position:relative;overflow:visible}.uxsw .duck::after{content:"";position:absolute;inset:-9px}
+ .uxsw .duit>.link,.uxsw .ssnr .link,.uxsw .hbrow .link{min-width:44px;min-height:44px;display:grid;place-items:center;margin:-6px -4px}
+ .uxsw .lkcols{gap:10px}.uxsw .lkc{width:42px;height:42px}
+ .uxsw .thcol{width:56px;height:44px}.uxsw #thSh{height:32px}
+ .uxsw .thr .btn{min-height:44px}
+ /* a habit: its name and buttons on one line, its fortnight under it */
+ .uxsw .hbrow{flex-wrap:wrap;gap:4px 8px}.uxsw .hbrow .hbn{flex:1 1 40%}.uxsw .hbrow .hbdays{order:9;flex:1 0 100%;justify-content:space-between}.uxsw .hbdays i{flex:1;max-width:20px;height:10px}
+ /* weekly goals per category: the «+» was off the screen */
+ .uxsw .cwgset label{grid-template-columns:12px minmax(0,1fr) auto auto auto;gap:6px}.uxsw .cwgset .nstepw{white-space:nowrap}.uxsw .cwgset .in{width:52px;padding-inline:4px}.uxsw .cwgset .nsb{margin:0 2px;width:42px;height:42px}
+ .uxsw label:has(>.c3nr){grid-column:1/-1}.uxsw .c3nr{display:grid;grid-template-columns:auto minmax(90px,1fr);gap:8px}
+ #tsBox .plgrid label{flex-wrap:wrap;padding:8px;border:1px solid var(--line);border-radius:12px}#tsBox .plgrid label>[data-tt]{flex:1 0 100%!important}#tsBox .plgrid .nstepw{flex:1;white-space:nowrap;text-align:start}#tsBox .plgrid .btn,#tsBox .nsb{min-width:44px;min-height:44px}
+}
+
+/* ---- first run, sync, copies ---- */
+.uxs-step{display:block;text-align:center;color:var(--muted);font-size:12px;margin:-6px 0 10px;font-variant-numeric:tabular-nums}
+#wcBox,.tourbox{touch-action:pan-y}
+#wcBox{display:flex;flex-direction:column;min-height:400px}#wcBox .wcdots{margin-top:auto}#wcBox .wcmodes{margin-top:auto}
+.wcdots i,.tourdots i{position:relative;cursor:pointer}.wcdots i::after,.tourdots i::after{content:"";position:absolute;inset:-18px -3px}
+.wcm:active,.suitem:active{background:color-mix(in srgb,var(--accF) 14%,var(--panel2));transition-duration:0s}
+#wcBox :is(button):focus-visible,#setupBox :is(button,input,select):focus-visible,.tourbox button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#uxsSuH:focus{outline:none}
+#v-set .uxs-err,.uxs-err{display:block;color:var(--err,#e5484d);font-size:12.5px;margin-top:6px}[aria-invalid=true]{border-color:var(--err,#e5484d)!important}
+.uxs-busy{position:relative;color:transparent!important}.uxs-busy *{visibility:hidden}.uxs-busy::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,var(--text) 25%,transparent);border-top-color:var(--accent);animation:uxsSpin .8s linear infinite}@keyframes uxsSpin{to{transform:rotate(1turn)}}
+.bkrow.uxs-new{animation:uxsWas 1.6s var(--apm-out)}
+#v-set .dzone :is(#exportBtn,[data-bkd]){color:inherit;border-color:var(--line)}#v-set [data-bkd]{display:inline-grid;place-items:center}
+#setupBox .suspin{margin-inline:auto}#setupBox .suspin+p{text-align:center}
+.dzone #bkList{margin-top:10px}
+@media(max-width:700px){#setupBox .link,#setupBox .su7ch{min-width:44px;min-height:44px}#setupBox .suitem{min-height:52px}.tourx{width:44px;height:44px;top:6px;inset-inline-end:6px}.tipbar .link{min-width:44px;min-height:44px;margin:-8px}
+ #v-set .bkrow .btn,#v-set #uxsEye{min-width:44px;min-height:44px}#v-set .icsdot{width:26px;height:26px;position:relative;margin:0 6px}#v-set .icsdot::after{content:"";position:absolute;inset:-9px}#v-set .icsrow .lshm{width:44px;height:44px}
+}
+
+/* ---- categories, general ---- */
+#v-set .field:has(>#langIn){padding-bottom:12px!important}#v-set #digField,#v-set #gmnRow{padding:12px 0!important}
+#v-set .lnghelp{margin:8px 0 10px}
+#uxsOpen{display:block}
+@media(max-width:700px){
+ #v-set :is(#areasBtn,#syLink,.caticb){min-width:44px}#v-set .field:has(>* #qeT,>* #bsT,#qeT) label:has(input){display:flex;align-items:center;gap:10px;min-height:44px}
+ #v-set .catedit{gap:12px}#v-set .catgrp{border:1px solid var(--line);border-inline-start:3px solid var(--c);border-radius:12px;padding:10px}
+ #v-set .catgrp .kids{margin:4px 0 0;gap:8px}#v-set .kid button{min-width:44px;min-height:44px;font-size:14px}#v-set .kid .in{width:104px;font-size:14px;min-height:42px}
+ #v-set .field small a,#v-set .syhow a{position:relative}#v-set .field small a::after,#v-set .syhow a::after{content:"";position:absolute;inset:-12px -8px}
+}

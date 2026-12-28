@@ -262,6 +262,7 @@ css/v3-235-0-tabari.css
 css/v3-236-0-quran-picks.css
 css/v3-235-0-ux-today.css
 css/v3-235-0-ux-cal.css
+css/v3-235-0-ux-set.css
 body.html
 js/core.js
 js/helpers.js
@@ -616,5 +617,6 @@ js/v3-235-0-tabari.js
 js/v3-236-0-quran-picks.js
 js/v3-235-0-ux-today.js
 js/v3-235-0-ux-cal.js
+js/v3-235-0-ux-set.js
 js/loop.js
 tail.html

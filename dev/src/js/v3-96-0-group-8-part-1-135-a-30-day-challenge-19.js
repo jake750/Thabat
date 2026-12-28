@@ -51,8 +51,8 @@ const SQ_SYN=[['الوضع الليلي','الداكن','مظلم','ليلي','�
   ['الصوت','مستوى الصوت','volume','sound'],['الويدجت','الأداة','الشاشة الرئيسية','widget','home screen'],['الموقع','المسجد','المدينة','location','mosque','mawaqit','city'],
   ['الصيام','صوم','رمضان','fasting','ramadan'],['الأذكار','الذكر','التسبيح','adhkar','dhikr'],['الحاسوب','الكمبيوتر','ويندوز','pc','windows','computer'],['الهاتف','الجوال','أندرويد','phone','android','mobile']];
 function sqAlts(q){const Q=AR_NORM(q).trim();if(!Q)return[Q];const out=new Set([Q]);SQ_SYN.forEach(g=>{const N=g.map(AR_NORM);if(N.some(w=>w.includes(Q)||(Q.length>=3&&Q.includes(w))))N.forEach(w=>out.add(w))});return[...out]}
-setSearch=function(){const raw=(($('#setQ')||{}).value||'').trim(),A=raw?sqAlts(raw):[],has=x=>A.some(a=>a&&x.includes(a));
-  setCards().forEach(c=>{let any=false;const h=c.querySelector('h3');const hit0=!!raw&&h&&has(AR_NORM(h.textContent));c.querySelectorAll('.field').forEach(f=>{const m=!raw||hit0||has(AR_NORM(f.textContent));f.classList.toggle('sqhide',!m);if(m)any=true});c.hidden=!!raw&&!any&&!hit0});applySetFold()};
+setSearch=function(){const raw=(($('#setQ')||{}).value||'').trim(),A=raw?uxsWords(raw).map(sqAlts):[],has=x=>A.every(G=>G.some(a=>a&&x.includes(a)));   /* every word, in any order; each with its synonyms */
+  setCards().forEach(c=>{let any=false;const h=c.querySelector('h3');const hit0=!!raw&&h&&has(AR_NORM(h.textContent));let pm=false;c.querySelectorAll('.field').forEach(f=>{const m=!raw||hit0||(f.querySelector('label')?has(AR_NORM(f.textContent+' '+uxsOther(f))):pm);pm=m;f.classList.toggle('sqhide',!m);if(m)any=true});c.hidden=!!raw&&!any&&!hit0});applySetFold()};
 {hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){try{const q=$('#setQ');if(q)q.oninput=setSearch}catch(e){}})}
 {const _c=cmdSetHits;cmdSetHits=function(q){const r=_c(q);try{const seen=new Set(r.map(x=>x.label));sqAlts(q).slice(1).forEach(a=>{_c(a).forEach(x=>{if(!seen.has(x.label)){seen.add(x.label);x.sc=Math.max(0,(x.sc||1)-1);r.push(x)}})})}catch(e){}return r}}
 

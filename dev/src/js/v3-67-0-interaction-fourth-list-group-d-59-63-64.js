@@ -56,9 +56,7 @@ Object.entries(DRF).forEach(([k,D])=>{const m=$(D.m);if(!m)return;let start=null
     try{const tr=document.startViewTransition(()=>{c.style.viewTransitionName='';r=go();const tv=$('#v-'+v);if(tv)tv.style.viewTransitionName='thx'});tr.finished.finally(()=>{const tv=$('#v-'+v);if(tv)tv.style.viewTransitionName=''})}catch(e){c.style.viewTransitionName='';r=go()}return r}}
 
 /* 72. a small ✓ beside a setting once its change is saved */
-document.addEventListener('change',e=>{const i=e.target;if(!i.closest||!i.closest('#v-set')||!/INPUT|SELECT|TEXTAREA/.test(i.tagName))return;setTimeout(()=>svOk(i),120)},true);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#v-set .seg button,#v-set .tog,#v-set [role=switch],#v-set .switch');if(b)setTimeout(()=>svOk(b),120)},true);
-function svOk(el){const row=el.closest('.field,.row')||el.parentElement;if(!row)return;let m=row.querySelector(':scope>.svok');if(!m){m=document.createElement('span');m.className='svok';m.textContent='✓';m.setAttribute('aria-hidden','true');row.append(m)}m.classList.remove('on');void m.offsetWidth;m.classList.add('on');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('on'),1400)}
+/* 3.235: the mark itself is uxsOk (v3-235-0-ux-set): this one stayed in the row after it faded and pushed the switch 24 px aside */
 
 /* 75. long press on the page number under a mushaf page opens «go to» */
 {let tm=null;const start=e=>{const f=e.target.closest&&e.target.closest('#mushaf .qf');if(!f)return;clearTimeout(tm);tm=setTimeout(()=>{tm=null;const b=$('#qbPos');if(b){try{vib(10)}catch(x){}b.click()}},520)};const stop=()=>{clearTimeout(tm);tm=null};

@@ -7,10 +7,11 @@ const WC=[['🕌','wc.1t','wc.1b'],['⏱','wc.2t','wc.2b'],['📖','wc.3t','wc.3
 let WCI=0,WC_DONE=null;
 function openWelcome(done){WCI=0;WC_DONE=done;renderWelcome();$('#wcModal').classList.add('on')}
 function renderWelcome(){const [ic,tt,bb]=WC[WCI]||[],last=WCI===WC.length;
-  $('#wcBox').innerHTML=last?`<div class="wcic">✨</div><h2>${t('wc.modeT')}</h2><p>${t('wc.modeB')}</p><div class="wcmodes"><button class="wcm" data-m="simple"><b>🌱 ${t('wc.simple')}</b><small>${t('wc.simpleB')}</small></button><button class="wcm" data-m="full"><b>🚀 ${t('wc.full')}</b><small>${t('wc.fullB')}</small></button></div>`
-   :`<div class="wcic">${ic}</div><h2>${t(tt)}</h2><p>${t(bb)}</p><div class="wcdots">${WC.map((_,i)=>`<i class="${i===WCI?'on':''}"></i>`).join('')}<i></i></div><div class="evact"><button class="btn sm ghost" id="wcSkip">${t('wc.skip')}</button><span style="flex:1"></span><button class="btn pri" id="wcNext">${t('next')} ›</button></div>`;
+  $('#wcBox').innerHTML=last?`<div class="wcic">✨</div><h2>${t('wc.modeT')}</h2><p>${t('wc.modeB')}</p><div class="wcmodes"><button class="wcm" data-m="simple"><b>🌱 ${t('wc.simple')}</b><small>${t('wc.simpleB')}</small></button><button class="wcm" data-m="full"><b>🚀 ${t('wc.full')}</b><small>${t('wc.fullB')}</small></button></div><div class="evact"><button class="btn sm ghost" id="uxsWcB">${t('prev')}</button></div>`
+   :`<div class="wcic">${ic}</div><h2>${t(tt)}</h2><p>${t(bb)}</p><div class="wcdots">${WC.map((_,i)=>`<i class="${i===WCI?'on':''}" data-i="${i}"></i>`).join('')}<i data-i="${WC.length}"></i></div><div class="evact"><button class="btn sm ghost" id="wcSkip">${t('wc.skip')}</button><span style="flex:1"></span>${WCI?`<button class="btn" id="uxsWcB">${t('prev')}</button>`:''}<button class="btn pri" id="wcNext">${t('next')} ›</button></div>`;
   const fin=m=>{S.welcomed=1;S.settings.simple=m==='simple';save();applySimple();$('#wcModal').classList.remove('on');if(WC_DONE)WC_DONE()};
-  if(last)$$('#wcBox [data-m]').forEach(b=>b.onclick=()=>fin(b.dataset.m));else{$('#wcNext').onclick=()=>{WCI++;renderWelcome()};$('#wcSkip').onclick=()=>{WCI=WC.length;renderWelcome()}}}
+  if(last)$$('#wcBox [data-m]').forEach(b=>b.onclick=()=>fin(b.dataset.m));else{$('#wcNext').onclick=()=>uxsWc(WCI+1);$('#wcSkip').onclick=()=>uxsWc(WC.length)}
+  const b=$('#uxsWcB');if(b)b.onclick=()=>uxsWc(WCI-1);$$('#wcBox .wcdots i').forEach(d=>d.onclick=()=>uxsWc(+d.dataset.i))}
 {const _os=openSetup;openSetup=function(first){if(first&&!S.welcomed){openWelcome(()=>_os(first));return}_os(first)}}
 /* --- 2. simple mode --- */
 function applySimple(){document.body.classList.toggle('simple',!!S.settings.simple)}
@@ -19,7 +20,7 @@ applySimple();
 const TIPS=[['📥','tip.inbox',()=>openInbox()],['🎯','tip.deep',()=>{showView('today')}],['⊞','tip.mx',()=>{S.settings.tmx=true;save();showView('today');renderTasks()}],['🎙','tip.rc',()=>{LIB.open='au:';showView('lib')}],['🗂','tip.fc',()=>{nbMode='studio';STAB='fc';showView('boards')}],['🏅','tip.bd',()=>openBadges()],['✉','tip.ltr',()=>openLetters('new')],['🔍','tip.cmd',()=>cmdOpen()],['📝','tip.wr',()=>openWeekReview()],['🎨','tip.pal',()=>{nbMode='studio';STAB='pal';showView('boards')}],['📿','tip.tsb',()=>openTasbih()],['⌨','tip.keys',()=>openKeys()],['🧭','tip.qibla',()=>openQibla()],['🌱','tip.habit',()=>openHabits()],['📊','tip.year',()=>openHarvest()]];
 function renderTip(){const el=$('#tipBar');if(!el)return;const seen=S.tipsSeen||(S.tipsSeen={}),now=Date.now();if(S.settings.tipsOff||now-S.installedAt<2*864e5||(S.tipLast&&now-S.tipLast<2*864e5&&S.tipCur==null)){el.hidden=true;return}
   let i=S.tipCur;if(i==null){i=TIPS.findIndex((x,j)=>!seen[x[1]]);if(i<0){el.hidden=true;return}S.tipCur=i;save()}const [ic,k,go]=TIPS[i];el.hidden=false;
-  el.innerHTML=`<span class="tpic">${ic}</span><span>${t(k)}</span><button class="btn sm" data-tg>${t('tip.try')}</button><button class="link" data-tx>✕</button>`;
+  el.innerHTML=`<span class="tpic">${ic}</span><span>${t(k)}</span><button class="btn sm" data-tg>${t('tip.try')}</button><button class="link" data-tx aria-label="${esc(t('uxs.hide'))}" title="${esc(t('uxs.hide'))}">✕</button>`;
   const done=()=>{seen[k]=1;S.tipCur=null;S.tipLast=Date.now();save();el.hidden=true};el.querySelector('[data-tg]').onclick=()=>{done();go()};el.querySelector('[data-tx]').onclick=done}
 {hookFn('renderToday',()=>renderToday,f=>{renderToday=f},'post',function(){try{renderTip()}catch(e){}})}
 /* --- 5. privacy, 6. what's new --- */
@@ -103,7 +104,7 @@ function openConflicts(){const L_=S.syConf||[];$('#infoBox').innerHTML=`<h2 styl
 /* settings rows */
 function renderV38Set(){toggle($('#simpleT'),!!S.settings.simple,v=>{S.settings.simple=v;setTimeout(applySimple,0)});toggle($('#tipsT'),!S.settings.tipsOff,v=>{S.settings.tipsOff=!v});
   $('#pvBtn').onclick=openPrivacy;$('#wnBtn').onclick=openWhatsNew;$('#bugBtn').onclick=openBug;$('#hlBtn').onclick=openHealth;$('#cfBtn').onclick=openConflicts;$('#cfBtn').textContent=t('cf.t')+((S.syConf||[]).length?' ('+S.syConf.length+')':'');
-  const u=$('#updUrl');u.value=S.settings.updUrl||'';u.onchange=()=>{S.settings.updUrl=u.value.trim();save()};$('#updNow').onclick=()=>updCheck(true);$('#wkBkNow').onclick=async()=>toast(await weeklyBackup(true)?t('bk.done'):t('bk.noFolder'));
-  $('#aboutV').textContent=`${t('app')} ${APP_VER} · ${t('ab.open',S.perfOpen||'?')}`}
+  const u=$('#updUrl');u.value=S.settings.updUrl||'';u.onchange=()=>{S.settings.updUrl=u.value.trim();save()};$('#updNow').onclick=e=>uxsBusyB(e.currentTarget,updCheck(true));$('#wkBkNow').onclick=async e=>toast(await uxsBusyB(e.currentTarget,weeklyBackup(true))?t('bk.done'):t('bk.noFolder'));
+  $('#aboutV').textContent=`${t('app')} ${APP_VER}`;let o=$('#uxsOpen');if(!o){$('#aboutV').insertAdjacentHTML('afterend','<small id="uxsOpen"></small>');o=$('#uxsOpen')}o.textContent=S.perfOpen?t('uxs.open',(S.perfOpen/1000).toFixed(1)):''}
 {hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){try{renderV38Set()}catch(e){console.error(e)}})}
 

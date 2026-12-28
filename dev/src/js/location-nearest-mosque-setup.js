@@ -29,7 +29,7 @@ function renderSetup(){const b=$('#setupBox');let h='';
   if(SU.step==='start'){h=`<div class="suic">${ICON_MOSQUE}</div><h2>${t(SU.first?'su.welcome':'su.title')}</h2><p>${t('su.intro')}</p>
       <div class="suopts"><button class="btn pri" data-go="locate">📍 ${t('su.auto')}</button><button class="btn" data-go="manual">✍️ ${t('su.manual')}</button></div>
       <small class="sunote">${t('su.privacy')}</small>${SU.first?`<button class="link" data-go="skip">${t('su.skip')}</button>`:`<button class="link" data-go="close">${t('lt.cancel')}</button>`}`}
-  else if(SU.step==='locating'){h=`<div class="suspin"></div><p>${t('su.locating')}</p>`}
+  else if(SU.step==='locating'){h=`${back}<div class="suspin"></div><p>${t('su.locating')}</p>`}
   else if(SU.step==='manual'){h=`${back}<h2>${t('su.manualT')}</h2>
       <label class="sul">${t('su.city')}</label><div class="surow"><input class="in" id="suCity" dir="auto" placeholder="${esc(t('su.cityPh'))}" value="${esc(SU.q||'')}"><button class="btn pri" id="suCityGo">${t('su.search')}</button></div>
       <div class="sulist" id="suCities">${(SU.cities||[]).map((c,i)=>`<button class="suitem" data-city="${i}"><b>${esc(c.name)}</b><small>${esc([c.admin1,c.country].filter(Boolean).join('، '))}</small></button>`).join('')}${SU.cityErr?`<div class="suerr">${esc(SU.cityErr)}</div>`:''}</div>
@@ -63,12 +63,12 @@ function suGo(g){if(g==='close'){closeSetup();return}
   if(g==='calc'){suPickCalc();return}}
 function suLocate(){SU.step='locating';renderSetup();
   if(!navigator.geolocation){suIpLocate();return}
-  navigator.geolocation.getCurrentPosition(async pos=>{SU.coords=[pos.coords.latitude,pos.coords.longitude];SU.place='';SU.cc='';
+  navigator.geolocation.getCurrentPosition(async pos=>{if(SU.step!=='locating')return;SU.coords=[pos.coords.latitude,pos.coords.longitude];SU.place='';SU.cc='';
       try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${SU.coords[0]}&longitude=${SU.coords[1]}&localityLanguage=${LANG}`);const j=await r.json();SU.cc=(j.countryCode||'').toUpperCase();SU.place=[j.city||j.locality,j.countryName].filter(Boolean).join('، ')}catch(e){}
-      suMosques()},
-    ()=>suIpLocate(),{enableHighAccuracy:false,timeout:15000,maximumAge:10*6e4})}
+      if(SU.step==='locating')suMosques()},
+    ()=>{if(SU.step==='locating')suIpLocate()},{enableHighAccuracy:false,timeout:15000,maximumAge:10*6e4})}
 var suIpLocate;
-async function suCitySearch(q){SU.q=q;if(!q)return;SU.cityErr='';try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=${LANG}&format=json`);const j=await r.json();SU.cities=j.results||[];if(!SU.cities.length)SU.cityErr=t('su.noCity')}catch(e){SU.cities=[];SU.cityErr=t('su.netErr')}renderSetup()}
+async function suCitySearch(q){SU.q=q;if(!q){const i=$('#suCity');if(i)i.focus();return}const me=SU,n=SU.cn=(SU.cn||0)+1;SU.cityErr='';uxsCityBusy();try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=${LANG}&format=json`);const j=await r.json();if(SU!==me||SU.cn!==n)return;SU.cities=j.results||[];if(!SU.cities.length)SU.cityErr=t('su.noCity')}catch(e){if(SU!==me||SU.cn!==n)return;SU.cities=[];SU.cityErr=t('su.netErr')}if(SU.step==='manual')renderSetup()}
 var suMqSearch;
 var suMosques;
 function suPickCalc(){const P=S.settings.prayer;P.source='calc';P.city='custom';P.lat=+(+SU.coords[0]).toFixed(4);P.lng=+(+SU.coords[1]).toFixed(4);P.place=SU.place||'';applyMethod(SU.method||'mwl');P.offsets={fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0};

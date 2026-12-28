@@ -38,7 +38,7 @@ function w13WeekPaint(){const ps=$('#prayers');let b=$('#w13wk');if(!S.settings.
   if(!b){ps.insertAdjacentHTML('afterend','<div id="w13wk" class="w13wk"></div>');b=$('#w13wk')}b.innerHTML=w13WeekHTML()}
 {hookFn('renderPrayers',()=>renderPrayers,f=>{renderPrayers=f},'post',function(){try{w13WeekPaint()}catch(e){}})}
 {hookFn('renderSettings',()=>renderSettings,f=>{renderSettings=f},'post',function(){try{if($('#pw35Row'))return;const a=$('#jum2Row')||$('#acrRow');if(!a)return;
-  a.insertAdjacentHTML('afterend',`<div class="field" id="pw35Row"><div><label data-i18n="w13.wkL">${t('w13.wkL')}</label><small>${t('w13.wkS')}</small></div><button class="tog ${S.settings.pw35?'on':''}" id="pw35T" role="switch" aria-checked="${!!S.settings.pw35}"></button></div>`);
+  a.insertAdjacentHTML('afterend',`<div class="field" id="pw35Row"><div><label data-i18n="w13.wkL">${t('w13.wkL')}</label><small>${t('w13.wkS')}</small></div><button class="sw-toggle ${S.settings.pw35?'on':''}" id="pw35T" role="switch" aria-checked="${!!S.settings.pw35}"></button></div>`);
   $('#pw35T').onclick=e=>{S.settings.pw35=!S.settings.pw35;save();e.currentTarget.classList.toggle('on',!!S.settings.pw35);e.currentTarget.setAttribute('aria-checked',!!S.settings.pw35);w13WeekPaint()}}catch(e){}})}
 
 /* 13th-45: the chip of tomorrow's fast names its kind (Monday, Thursday, white day, Ashura…) */
