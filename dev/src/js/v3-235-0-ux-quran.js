@@ -97,7 +97,7 @@ function uxqFlip(fn){const b=$('#infoBox'),P=new Map();if(b)b.querySelectorAll(U
 /* the same window opened over itself (a colour, a filter, a sort): the place stays */
 {let P=null;hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'pre',function(title){const m=$('#infoModal'),b=$('#infoBox'),h=b&&b.querySelector('h2');P=null;
     if(curView()==='quran'&&m&&m.classList.contains('on')&&h){const a=document.createElement('i');a.innerHTML=title;if(a.textContent.trim()===h.textContent.trim())P=b.scrollTop}});
-  hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'post',function(){const y=P;P=null;const b=$('#infoBox');if(!b||curView()!=='quran')return;if(y==null){b.scrollTop=0;return}if(y){b.scrollTop=y;setTimeout(()=>{if(b.scrollTop<y&&!UXQ.ix)b.scrollTop=y},0)}})}
+  hookFn('openInfo',()=>openInfo,f=>{openInfo=f},'post',function(){const y=P;P=null;const b=$('#infoBox');if(!b||curView()!=='quran')return;if(!b._uxqY){b._uxqY=1;b.addEventListener('scroll',()=>{UXQ.boxY=b.scrollTop},{passive:true})}if(y==null){if(UXQ.boxY!==0)b.scrollTop=UXQ.boxY=0;return}if(y){b.scrollTop=y;setTimeout(()=>{if(b.scrollTop<y&&!UXQ.ix)b.scrollTop=y},0)}})}
 /* where a row sits in its scroller, whatever the opening motion does to it on the screen */
 function uxqTop(e,box){let y=0;for(let x=e;x&&x!==box;x=x.offsetParent){if(!box.contains(x)){y-=box.offsetTop;break}y+=x.offsetTop}return y}
 /* the index: each tab keeps its place, the current surah comes under the tabs once the window stands still */
@@ -161,7 +161,7 @@ function uxqTipX(){clearTimeout(UXQ.tipT);const u=$('#uxqBub');if(u)u.remove()}
   document.addEventListener('pointermove',e=>{if(h&&Math.hypot(e.clientX-h.x,e.clientY-h.y)>24){clearTimeout(h.tm);h=null;uxqTipX()}},true);
   ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,end,true));
   window.addEventListener('click',e=>{if(Date.now()-(UXQ.hs||0)<350&&e.target.closest&&e.target.closest('#qK1,[data-qa=p1]')){e.stopImmediatePropagation();e.preventDefault()}},true);
-  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#v-quran #qK1,#v-quran [data-qa=p1],#hmap'))e.preventDefault()},true)}
+  document.addEventListener('contextmenu',e=>{if(e.pointerType!=='mouse'&&e.target.closest&&e.target.closest('#v-quran #qK1,#v-quran [data-qa=p1],#hmap'))e.preventDefault()},true)}
 /* today's list: the words of a row answer like its circle */
 document.addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('#qToday .qchk:not(.dis) .lb');if(!l||e.target.closest('button,a,input,select,label,[role=button]')||String(getSelection()))return;const c=l.parentElement.querySelector('.qck');if(c)c.click()});
 /* the khatma ring fills to its new share; the start box opens with a motion */
