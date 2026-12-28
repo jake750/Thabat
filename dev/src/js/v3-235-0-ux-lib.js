@@ -68,7 +68,7 @@ function uxlPost(st){const o=String(LIB.open||''),box=$('#libBox'),m=$('main');i
     (document.hidden?queueMicrotask:requestAnimationFrame)(()=>{if(String(LIB.open||'')!==o||curView()!=='lib')return;m.scrollTop=top;uxlEnter(back?-1:1);if(k)uxlFocus(k);else if(st.foc&&UXL.kb)uxlFocus('#lpBack')})}
   else if(st.foc)uxlFocus(st.foc,st.sel);
   UXL.depth=dp}
-function uxlEnter(d){if(uxlLite())return;const H=innerHeight,x=(d>0)===uxlRtl()?-26:26,L=[];for(const e of $$(UXL_IT)){const r=e.getBoundingClientRect();if(r.top>H)break;if(r.bottom>0&&r.width)L.push(e);if(L.length>11)break}
+function uxlEnter(d){if(uxlLite())return;const H=innerHeight,x=(d>0)===uxlRtl()?-26:26,L=[];for(const e of $$(UXL_IT+',#libBox>:is(section,.lgban)')){const r=e.getBoundingClientRect();if(r.top>H)break;if(r.bottom>0&&r.width&&!L.some(p=>p.contains(e)))L.push(e);if(L.length>11)break}
   L.forEach((e,i)=>uxlMove(e,[{transform:`translateX(${x}px)`,opacity:0},{transform:'none',opacity:1}],300,{delay:Math.min(i,8)*26,ease:'smooth'}))}
 {const _rl=renderLib;renderLib=function(...x){let st={};try{st=uxlPre()}catch(e){}const r=_rl(...x);try{uxlPost(st)}catch(e){console.error(e)}return r}}
 
