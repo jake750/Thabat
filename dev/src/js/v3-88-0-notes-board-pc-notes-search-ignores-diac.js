@@ -33,7 +33,7 @@ function wbfName(f){return(f&&String(f.title||'').trim())||t('wbf.frame')}
 {const _l=wbLinkLabel;wbLinkLabel=function(l,...a){if(l&&l.t==='frame')return'🖼 '+wbfName(wbFind(l.id));return _l(l,...a)}}
 {const _f=wbFollow;wbFollow=function(e,...a){const l=e&&e.link;if(!l||l.t!=='frame')return _f(e,...a);const f=wbFind(l.id);if(!f){toast(t('wb.linkGone'));return}
   const P=WB.present;if(P){const i=P.list.indexOf(f.id);if(i>=0){wbPresGo(i);return}}
-  const r=$('#bwrap').getBoundingClientRect(),v=wbView();if(!(r.width>40&&r.height>40&&f.w>0&&f.h>0))return;const z=Math.max(.05,Math.min(4,Math.min(r.width/f.w,r.height/f.h)*.9));v.z=z;v.x=(r.width-f.w*z)/2-f.x*z;v.y=(r.height-f.h*z)/2-f.y*z;
+  const r=wbR(),v=wbView();if(!(r.width>40&&r.height>40&&f.w>0&&f.h>0))return;const z=Math.max(.05,Math.min(4,Math.min(r.width/f.w,r.height/f.h)*.9));v.z=z;v.x=(r.width-f.w*z)/2-f.x*z;v.y=(r.height-f.h*z)/2-f.y*z;
   const w=$('#bworld');w.classList.add('anim');clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove('anim'),700);wbApplyView();save()}}
 
 /* old 102: a group can be folded: its members hide and a small chip stands in for it (click to unfold); board().gfold = {gid:1} */

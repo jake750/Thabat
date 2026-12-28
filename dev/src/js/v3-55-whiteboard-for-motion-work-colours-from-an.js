@@ -62,7 +62,7 @@ function wbyRef(e){wbSnap();if(e.ref){delete e.ref;delete e.lock;delete e.op}els
     if(ex.length)items=[...ex,null,...items]}}catch(e){console.error(e)}return _m(btn,items,...a)}}
 /* 103: size in pixels of the selected element, shown under it */
 function wbyDim(){let d=$('#wbyDim');const s=wbySel(),w=$('#bwrap');if(!w){return}if(s.length!==1||s[0].type==='arrow'||s[0].type==='stroke'){if(d)d.hidden=true;return}const b=wbBox(s[0]),v=wbView();if(!d){w.insertAdjacentHTML('beforeend','<span class="wbydim" id="wbyDim"></span>');d=$('#wbyDim')}
-  d.hidden=false;d.textContent=`${Math.round(b.w)} × ${Math.round(b.h)} px · x ${Math.round(b.x)} y ${Math.round(b.y)}`;d.style.left=(b.x*v.z+v.x)+'px';d.style.top=((b.y+b.h)*v.z+v.y+8)+'px'}
+  d.hidden=false;d.textContent=`${Math.round(b.w)} × ${Math.round(b.h)} px · x ${Math.round(b.x)} y ${Math.round(b.y)}`;uxnDimAt(d,b.x*v.z+v.x,b.y*v.z+v.y,(b.y+b.h)*v.z+v.y)}
 {hookFn('wbSetSel',()=>wbSetSel,f=>{wbSetSel=f},'post',function(){try{wbyDim()}catch(e){}})}
 {hookFn('wbRefresh',()=>wbRefresh,f=>{wbRefresh=f},'post',function(){try{wbyDim()}catch(e){}})}
 {hookFn('wbApplyView',()=>wbApplyView,f=>{wbApplyView=f},'post',function(){try{wbyDim()}catch(e){}})}

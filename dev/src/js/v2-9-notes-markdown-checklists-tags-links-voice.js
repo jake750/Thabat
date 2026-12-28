@@ -49,11 +49,7 @@ async function neRecStart(){if(NREC){neRecStop();return}if(!navigator.mediaDevic
   mr.start(1000)}
 async function neRenderAuds(){const box=$('#neAuds');if(!box||!NE)return;box.innerHTML=(NE.auds||[]).map((a,i)=>`<div class="neaud"><audio controls preload="metadata" data-aud="${a.id}"></audio><small>${fmtSec(a.ms||0)}</small><button class="btn sm ghost" data-adel="${i}" title="${esc(t('del'))}">✕</button></div>`).join('');
   for(const el of box.querySelectorAll('audio[data-aud]')){try{const b=await idbGet('naud:'+el.dataset.aud);if(b)el.src=URL.createObjectURL(b);else el.closest('.neaud').querySelector('small').textContent=t('lb.miss')}catch(e){}}
-  box.querySelectorAll('[data-adel]').forEach(b=>b.onclick=()=>{NE.auds.splice(+b.dataset.adel,1);neRenderAuds()})}
-function mdApply(k){const ta=$('#neBody');if(!ta)return;const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd,ls=v.lastIndexOf('\n',a-1)+1;let nv,ca,cb;
-  const pre=p=>{nv=v.slice(0,ls)+p+v.slice(ls);ca=a+p.length;cb=b+p.length},wrap=(l,r)=>{nv=v.slice(0,a)+l+v.slice(a,b)+r+v.slice(b);ca=a+l.length;cb=b+l.length};
-  if(k==='h')pre('## ');else if(k==='li')pre('- ');else if(k==='chk')pre('- [ ] ');else if(k==='b')wrap('**','**');else if(k==='link')wrap('[[',']]');else if(k==='tag')wrap('#','');
-  ta.value=nv;ta.focus();ta.setSelectionRange(ca,cb);neRead()}
+  box.querySelectorAll('[data-adel]').forEach(b=>{b.setAttribute('aria-label',t('del'));b.onclick=()=>uxnAudDel(+b.dataset.adel)})}
 function neShowMode(){const ta=$('#neBody'),pv=$('#nePrev');if(!ta||!pv)return;const v=!!NE._view;$$('#neMode button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='view')===v));$$('.netb [data-md]').forEach(b=>b.hidden=v);
   ta.hidden=v;pv.hidden=!v;if(!v)return;pv.innerHTML=NE.body.trim()?mdLite(NE.body):`<div class="empty">${t('ne.emptyView')}</div>`;
   pv.querySelectorAll('input[data-ln]').forEach(c=>c.onchange=()=>{const L_=NE.body.split('\n'),i=+c.dataset.ln;L_[i]=L_[i].replace(/\[( |x|X)\]/,c.checked?'[x]':'[ ]');NE.body=L_.join('\n');ta.value=NE.body;neShowMode()});
@@ -73,6 +69,6 @@ function neExtras(){const ta=$('#neBody');if(!ta||!NE)return;const n=NE;
   $('#neLock').onclick=()=>{neRead();if(NE.lock){NE.lock=0;renderNoteEd();return}const go=()=>{NE.lock=1;renderNoteEd();toast(t('pin.locked'))};if(!S.notesPin)pinAsk('set',go);else go()};
   $('#neTplSave').onclick=()=>{neRead();if(!NE.body.trim()&&!NE.title.trim()){toast(t('tpl.empty'));return}S.noteTpls=S.noteTpls||[];S.noteTpls.push({id:uid(),name:(NE.title.trim()||t('tpl.mine')).slice(0,24),title:NE.title,body:NE.body});save();toast(t('tpl.saved'))};
   ta.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey)return;const v=ta.value,a=ta.selectionStart,ls=v.lastIndexOf('\n',a-1)+1,line=v.slice(ls,a),m=line.match(/^(\s*)([-*•] \[[ xX]\] |[-*•] |(\d+)[.)] )/);if(!m)return;e.preventDefault();
-    if(line.trim()===m[2].trim()){ta.value=v.slice(0,ls)+v.slice(a);ta.setSelectionRange(ls,ls);return}let p=m[2].replace(/\[[xX]\]/,'[ ]');if(m[3])p=(+m[3]+1)+m[2].slice(m[3].length);const ins='\n'+m[1]+p;ta.value=v.slice(0,a)+ins+v.slice(a);ta.setSelectionRange(a+ins.length,a+ins.length)});
+    if(line.trim()===m[2].trim()){uxnPut(ta,v.slice(0,ls)+v.slice(a));ta.setSelectionRange(ls,ls);return}let p=m[2].replace(/\[[xX]\]/,'[ ]');if(m[3])p=(+m[3]+1)+m[2].slice(m[3].length);const ins='\n'+m[1]+p;uxnPut(ta,v.slice(0,a)+ins+v.slice(ta.selectionEnd));ta.setSelectionRange(a+ins.length,a+ins.length)});
   const del=$('#neDel');if(del){const old=del.onclick;del.onclick=()=>{const ids=(NE.auds||[]).map(a=>a.id);old();if(!NE)ids.forEach(id=>{try{idbSet('naud:'+id,null)}catch(e){}})}}
   neShowMode();neRenderAuds()}

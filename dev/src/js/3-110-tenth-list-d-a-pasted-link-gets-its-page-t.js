@@ -10,7 +10,7 @@ async function lttFetch(u){try{if(/youtu\.?be|vimeo\.com|soundcloud\.com|twitter
 document.addEventListener('paste',e=>{try{const ta=e.target;if(!ta||ta.id!=='neBody')return;const u=((e.clipboardData||window.clipboardData).getData('text')||'').trim();if(!/^https?:\/\/\S+$/.test(u)||u.length>800)return;
   const before=ta.value.slice(0,ta.selectionStart);if(/\]\($/.test(before))return;/* already inside a link */
   setTimeout(async()=>{const tt=await lttFetch(u);if(!tt)return;const v=ta.value,i=v.lastIndexOf(u);if(i<0||v.slice(Math.max(0,i-2),i)==='](')return;const clean=tt.replace(/[\[\]\n]/g,' ').trim();if(!clean)return;
-    ta.value=v.slice(0,i)+`[${clean}](${u})`+v.slice(i+u.length);ta.dispatchEvent(new Event('input',{bubbles:true}));toast(t('ltt.ok'))},30)}catch(x){}},true);
+    uxnPut(ta,v.slice(0,i)+`[${clean}](${u})`+v.slice(i+u.length),1);toast(t('ltt.ok'))},30)}catch(x){}},true);
 
 /* 10th-48: smart folders — a saved search shown as a folder card at the top level of the notes: S.nsmart=[{id,n,q}] */
 function nsmSave(){const q=($('#nSearch')||{}).value||'';if(!q.trim()){toast(t('nsm.empty'));return}const n=(prompt(t('nsm.name'),q.trim())||'').trim();if(!n)return;(S.nsmart=S.nsmart||[]).push({id:uid(),n:n.slice(0,60),q:q.trim()});save();renderNotes();toast(t('nsm.saved'))}

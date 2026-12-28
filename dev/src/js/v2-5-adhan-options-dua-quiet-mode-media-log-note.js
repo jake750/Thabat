@@ -47,18 +47,24 @@ $('#mlogQ').oninput=e=>{mlogQ=e.target.value;renderMlog()};
 $('#mlogClose').onclick=()=>$('#mlogSheet').classList.remove('on');$('#mlogSheet').onclick=e=>{if(e.target.id==='mlogSheet')$('#mlogSheet').classList.remove('on')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#mlogSheet').classList.contains('on'))$('#mlogSheet').classList.remove('on')});
 /* notes: drag to reorder (long-press on the phone) */
-function notesDrag(root){if(root._dg)return;root._dg=1;let D=null;
-  const start=()=>{if(!D||D.on)return;D.on=true;vib(15);const c=D.c,r=c.getBoundingClientRect();D.dx=D.x-r.left;D.dy=D.y-r.top;D.ph=document.createElement('div');D.ph.className='ncard nph';D.ph.style.height=r.height+'px';c.after(D.ph);c.classList.add('ndrag');c.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;z-index:80;pointer-events:none;margin:0`};
-  root.addEventListener('pointerdown',e=>{if(e.button>0)return;const c=e.target.closest('.ncard[data-note]');if(!c||e.target.closest('[data-pin],[data-zoom]')||($('#nSearch').value||'').trim())return;const touch=e.pointerType!=='mouse';D={c,x:e.clientX,y:e.clientY,on:false,touch,t:touch?setTimeout(start,380):null}});
-  window.addEventListener('pointermove',e=>{if(!D)return;if(!D.on){if(Math.hypot(e.clientX-D.x,e.clientY-D.y)>8){if(D.touch){clearTimeout(D.t);D=null;return}start()}else return}
-    D.c.style.left=(e.clientX-D.dx)+'px';D.c.style.top=(e.clientY-D.dy)+'px';
-    const el=document.elementFromPoint(e.clientX,e.clientY),o=el&&el.closest('#notesGrid .ncard[data-note]');if(o&&o!==D.c){const r=o.getBoundingClientRect();o[e.clientY<r.top+r.height/2?'before':'after'](D.ph)}else if(!o){const col=el&&el.closest('#notesGrid .ncol');if(col&&D.ph.parentNode!==col)col.append(D.ph)}});
+function notesDrag(root){if(root._dg)return;root._dg=1;let D=null;   /* 3.235: scrolls by itself near an edge, Esc or an interruption puts the card back, a long press without a move opens the card's menu */
+  const start=()=>{if(!D||D.on)return;D.on=true;vib(15);const c=D.c;c.style.cssText='transition:none;transform:none';const r=c.getBoundingClientRect(),z=uiZoom();D.z=z;D.dx=D.x-r.left;D.dy=D.y-r.top;D.ph=document.createElement('div');D.ph.className='ncard nph';D.ph.style.height=r.height/z+'px';c.after(D.ph);c.classList.add('ndrag');c.style.cssText=`position:fixed;left:${r.left/z}px;top:${r.top/z}px;width:${r.width/z}px;z-index:80;pointer-events:none;margin:0`;D.sc=uxnSc();requestAnimationFrame(auto)};
+  const place=()=>{const x=D.x,y=D.y;D.c.style.left=(x-D.dx)/D.z+'px';D.c.style.top=(y-D.dy)/D.z+'px';
+    const el=document.elementFromPoint(x,y),o=el&&el.closest('#notesGrid .ncard[data-note]');if(o&&o!==D.c){const r=o.getBoundingClientRect();o[y<r.top+r.height/2?'before':'after'](D.ph)}else if(!o){const col=el&&el.closest('#notesGrid .ncol');if(col&&D.ph.parentNode!==col)col.append(D.ph)}};
+  const auto=()=>{if(!D||!D.on)return;const E=76,b=innerHeight-(MOB.matches?86:0),d=D.y<E?-(E-D.y):D.y>b-E?D.y-(b-E):0;if(d&&D.mv&&D.sc){const t0=D.sc.scrollTop;D.sc.scrollTop+=Math.sign(d)*(2+Math.min(E,Math.abs(d))*.2);if(D.sc.scrollTop!==t0)place()}requestAnimationFrame(auto)};
+  root.addEventListener('pointerdown',e=>{if(e.button>0)return;const c=e.target.closest('.ncard[data-note]');if(!c||e.target.closest('[data-pin],[data-zoom]')||($('#nSearch').value||'').trim()||NSEL.on)return;const touch=e.pointerType!=='mouse';D={c,x:e.clientX,y:e.clientY,on:false,touch,t:touch?setTimeout(start,380):null}});
+  window.addEventListener('pointermove',e=>{if(!D)return;const far=Math.hypot(e.clientX-D.x,e.clientY-D.y);if(!D.on){if(far>8){if(D.touch){clearTimeout(D.t);D=null;return}start()}else return}
+    if(!D.mv&&D.touch&&far<8)return;D.mv=true;D.x=e.clientX;D.y=e.clientY;place()});
   root.addEventListener('touchmove',e=>{if(D&&D.on)e.preventDefault()},{passive:false});
   root.addEventListener('contextmenu',e=>{if(D)e.preventDefault()});
-  const end=()=>{if(!D)return;clearTimeout(D.t);const d=D;D=null;if(!d.on)return;const ids=notesDropOrder(root,d);d.ph.replaceWith(d.c);d.c.style.cssText='';d.c.classList.remove('ndrag');window._ndragAt=Date.now();
+  const back=()=>{clearTimeout(D.t);const d=D;D=null;if(!d.on)return null;d.ph.isConnected||d.c.after(d.ph);return d},drop=d=>{d.c.style.cssText='';d.c.classList.remove('ndrag');window._ndragAt=Date.now()};
+  const cancel=()=>{if(!D)return;const d=back();if(!d)return;d.ph.remove();drop(d);if(NF.hov){NF.hov.classList.remove('nfover');NF.hov=null}};
+  const end=()=>{if(!D)return;const d=back();if(!d)return;if(d.touch&&!d.mv){d.ph.remove();drop(d);window._ppGuard=Date.now()+500;uxnCardMenu(d.c.dataset.note,d.x,d.y);return}
+    const ids=notesDropOrder(root,d);d.ph.replaceWith(d.c);drop(d);
     const base=Date.now();ids.forEach((id,i)=>{const n=NOTES().find(x=>x.id===id);if(n)n.ord=base-i*1000});
     let i=ids.length;for(const n of sortNotes(NOTES().filter(n=>!ids.includes(n.id))))n.ord=base-(i++)*1000;save();setTimeout(()=>{renderNotes();renderDayNotes($('#todayNotes'),todayKey())},0)};
-  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end)}
+  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',cancel);window.addEventListener('blur',cancel);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&D&&D.on){e.preventDefault();e.stopPropagation();cancel()}},true)}
 /* notes masonry: no gaps, but read row by row (1 2 3 / 4 5 6) */
 function notesCols(root){const W=root._w||(MOB.matches?WIN.w/(+S.settings.zoom||1)-40:0)||root.clientWidth||root.getBoundingClientRect().width||0;   /* 3.215: _w = the width its ResizeObserver saw last */
   if(MOB.matches)return W<300?1:2;return Math.max(1,Math.min(4,Math.floor((W+14)/(230+14))))}

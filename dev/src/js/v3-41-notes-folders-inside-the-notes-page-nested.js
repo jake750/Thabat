@@ -19,7 +19,7 @@ function nfRefresh(){try{if(curView()==='boards'&&nbMode==='notes')renderNotes()
 function nfGo(id,arc){NF.cur=id||null;NF.arc=!!arc;renderNotes();const w=$('#notesWrap');if(w&&w.getBoundingClientRect().top<0)w.scrollIntoView({block:'start'})}
 function nfMk(name,parent){const f={id:uid(),n:name,...(parent?{parent}:{}),col:NF_COLS[NFOLD().length%NF_COLS.length],at:Date.now()};NFOLD().push(f);save();return f}
 function nfAsk(title,val,cb){openInfo(title,`<input class="in" id="nfdIn" dir="auto" maxlength="60" value="${esc(val||'')}" placeholder="${esc(t('nfd.namePh'))}" style="width:100%;box-sizing:border-box">`);const i=$('#nfdIn'),ok=$('#infoX');ok.textContent=t('pdl.save');ok.insertAdjacentHTML('beforebegin',`<button class="btn sm ghost" id="nfdX">${t('lt.cancel')}</button>`);
-  const close=()=>$('#infoModal').classList.remove('on'),go=()=>{const v=i.value.trim();close();if(v)cb(v)};ok.onclick=go;$('#nfdX').onclick=close;i.onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>{i.focus();i.select()},60)}
+  const close=()=>$('#infoModal').classList.remove('on'),go=()=>{const v=i.value.trim();if(!v){i.classList.remove('uxnshk');void i.offsetWidth;i.classList.add('uxnshk');i.focus();return}close();cb(v)};ok.onclick=go;$('#nfdX').onclick=close;i.onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>{i.focus();i.select()},60)}
 function nfNew(parent){nfAsk(t('nfd.new'),'',n=>{nfMk(n,parent);nfRefresh()})}
 function nfMoveNotes(ids,fd){fd=fd||null;ids=ids.filter(id=>{const n=NOTES().find(x=>x.id===id);return n&&nfOf(n)!==fd});if(!ids.length)return;const s=nfSnap();ids.forEach(id=>{const n=NOTES().find(x=>x.id===id);if(fd)n.fd=fd;else delete n.fd;n.updated=Date.now()});save();nfRefresh();const f=nfGet(fd);nfUndo(s,t('nfd.moved',f?f.n:t('notes.title')))}
 function nfMoveFolder(id,to){to=to||null;const f=nfGet(id);if(!f||(f.parent||null)===to)return;if(to&&nfDesc(id).has(to)){toast(t('nfd.noSelf'));return}const s=nfSnap();if(to)f.parent=to;else delete f.parent;save();nfRefresh();const g=nfGet(to);nfUndo(s,t('nfd.moved',g?g.n:t('notes.title')))}
@@ -67,8 +67,7 @@ document.addEventListener('drop',e=>{if(!NF.dragF)return;const tg=nfDropTg(e),id
 document.addEventListener('dragend',()=>{NF.dragF=null;nfDragClr()});
 /* right click on a note card: a small menu */
 document.addEventListener('contextmenu',e=>{const c=e.target.closest&&e.target.closest('#notesGrid .ncard[data-note]');if(!c||document.querySelector('#notesGrid .ncard.ndrag'))return;const n=NOTES().find(x=>x.id===c.dataset.note);if(!n)return;e.preventDefault();
-  const p=qPopAt(`<div class="aymh" dir="auto">${esc(n.title||t('notes.untitled'))}</div><button data-a="open">📝 ${t('nfd.open')}</button><button data-a="mv">📁 ${t('nfd.mvNote')}</button><button data-a="arc">🗄 ${t(n.arc?'nfd.unarc':'nfd.toArc')}</button>`,e.clientX,e.clientY,'aymenu');
-  p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;closePP();if(a==='open')openNote(n.id);else if(a==='mv')nfPick(t('nfd.mvNote'),to=>nfMoveNotes([n.id],to),{cur:nfOf(n)});else nteArc(n.id,!n.arc)})});
+  uxnCardMenu(n.id,e.clientX,e.clientY)});
 function nteArc(id,on){const n=NOTES().find(x=>x.id===id);if(!n)return;const s=nfSnap();if(on)n.arc=Date.now();else delete n.arc;n.updated=Date.now();save();nfRefresh();nfUndo(s,t(on?'nfd.arcDone':'nfd.unarcDone'))}
 /* Android back steps out of a notes folder */
 {const _tb=window.thabatBack;window.thabatBack=function(){if(curView()==='boards'&&nbMode==='notes'&&(NF.cur||NF.arc)&&!$('.modal.on')&&!$('#ppPop')){nfGo(NF.arc?null:((nfGet(NF.cur)||{}).parent||null));return true}return _tb?_tb():false}}
@@ -80,7 +79,7 @@ const NTE_WL=new Set(['id','title','body','day','imgs','created','updated','ay',
 /* ---- editor: folder chip, «⋯» menu, highlight colours, word count, contents ---- */
 function nteFdPaint(){const b=$('#nteFd');if(!b||!NE)return;const f=nfGet(NE.fd);b.innerHTML=f?`<span class="nfpdot" style="${nfSwatch(f)}"></span><span dir="auto">${esc(f.n)}</span>`:`📁 <span>${t('nfd.none')}</span>`;b.title=t('nfd.mvNote');try{uicPass&&uicPass(b)}catch(e){}}
 const NTE_HL=[['','#f5d76e'],['g','#8fd9a8'],['b','#8cc0f5'],['r','#f39a9a'],['p','#c9a7f2']];
-function nteHl(c){const ta=$('#neBody');if(!ta||ta.hidden)return;const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;if(a===b){toast(t('nte.selFirst'));return}const l='=='+(c?'{'+c+'}':''),nv=v.slice(0,a)+l+v.slice(a,b)+'=='+v.slice(b);ta.value=nv;ta.focus();ta.setSelectionRange(a+l.length,b+l.length);neRead();nteLive()}
+function nteHl(c){const ta=$('#neBody');if(!ta||ta.hidden)return;const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;if(a===b){toast(t('nte.selFirst'));return}const l='=='+(c?'{'+c+'}':''),nv=v.slice(0,a)+l+v.slice(a,b)+'=='+v.slice(b);uxnPut(ta,nv);ta.focus();ta.setSelectionRange(a+l.length,b+l.length);neRead();nteLive()}
 function nteWords(s){return(String(s||'').replace(/thabat-book:[^)]*/g,'').replace(/[#*>=`\[\]{}()_~|-]/g,' ').match(/[\p{L}\p{N}]+/gu)||[]).length}
 function nteHeads(s){const out=[];String(s||'').split('\n').forEach((l,i)=>{const m=l.match(/^(#{1,3}) (.*)$/);if(m&&m[2].trim())out.push({i,lv:m[1].length,t:m[2].trim()})});return out}
 function nteLive(){if(!NE)return;const ta=$('#neBody'),body=ta&&!ta.hidden?ta.value:NE.body;const wc=$('#nteWc');if(wc){const w=nteWords(body);wc.textContent=w?t('nte.wc',w,Math.max(1,Math.round(w/200))):''}nteToc(body)}
@@ -112,7 +111,7 @@ function nteBkPick(){const L_=(()=>{try{return bkAll()}catch(e){return[]}})();if
   const sel=$('#nteBk'),pg=$('#ntePg');sel.onchange=()=>{try{const r=(S.lib&&S.lib.bk||{})[sel.value];pg.value=r&&r.pg||1}catch(e){}};
   const ok=$('#infoX');ok.textContent=t('nte.bkIns');ok.onclick=()=>{const b=L_.find(x=>x.key===sel.value),n=Math.max(1,parseInt(pg.value)||1);$('#infoModal').classList.remove('on');if(!b||!NE)return;
     const lab=String(b.n||'').replace(/\.pdf$/i,'').replace(/[\[\]]/g,'')+' · '+t('nte.pgS')+' '+n,ins=`[📖 ${lab}](thabat-book:${b.key}#${n})`;
-    if(ta&&!ta.hidden){const v=ta.value,a=at==null?v.length:at;ta.value=v.slice(0,a)+ins+v.slice(a);neRead();ta.focus();ta.setSelectionRange(a+ins.length,a+ins.length)}else{NE.body=String(NE.body||'').replace(/\s*$/,'')+'\n'+ins;try{neShowMode()}catch(e){}}nteLive()}}
+    if(ta&&!ta.hidden){const v=ta.value,a=at==null?v.length:at;uxnPut(ta,v.slice(0,a)+ins+v.slice(a));neRead();ta.focus();ta.setSelectionRange(a+ins.length,a+ins.length)}else{NE.body=String(NE.body||'').replace(/\s*$/,'')+'\n'+ins;try{neShowMode()}catch(e){}}nteLive()}}
 async function nteBkOpen(key,pg){const b=(()=>{try{return bkAll().find(x=>x.key===key)}catch(e){return null}})();if(!b){toast(t('lb.off'));return}if(NE)closeNote(true);try{await bkOpen(b)}catch(e){console.error(e);return}
   let k=0;const go=()=>{if(BK.key&&BK.pages.length>=pg){bkGoPage(pg);return}if(++k<60)setTimeout(go,200)};go()}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.nbk[data-bk]');if(!a)return;e.preventDefault();e.stopPropagation();nteBkOpen(a.dataset.bk,+a.dataset.pg||1)},true);

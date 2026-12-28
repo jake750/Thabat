@@ -1,6 +1,6 @@
 /* ============ 3.123 eleventh list F (board): search inside a board, layers, a board as a template, all comments in one list, colours of your own per board (arrow labels, elbow arrows and alignment guides already existed) ============ */
 function wbTextOf(e){return[e.text,e.title,e.tt,(e.cells||[]).flat().join(' '),(e.cm||[]).map(c=>c.t).join(' ')].filter(Boolean).join(' ')}
-function wbCenterOn(id){const e=wbFind(id),wr=$('#bwrap');if(!e||!wr)return;const b=wbBox(e),r=wr.getBoundingClientRect(),v=wbView();if(!r.width)return;v.x=r.width/2-(b.x+b.w/2)*v.z;v.y=r.height/2-(b.y+b.h/2)*v.z;wbApplyView()}
+function wbCenterOn(id){const e=wbFind(id),wr=$('#bwrap');if(!e||!wr)return;const b=wbBox(e),r=wbR(),v=wbView();if(!r.width)return;v.x=r.width/2-(b.x+b.w/2)*v.z;v.y=r.height/2-(b.y+b.h/2)*v.z;wbApplyView()}
 
 /* 11th-58: search inside the board (Ctrl+F on the board, or «⋯»): matches light up, Enter / ↓ ↑ move between them */
 const WBS={q:'',hits:[],i:0};
