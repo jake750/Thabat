@@ -8,11 +8,12 @@ function rcState(r){const tk=todayKey();if(r.pauseTo&&tk<=r.pauseTo)return t('rc
 function rcwOpen(){const L_=RC();
   openInfo(t('rcw.t'),L_.length?`<div class="rcw">${L_.map(r=>{let d='';try{d=rcDesc(r)}catch(e){}const st=rcState(r);return`<div class="rcwr" data-r="${r.id}"><div><b dir="auto">${esc(r.text||'')}</b><small>${esc(d)}${st?' · '+esc(st):''}</small></div><span class="row" style="gap:4px;flex-wrap:wrap"><button class="btn sm ghost" data-a="ed">${esc(t('rcw.edit'))}</button><button class="btn sm ghost" data-a="pause">${esc(r.pauseTo&&r.pauseTo>=todayKey()?t('rcw.resume'):t('rcw.pause'))}</button><button class="btn sm ghost" data-a="end">${esc(t('rcw.end'))}</button><button class="btn sm ghost danger" data-a="del" aria-label="${esc(t('del'))}">✕</button></span></div>`}).join('')}</div>`:`<p class="muted">${esc(t('rcw.none'))}</p>`);
   $$('#infoBox .rcwr [data-a]').forEach(b=>b.onclick=()=>{const id=b.closest('[data-r]').dataset.r,r=RC().find(q=>q.id===id);if(!r)return;const a=b.dataset.a;
-    if(a==='ed'){const v=(prompt(t('rcw.editQ'),r.text)||'').trim();if(v){r.text=v;const td=day(todayKey()).tasks.find(q=>q.recurId===id&&!q.done);if(td)td.text=v}}
-    if(a==='pause'){if(r.pauseTo&&r.pauseTo>=todayKey())delete r.pauseTo;else{const n=+prompt(t('rcw.pauseQ'),'7');if(!(n>0))return;r.pauseTo=dKey(addDays(keyToDate(todayKey()),Math.min(365,Math.round(n))-1));const d=day(todayKey());d.tasks=d.tasks.filter(q=>!(q.recurId===id&&!q.done))}}
+    const end=()=>{save();try{renderTasks()}catch(e){}rcwOpen()};
+    if(a==='ed'){uiAsk(t('rcw.editQ'),r.text,v=>{if(v){r.text=v;const td=day(todayKey()).tasks.find(q=>q.recurId===id&&!q.done);if(td)td.text=v}end()},{max:200});return}
+    if(a==='pause'){if(r.pauseTo&&r.pauseTo>=todayKey())delete r.pauseTo;else{uiAsk(t('rcw.pauseQ'),'7',v=>{const n=+v.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));if(n>0){r.pauseTo=dKey(addDays(keyToDate(todayKey()),Math.min(365,Math.round(n))-1));const d=day(todayKey());d.tasks=d.tasks.filter(q=>!(q.recurId===id&&!q.done))}end()},{max:3,num:1});return}}
     if(a==='end'){rcwEnd(r);return}
     if(a==='del'){const i=RC().indexOf(r);RC().splice(i,1);save();rcwOpen();toastAct(t('rcw.deleted'),t('undo'),()=>{RC().splice(i,0,r);save();try{renderTasks()}catch(e){}},8000);try{renderTasks()}catch(e){}return}
-    save();try{renderTasks()}catch(e){}rcwOpen()})}
+    end()})}
 function rcwEnd(r){openInfo(t('rcw.end'),`<div class="rcwe"><label><input type="radio" name="rce" value="none" ${!r.until&&!r.times?'checked':''}> ${esc(t('rcw.never'))}</label>
   <label><input type="radio" name="rce" value="date" ${r.until?'checked':''}> ${esc(t('rcw.onDate'))} <input type="date" class="in" id="rceD" value="${r.until||''}"></label>
   <label><input type="radio" name="rce" value="times" ${r.times?'checked':''}> ${esc(t('rcw.after'))} <input type="number" class="in" id="rceN" min="1" value="${r.times||10}" style="width:90px"> ${esc(t('rcw.timesW'))}</label>

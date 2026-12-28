@@ -79,14 +79,14 @@ const TK13_AUTO=/^(mulk-|ptpl-|lod-|exam-|kahf-)/;
 function tk13Left(){const td=keyToDate(todayKey()),out=[];for(let i=1;i<=7;i++){const k=dKey(addDays(td,-i)),d=S.days[k];if(!d||!d.tasks)continue;
   d.tasks.forEach(x=>{if(x.done||(x.pp&&x.pp.length)||x.recurId||x.auto||TK13_AUTO.test(x.id)||x.tk13Skip)return;out.push({k,x})})}return out}
 function tk13LeftOpen(){const L_=tk13Left(),tk=todayKey();
-  openInfo('🧺 '+esc(t('tk13.lfT')),L_.length?`<p class="muted" style="font-size:13px">${esc(t('tk13.lfH'))}</p><div class="tk13lf">${L_.map(({k,x})=>`<div class="tk13lr"><span dir="auto">${esc(x.text)}</span><small>${esc(dayLabel(k))}</small><button class="btn sm" data-lmv="${esc(k)}|${esc(x.id)}">${esc(t('tk13.lfTo'))}</button><button class="btn sm ghost" data-lsk="${esc(k)}|${esc(x.id)}" title="${esc(t('tk13.lfSkip'))}">✕</button></div>`).join('')}</div><button class="btn sm pri" id="tk13LfAll">${esc(t('tk13.lfAll',L_.length))}</button>`:`<div class="empty">${esc(t('tk13.lfNone'))}</div>`);
+  openInfo('⏳ '+esc(t('tk13.lfT')),L_.length?`<p class="muted" style="font-size:13px">${esc(t('tk13.lfH'))}</p><div class="tk13lf">${L_.map(({k,x})=>`<div class="tk13lr"><span dir="auto">${esc(x.text)}</span><small>${esc(dayLabel(k))}</small><button class="btn sm" data-lmv="${esc(k)}|${esc(x.id)}">${esc(t('tk13.lfTo'))}</button><button class="btn sm ghost" data-lsk="${esc(k)}|${esc(x.id)}" title="${esc(t('tk13.lfSkip'))}">✕</button></div>`).join('')}</div><button class="btn sm pri" id="tk13LfAll">${esc(t('tk13.lfAll',L_.length))}</button>`:`<div class="empty">${esc(t('tk13.lfNone'))}</div>`);
   const mv=(k,ids)=>dmvMove(k,tk,ids);
-  $$('#infoBox [data-lmv]').forEach(b=>b.onclick=()=>{const[k,id]=b.dataset.lmv.split('|');mv(k,[id]);save();renderTasks();tk13LeftOpen()});
-  $$('#infoBox [data-lsk]').forEach(b=>b.onclick=()=>{const[k,id]=b.dataset.lsk.split('|');const x=S.days[k].tasks.find(q=>q.id===id);if(x)x.tk13Skip=1;save();tk13LeftOpen();tk13LeftLine()});
-  const all=$('#tk13LfAll');if(all)all.onclick=()=>{const by={};L_.forEach(({k,x})=>(by[k]=by[k]||[]).push(x.id));let n=0;Object.entries(by).forEach(([k,ids])=>n+=mv(k,ids)||0);save();renderTasks();$('#infoModal').classList.remove('on');toast(t('tk13.lfMoved',L_.length))}}
+  $$('#infoBox [data-lmv]').forEach(b=>b.onclick=()=>{const[k,id]=b.dataset.lmv.split('|');const had=new Set(day(tk).tasks.map(q=>q.id));mv(k,[id]);save();renderTasks();uxtRe(tk13LeftOpen);uxtMvUndo(()=>uxtUnpp(k,[id],tk,had))});
+  $$('#infoBox [data-lsk]').forEach(b=>b.onclick=()=>{const[k,id]=b.dataset.lsk.split('|');const x=S.days[k].tasks.find(q=>q.id===id);if(x)x.tk13Skip=1;save();uxtRe(tk13LeftOpen);tk13LeftLine();uxtUndo(t('uxt.hid'),()=>{if(x)x.tk13Skip=0;save();tk13LeftLine();uxtLeftAgain()})});
+  const all=$('#tk13LfAll');if(all)all.onclick=()=>{const by={};L_.forEach(({k,x})=>(by[k]=by[k]||[]).push(x.id));let n=0;const had=new Set(day(tk).tasks.map(q=>q.id));Object.entries(by).forEach(([k,ids])=>n+=mv(k,ids)||0);save();renderTasks();$('#infoModal').classList.remove('on');uxtUndo(t('tk13.lfMoved',L_.length),()=>Object.entries(by).forEach(([k,ids])=>uxtUnpp(k,ids,tk,had)))}}
 function tk13LeftLine(){const box=$('#tasks');if(!box)return;let el=$('#tk13Lf');const n=tk13Left().length;if(!n){if(el)el.remove();return}
   if(!el){el=document.createElement('button');el.id='tk13Lf';el.type='button';el.className='tk13lfl';el.onclick=tk13LeftOpen}
-  const anchor=$('#snzLine')||$('#obtBox')||box;if(el.previousElementSibling!==anchor)anchor.after(el);el.textContent='🧺 '+t('tk13.lfL',n)}
+  const anchor=$('#snzLine')||$('#obtBox')||box;if(el.previousElementSibling!==anchor)anchor.after(el);el.textContent='⏳ '+t('tk13.lfL',n)}
 {hookFn('renderTasks',()=>renderTasks,f=>{renderTasks=f},'post',function(){try{tk13LeftLine()}catch(e){}})}
 /* 11 done tasks per #tag this month, in the tag stats window */
 {hookFn('tgsOpen',()=>tgsOpen,f=>{tgsOpen=f},'post',function(){try{const td=keyToDate(todayKey()),pre=dKey(td).slice(0,7),M=new Map();
@@ -109,5 +109,5 @@ function tk13FromEv(id,k){const e=EVS().find(q=>q.id===id);if(!e)return;const d=
   const add=(ic,lab,fn)=>{const b=document.createElement('button');b.dataset.tk13m=1;b.innerHTML=`${ic} ${esc(lab)}`;b.onclick=e=>{e.stopPropagation();closePP();fn()};p.append(b)};
   add('🖼',t('tk13.imgAdd'),()=>tk13ImgAdd(k,id));if(x.img&&x.img.length)add('✕',t('tk13.imgDel'),()=>tk13ImgDrop(k,id));
   if(!x.done)add('📅',t('tk13.toEv'),()=>tk13ToEv(k,id));if(tk13Tags(x.text).length)add('🏷',t('tk13.tcB'),tk13TcOpen)}catch(e){console.error(e)}return r}}
-{const _c=cmdCommands;cmdCommands=function(...a){const L_=_c(...a);try{L_.push({icon:'🏷',label:t('tk13.tcT'),run:tk13TcOpen,kw:'tag category وسم فئة'},{icon:'🧺',label:t('tk13.lfT'),run:tk13LeftOpen,kw:'leftovers week بقايا الأسبوع'},{icon:'🕌',label:t('tk13.perS'),run:tk13PerOpen,kw:'reminder period تذكير فترة'})}catch(e){}return L_}}
+{const _c=cmdCommands;cmdCommands=function(...a){const L_=_c(...a);try{L_.push({icon:'🏷',label:t('tk13.tcT'),run:tk13TcOpen,kw:'tag category وسم فئة'},{icon:'⏳',label:t('tk13.lfT'),run:tk13LeftOpen,kw:'leftovers week بقايا الأسبوع'},{icon:'🕌',label:t('tk13.perS'),run:tk13PerOpen,kw:'reminder period تذكير فترة'})}catch(e){}return L_}}
 

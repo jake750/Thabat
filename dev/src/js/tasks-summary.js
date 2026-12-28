@@ -8,7 +8,7 @@ function taskMeta(x){const m=[];if(x.from)m.push(t('tk.from',dayLabel(x.from)));
 function postponeTask(fromK,id,toK){const o=S.days[fromK]&&S.days[fromK].tasks.find(x=>x.id===id);if(!o||!toK||toK===fromK)return;
   if((o.pp||[]).some(q=>q.k===toK)){toast(t('tk.already'));return}
   const c={id:uid(),text:o.text,done:false,created:Date.now(),from:fromK,fromId:id};day(toK).tasks.push(c);(o.pp=o.pp||[]).push({k:toK,id:c.id});
-  save();renderTasks();if(curView()==='cal')renderCal();toast(t('tk.copied',dayLabel(toK)))}
+  save();renderTasks();if(curView()==='cal')renderCal();uxtUndo(t('tk.copied',dayLabel(toK)),()=>uxtUnpp(fromK,[id],toK))}
 function closePP(){const p=$('#ppPop');if(p)p.remove();document.querySelectorAll('.ahl').forEach(x=>x.classList.remove('ahl'));document.removeEventListener('mousedown',ppOut,true)}
 function ppOut(e){if(Date.now()<(window._ppGuard||0))return;const p=$('#ppPop');if(p&&!p.contains(e.target))closePP()}
 function openPP(btn,fromK,id){closePP();const tk=todayKey(),nx=dKey(addDays(keyToDate(fromK),1)),base=nx<tk?tk:nx;

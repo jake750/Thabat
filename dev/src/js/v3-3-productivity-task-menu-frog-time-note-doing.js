@@ -9,7 +9,7 @@ function tkMenu(btn,k,id){const d=day(k),x=d.tasks.find(q=>q.id===id);if(!x)retu
   const on=(k2,f)=>{const b=p.querySelector(`[data-tm=${k2}]`);if(b)b.onclick=()=>{closePP();f()}};
   on('frog',()=>{d.tasks.forEach(q=>{if(q!==x)q.frog=false});x.frog=!x.frog;save();renderTasks();if(x.frog)toast(t('tk3.frogSet'))});
   on('doing',()=>{x.doing=!x.doing;save();renderTasks()});
-  on('at',()=>{const v=prompt(t('tk3.atAsk'),x.at||'');if(v==null)return;const m=v.trim().match(/^(\d{1,2})[:.](\d{2})$/);x.at=m?String(+m[1]).padStart(2,'0')+':'+m[2]:'';save();renderTasks();if(ANDROID)setTimeout(androidSchedule,100)});
+  on('at',()=>uiAsk(t('tk3.atAsk'),x.at||'',v=>{v=v.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));const m=v.match(/^(\d{1,2})[:.](\d{2})$/);x.at=m?String(+m[1]).padStart(2,'0')+':'+m[2]:'';save();renderTasks();if(ANDROID)setTimeout(androidSchedule,100)},{max:5,time:1}));
   on('note',()=>{const n=x.note&&NOTES().find(q=>q.id===x.note);if(n){openNote(n.id);return}openNote(null,k);NE.title=x.text;NE.task=x.id;renderNoteEd();const sv=setInterval(()=>{if(!$('#noteModal').classList.contains('on')){clearInterval(sv);const nn=NOTES().slice().sort((a,b)=>(b.created||0)-(a.created||0))[0];if(nn&&nn.title===x.text&&!x.note){x.note=nn.id;save();renderTasks()}}},500)})}
 {const _rt3=renderTasks;renderTasks=function(){_rt3();const tk=todayKey(),d=day(tk);
   $$('#tasks .task').forEach(li=>{const x=d.tasks.find(q=>q.id===li.dataset.id);if(!x)return;
@@ -22,9 +22,9 @@ function tkMenu(btn,k,id){const d=day(k),x=d.tasks.find(q=>q.id===id);if(!x)retu
 /* 46. kanban view of today's tasks */
 function renderKanban(){const box=$('#tasks');if(!box)return;const on=!!S.settings.tkKanban;box.classList.toggle('hiddenk',on);let kb=$('#tkKan');if(!on){if(kb)kb.remove();return}
   if(!kb){box.insertAdjacentHTML('afterend','<div class="tkkan" id="tkKan"></div>');kb=$('#tkKan')}const d=day(todayKey()),cols=[['todo',d.tasks.filter(x=>!x.done&&!x.doing)],['doing',d.tasks.filter(x=>!x.done&&x.doing)],['done',d.tasks.filter(x=>x.done)]];
-  kb.innerHTML=cols.map(([c,L_])=>`<div class="kcol" data-col="${c}"><h4>${t('kb3.'+c)} <small>${L_.length}</small></h4>${L_.map(x=>`<div class="kcard" draggable="true" data-id="${x.id}" dir="auto">${x.frog?'🐸 ':''}${esc(x.text)}</div>`).join('')}</div>`).join('');
+  kb.innerHTML=cols.map(([c,L_])=>`<div class="kcol" data-col="${c}"><h4>${t('kb3.'+c)} <small>${L_.length}</small></h4>${L_.map(x=>`<div class="kcard" draggable="true" data-id="${x.id}" dir="auto" title="${esc(t('uxt.kTo',t('kb3.'+(x.done?'todo':x.doing?'done':'doing'))))}">${x.frog?'🐸 ':''}${esc(x.text)}</div>`).join('')}</div>`).join('');
   const move=(id,col)=>{const x=d.tasks.find(q=>q.id===id);if(!x)return;x.done=col==='done';x.doneAt=x.done?(x.doneAt||Date.now()):null;x.doing=col==='doing';save();renderTasks();if(x.done)chimeSoft()};
-  kb.querySelectorAll('.kcard').forEach(c=>{c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.id)};c.onclick=()=>{const x=d.tasks.find(q=>q.id===c.dataset.id);const nx=x.done?'todo':x.doing?'done':'doing';move(c.dataset.id,nx)}});
+  kb.querySelectorAll('.kcard').forEach(c=>{c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.id)};c.onclick=()=>{const x=d.tasks.find(q=>q.id===c.dataset.id);const nx=x.done?'todo':x.doing?'done':'doing';move(c.dataset.id,nx);uxtFlash('#tkKan [data-id="'+c.dataset.id+'"]')}});
   kb.querySelectorAll('.kcol').forEach(col=>{col.ondragover=e=>e.preventDefault();col.ondrop=e=>{e.preventDefault();move(e.dataTransfer.getData('text/plain'),col.dataset.col)}})}
 {const th=$('#taskCount');if(th&&!$('#kanBtn')){th.insertAdjacentHTML('beforebegin',`<button class="chip sm" id="nowBtn" title="">🎯</button><button class="chip sm" id="kanBtn">▦</button><button class="chip sm" id="lightTg">🍃</button>`);$('#lightTg').onclick=lightToggle;
   $('#kanBtn').onclick=()=>{S.settings.tkKanban=!S.settings.tkKanban;save();renderTasks()};$('#nowBtn').onclick=whatNow}}
@@ -38,13 +38,14 @@ function whatNow(){const d=day(todayKey()),open=d.tasks.filter(x=>!x.done);if(!o
 {const _ex3=extraSched;extraSched=function(out,now){_ex3(out,now);try{const k=todayKey();(day(k).tasks||[]).forEach((x,i)=>{if(x.done||!x.at)return;const at=atTime(keyToDate(k),x.at);if(at>now)out.push({id:6600+i,t:at,title:'⏰ '+x.text,body:t('tk3.atRem'),open:'today'})})}catch(e){}}}
 setInterval(()=>{if(ANDROID)return;const k=todayKey(),hm=new Date().toTimeString().slice(0,5),A=S.atFired||(S.atFired={});(day(k).tasks||[]).forEach(x=>{if(x.done||!x.at||x.at!==hm||A[k+x.id])return;A[k+x.id]=1;save();alertUser('⏰ '+x.text,t('tk3.atRem'))})},20000);
 /* 49. paste several lines → several tasks */
-{const ti=$('#taskIn');if(ti)ti.addEventListener('paste',e=>{const tx=(e.clipboardData||window.clipboardData).getData('text');const lines=tx.split(/\r?\n/).map(s=>s.replace(/^\s*([-*•▪◦]|\d+[.)]|\[ ?[xX]?\])\s*/,'').trim()).filter(Boolean);if(lines.length<2)return;e.preventDefault();const d=day(todayKey());lines.forEach(v=>d.tasks.push({id:uid(),text:v,done:false,created:Date.now()}));save();renderTasks();toast(t('ps3.added',lines.length))})}
+{const ti=$('#taskIn');if(ti)ti.addEventListener('paste',e=>{const tx=(e.clipboardData||window.clipboardData).getData('text');const lines=tx.split(/\r?\n/).map(s=>s.replace(/^\s*([-*•▪◦]|\d+[.)]|\[ ?[xX]?\])\s*/,'').trim()).filter(Boolean);if(lines.length<2)return;e.preventDefault();const d=day(todayKey());lines.forEach(v=>d.tasks.push({id:uid(),text:v,done:false,created:Date.now()}));save();renderTasks();const n=lines.length,nw=d.tasks.slice(-n);uxtUndo(t('ps3.added',n),()=>{d.tasks=d.tasks.filter(q=>!nw.includes(q));save();renderTasks()})})}
 /* 43. distractions during a work session */
 function distrAdd(){const T=S.timer;if(T.mode!=='work')return;T.distr=(T.distr||0)+1;const d=day(todayKey());d.distr=(d.distr||0)+1;save();vib(10);toast(t('ds3.added',d.distr));renderDistrBtn()}
 function renderDistrBtn(){let b=$('#distrBtn');const on=S.timer&&S.timer.mode==='work'&&S.settings.distrOn!==false;if(!on){if(b)b.parentElement.remove();return}
   if(!b){const anchor=$('#tState');if(!anchor)return;anchor.insertAdjacentHTML('afterend',`<div class="distrw"><button class="btn sm ghost" id="distrBtn"></button></div>`);b=$('#distrBtn');b.onclick=distrAdd}
   b.textContent='⚡ '+t('ds3.btn')+((S.days[todayKey()]||{}).distr?' · '+S.days[todayKey()].distr:'')}
 setInterval(()=>{if(!document.hidden)renderDistrBtn()},3000);
+hookFn('renderTimerBtns',()=>renderTimerBtns,f=>{renderTimerBtns=f},'post',()=>{try{renderDistrBtn()}catch(e){}});
 /* 34 + 44. best focus hours and unlogged gaps (brief) */
 function bestHours(){const H=Array(24).fill(0),tk=todayKey();for(let i=0;i<30;i++){const d=S.days[dKey(addDays(keyToDate(tk),-i))];(d&&d.sessions||[]).forEach(s=>{let a=s.start;while(a<s.end){const h=new Date(a).getHours(),nx=Math.min(s.end,new Date(a).setMinutes(60,0,0));H[h]+=nx-a;a=nx}})}
   let best=-1,bv=0;for(let h=0;h<23;h++){const v=H[h]+H[h+1];if(v>bv){bv=v;best=h}}return bv>36e5?best:-1}

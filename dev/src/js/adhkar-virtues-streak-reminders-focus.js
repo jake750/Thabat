@@ -48,18 +48,19 @@ function renderAdhFocus(anim){const k=adhK,st=adhState(k),items=adhItems(k),p=ad
     ${f?`<div class="affadl" dir="rtl">✦ ${esc(f[0])}${f[1]?` <small>— ${esc(f[1])}</small>`:''}</div>`:''}
     <div class="afring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="bg"/><circle cx="60" cy="60" r="52" class="fg" id="afArc" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-Math.min(1,c/a.n))}"/></svg><b id="afCnt">${done?'✓':a.n-c}</b></div>
     <div class="afhint">${t(done?'adh.fDone':'adh.tapHint')}</div>
-    <div class="afnav"><button class="btn sm ghost" data-nv="-1">‹ ${t('prev')}</button><button class="btn sm ghost" data-undo>${t('adh.undo')}</button><button class="btn sm ghost" data-nv="1">${t('next')} ›</button></div></div>`;
+    <div class="afnav"><button class="btn sm ghost" data-nv="-1">‹ ${t('prev')}</button><button class="btn sm ghost" data-undo ${c?'':'disabled'}>${t('adh.undo')}</button><button class="btn sm ghost" data-nv="1">${t('next')} ›</button></div></div>`;
   const F=$('#adhF'),rtl=document.documentElement.dir==='rtl';let sx=0,sy=0,down=false;
-  const go=d=>{adhFI=(adhFI+d+items.length)%items.length;renderAdhFocus(d>0?'sl':'sr')};
+  const go=d=>{clearTimeout(ADHT.nx);adhFI=(adhFI+d+items.length)%items.length;renderAdhFocus(d>0?'sl':'sr')};
   F.querySelectorAll('[data-nv]').forEach(b=>b.onclick=e=>{e.stopPropagation();go(+b.dataset.nv)});
-  F.querySelector('[data-undo]').onclick=e=>{e.stopPropagation();st[a.key]=0;adhRecord();save();renderAdhBtn();renderAdhFocus()};
+  F.querySelector('[data-undo]').onclick=e=>{e.stopPropagation();clearTimeout(ADHT.nx);st[a.key]=Math.max(0,Math.min(st[a.key]||0,a.n)-1);adhRecord();save();renderAdhBtn();renderAdhFocus()};
   F.onpointerdown=e=>{if(e.target.closest('button'))return;down=true;sx=e.clientX;sy=e.clientY};
   F.onpointerup=e=>{if(!down)return;down=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){go((dx<0)!==rtl?1:-1);return}if(Math.abs(dy)>30)return;adhFocusTap()}}
-function adhFocusTap(){const k=adhK,st=adhState(k),items=adhItems(k),a=items[adhFI];if(!a)return;const c=st[a.key]||0;if(c>=a.n){const nx=adhFocusNext(items,st,adhFI);if(nx>=0){adhFI=nx;renderAdhFocus('sl')}return}
+function adhFocusTap(){const k=adhK,st=adhState(k),items=adhItems(k),a=items[adhFI];if(!a)return;const c=st[a.key]||0;if(c>=a.n){if(Date.now()-ADHT.at<450)return;clearTimeout(ADHT.nx);const nx=adhFocusNext(items,st,adhFI);if(nx>=0){adhFI=nx;renderAdhFocus('sl')}return}
   st[a.key]=c+1;const done=st[a.key]>=a.n,C=326.7;$('#afArc').style.strokeDashoffset=C*(1-Math.min(1,st[a.key]/a.n));$('#afCnt').textContent=done?'✓':a.n-st[a.key];
   const F=$('#adhF');F.classList.remove('pulse');void F.offsetWidth;F.classList.add('pulse');
   if(!done){vib(12);save();return}
+  ADHT.at=Date.now();ADHT.key=a.key;clearTimeout(ADHT.nx);
   vib([30,40,60]);chimeSoft(1175);adhRecord();save();renderAdhBtn();if(curView()==='cal')renderCal();F.classList.add('done');
-  setTimeout(()=>{if(!$('#adhSheet').classList.contains('on')||!S.adhFocus)return;const nx=adhFocusNext(items,st,adhFI);if(nx>=0){adhFI=nx;renderAdhFocus('sl')}else renderAdhFocus()},550)}
+  ADHT.nx=setTimeout(()=>{if(!$('#adhSheet').classList.contains('on')||!S.adhFocus)return;const nx=adhFocusNext(items,st,adhFI);if(nx>=0){adhFI=nx;renderAdhFocus('sl')}else renderAdhFocus()},550)}
 document.addEventListener('keydown',e=>{if(!S.adhFocus||!$('#adhSheet').classList.contains('on')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const rtl=document.documentElement.dir==='rtl';
-  if(e.key===' '||e.key==='Enter'){e.preventDefault();adhFocusTap()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const items=adhItems(adhK);adhFI=(adhFI+((e.key==='ArrowLeft')===rtl?1:-1)+items.length)%items.length;renderAdhFocus()}});
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();adhFocusTap()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();clearTimeout(ADHT.nx);const items=adhItems(adhK);adhFI=(adhFI+((e.key==='ArrowLeft')===rtl?1:-1)+items.length)%items.length;renderAdhFocus()}});

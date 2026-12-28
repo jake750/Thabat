@@ -20,8 +20,8 @@ function taskMs(id){let ms=0;Object.values(S.days).forEach(d=>(d.sessions||[]).f
 function tSplit(){const T=S.timer;if(T.mode==='work'&&T.start){addSession(T.cat,T.start,Date.now());T.start=Date.now()}}
 function renderTProj(){const el=$('#tProj');if(!el)return;const T=S.timer,L_=pjFor(T.cat);if(T.proj&&!L_.some(p=>p.id===T.proj))T.proj=null;
   let h='';if(L_.length)h+=`<span class="pjl">📁</span><select class="in" id="tPjSel"><option value="">${esc(t('pj.none'))}</option>${L_.map(p=>`<option value="${p.id}" ${T.proj===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`;
-  h+=`<button class="link pjm" id="tPjMan">${L_.length?'⚙':'＋ '+esc(t('pj.add'))}</button>`;
-  if(T.task)h+=`<span class="ttask" title="${esc(T.task.text)}">▶ <b dir="auto">${esc(T.task.text)}</b>${estOn()?(()=>{const x=(S.days[T.task.k]||{tasks:[]}).tasks.find(q=>q.id===T.task.id);return x&&x.est?` · ${fmtHM(taskMs(x.id))} / ${fmtHM(x.est*6e4)}`:''})():''}<button class="link" id="tTaskX">✕</button></span>`;
+  h+=`<button class="link pjm" id="tPjMan" title="${esc(t('pj.title'))}">${L_.length?'⚙':'＋ '+esc(t('pj.add'))}</button>`;
+  if(T.task)h+=`<span class="ttask" title="${esc(T.task.text)}">▶ <b dir="auto">${esc(T.task.text)}</b>${estOn()?(()=>{const x=(S.days[T.task.k]||{tasks:[]}).tasks.find(q=>q.id===T.task.id);return x&&x.est?` · ${fmtHM(taskMs(x.id))} / ${fmtHM(x.est*6e4)}`:''})():''}<button class="link" id="tTaskX" title="${esc(t('uxt.taskOff'))}" aria-label="${esc(t('uxt.taskOff'))}">✕</button></span>`;
   el.innerHTML=h;const s=$('#tPjSel');if(s)s.onchange=()=>{tSplit();T.proj=s.value||null;save();renderLog();renderGlass()};
   $('#tPjMan').onclick=()=>openProjects(topOf(T.cat));const x=$('#tTaskX');if(x)x.onclick=()=>{tSplit();T.task=null;save();renderTProj();renderLog();renderTasks()}}
 {hookFn('renderCatChips',()=>renderCatChips,f=>{renderCatChips=f},'post',function(){renderTProj()})}
@@ -95,10 +95,10 @@ setInterval(tpCheck,3e4);setTimeout(tpCheck,5000);
 {hookFn('prayDone',()=>prayDone,f=>{prayDone=f},'post',function(){setTimeout(tpCheck,1500)})}
 /* timer tools row: deep work, background sound, water, floating window */
 function renderTTools(){const el=$('#tTools');if(!el)return;const T=S.timer;
-  el.innerHTML=`<button class="tt ${T.deep?'on':''}" id="ttDeep">🎯 ${t('dw.btn')}</button><button class="tt ${NZ.src?'on':''}" id="ttNoise">🎧 ${NZ.src?t('nz.'+NZ.type):t('nz.btn')}</button>${waterOn()?`<button class="tt" id="ttWater" title="${esc(t('wt.tip'))}">💧 ${waterN()}/${wtCfg().goal}</button>`:''}${pipOk()?`<button class="tt ${PIP.w?'on':''}" id="ttPip" title="${esc(t('pip.tip'))}">⧉ ${t('pip.btn')}</button>`:''}`;
+  el.innerHTML=`<button class="tt ${T.deep?'on':''}" id="ttDeep" aria-pressed="${!!T.deep}">🎯 ${t('dw.btn')}</button><button class="tt ${NZ.src?'on':''}" id="ttNoise" aria-pressed="${!!NZ.src}">🎧 ${NZ.src?t('nz.'+NZ.type):t('nz.btn')}</button>${waterOn()?`<button class="tt" id="ttWater" title="${esc(t('wt.tip'))}">💧 ${waterN()}/${wtCfg().goal}</button>`:''}${pipOk()?`<button class="tt ${PIP.w?'on':''}" id="ttPip" aria-pressed="${!!PIP.w}" title="${esc(t('pip.tip'))}">⧉ ${t('pip.btn')}</button>`:''}`;
   $('#ttDeep').onclick=e=>T.deep?deepEnd():deepMenu(e.currentTarget);$('#ttNoise').onclick=e=>nzMenu(e.currentTarget);const w=$('#ttWater');if(w)w.onclick=waterAdd;const pp=$('#ttPip');if(pp)pp.onclick=pipOpen}
 {hookFn('renderTimerBtns',()=>renderTimerBtns,f=>{renderTimerBtns=f},'post',function(){renderTTools();renderTProj()})}
-function waterAdd(){const d=day(todayKey());d.water=(d.water||0)+1;d.waterAt=Date.now();save();vib(10);renderTTools();const n=d.water,g=wtCfg().goal;toastAct(n>=g&&n-1<g?t('wt.goal',n):t('wt.added',n,g),t('undo'),()=>{d.water=Math.max(0,(d.water||1)-1);save();renderTTools()},5000)}
+function waterAdd(){const d=day(todayKey());d.water=(d.water||0)+1;d.waterAt=Date.now();save();vib(10);renderTTools();const n=d.water,g=wtCfg().goal,ow=$('#toasts [data-uxw]');if(ow)ow.remove();uxtFlash('#ttWater');toastAct(n>=g&&n-1<g?t('wt.goal',n):t('wt.added',n,g),t('undo'),()=>{d.water=Math.max(0,(d.water||1)-1);save();renderTTools()},5000);const nw=$('#toasts').lastElementChild;if(nw)nw.dataset.uxw='1'}
 /* deep work */
 function deepMenu(anchor){const r=anchor.getBoundingClientRect();const p=qPopAt(`<div class="aymh">🎯 ${t('dw.t')}</div><small style="display:block;padding:0 12px 6px;color:var(--muted)">${t('dw.sub')}</small>${[25,50,90,0].map(m=>`<button data-m="${m}">${m?fmtHM(m*6e4):t('dw.open')}</button>`).join('')}`,r.left+r.width/2,r.bottom-10,'aymenu');p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{closePP();deepStart(+b.dataset.m)})}
 function deepStart(min){const T=S.timer;if(T.mode==='pray'){toast(t('tt.prayFirst'));return}if(T.mode!=='work')timerAct(T.mode==='brk'?'resume':'start');tSplit();T.deep={start:Date.now(),min,q:[]};save();
@@ -112,7 +112,7 @@ function deepRender(){const T=S.timer,D=T.deep;if(!D)return;if(T.mode!=='work'){
   const pc=D.min?Math.min(1,el/tot):(el%36e5)/36e5;$('#dpRing').style.strokeDashoffset=String(817*(1-pc));$('#dpNoise').textContent='🎧 '+(NZ.src?t('nz.'+NZ.type):t('nz.btn'));
   if(D.min&&el>=tot&&!D.done){D.done=1;save();chimeSoft(784);$('#dpDone').hidden=false;vib([60,80,60])}}
 $('#dpExit').onclick=()=>deepEnd();$('#dpBrk').onclick=()=>{deepEnd(true);startBreak(pomoCfg().brk||5)};$('#dpNoise').onclick=e=>nzMenu(e.currentTarget);
-$('#dpMore').onclick=()=>{const D=S.timer.deep;if(!D)return;D.min=(D.min||0)+25;D.done=0;$('#dpDone').hidden=true;save();deepRender()};
+$('#dpMore').onclick=()=>{const D=S.timer.deep;if(!D)return;D.min=(D.min||0)+25;D.done=0;$('#dpDone').hidden=true;save();deepRender();uxtFlash('#dpClk')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.timer.deep&&$('#deepOv').classList.contains('on'))deepEnd()});
 
 {const _au=alertUser;alertUser=function(title,body,icon){const D=S.timer&&S.timer.deep;if(D&&S.timer.mode==='work'&&!PRAYERS.some(k=>String(title).includes(t('pr.'+k)))){D.q=(D.q||[]).concat(String(title));save();return}return _au(title,body,icon)}}
@@ -129,7 +129,7 @@ function nzPlay(type){nzStop(true);try{const c=ac(),s=c.createBufferSource();s.b
   if(type==='waves'){const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.09;lg.gain.value=nzVol()*.55;g.gain.value=nzVol()*.6;lfo.connect(lg);lg.connect(g.gain);lfo.start();NZ.lfo=lfo}
   g.connect(c.destination);s.start();Object.assign(NZ,{src:s,g,type});S.settings.nzLast=type;save()}catch(e){}renderTTools();if(S.timer.deep)deepRender()}
 function nzStop(keep){try{if(NZ.src)NZ.src.stop();if(NZ.lfo)NZ.lfo.stop()}catch(e){}NZ.src=NZ.g=NZ.lfo=null;NZ.type=null;if(!keep){renderTTools();if(S.timer.deep)deepRender()}}
-function nzMenu(anchor){const r=anchor.getBoundingClientRect(),v=S.settings.nzVol==null?.5:S.settings.nzVol;const p=qPopAt(`<div class="aymh">🎧 ${t('nz.t')}</div>${NZT.map(k=>`<button data-n="${k}" class="${NZ.type===k?'on':''}">${NZ.type===k?'✓ ':''}${t('nz.'+k)}</button>`).join('')}${NZ.src?`<button data-n="">■ ${t('nz.off')}</button>`:''}<div style="padding:6px 12px;display:flex;gap:8px;align-items:center">🔈<input type="range" id="nzV" min="0.05" max="1" step="0.05" value="${v}" style="flex:1">🔊</div>`,r.left+r.width/2,r.bottom-10,'aymenu');
+function nzMenu(anchor){const r=anchor.getBoundingClientRect(),v=S.settings.nzVol==null?.5:S.settings.nzVol;const p=qPopAt(`<div class="aymh">🎧 ${t('nz.t')}</div>${NZT.map(k=>`<button data-n="${k}" class="${NZ.type===k?'on':''}">${NZ.type===k?'✓ ':''}${t('nz.'+k)}</button>`).join('')}${NZ.src?`<button data-n="">■ ${t('nz.off')}</button>`:''}<div style="padding:6px 12px;display:flex;gap:8px;align-items:center">🔈<input type="range" id="nzV" aria-label="${esc(t('uxt.vol'))}" min="0.05" max="1" step="0.05" value="${v}" style="flex:1">🔊</div>`,r.left+r.width/2,r.bottom-10,'aymenu');
   p.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{closePP();if(b.dataset.n)nzPlay(b.dataset.n);else nzStop()});$('#nzV').oninput=e=>{S.settings.nzVol=+e.target.value;save();if(NZ.g){try{NZ.g.gain.value=nzVol()*(NZ.type==='waves'?.6:1)}catch(x){}}}}
 /* focus rating after a session */
 function rateAsk(k,id){const d=S.days[k],s=d&&d.sessions.find(x=>x.id===id);if(!s||s.focus)return;const el=document.createElement('div');el.className='toast act rate';

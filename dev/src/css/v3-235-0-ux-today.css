@@ -1,0 +1,117 @@
+/* ============ 3.235 Today UX ============ */
+/* one chevron for the parts that open and close */
+.uxtchv{display:inline-block;width:7px;height:7px;margin-inline:7px 3px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg);opacity:.7;transition:transform .3s var(--apm-snappy)}
+[aria-expanded=true] .uxtchv{transform:translateY(1px) rotate(225deg)}
+.uxtnote{max-width:min(300px,74vw);padding:10px 14px;font-size:13px;line-height:1.7;text-align:start}
+#v-today [aria-invalid=true]{border-color:var(--danger)!important}
+#v-today :is([role=button],.pr,.pdl-h,.evchip,.pdl-chip,.ck,.tkm,.del,.tt,.chip,.link,.btn):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* subtasks */
+#tasks .subt li{gap:9px}
+#tasks .subt label{flex:1;min-width:0;padding:3px 0;cursor:pointer;overflow-wrap:anywhere}
+#tasks .subt input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:17px;height:17px;margin:0;border:1.5px solid var(--muted);border-radius:6px;cursor:pointer;position:relative;transition:background-color .2s var(--apm-out),border-color .2s var(--apm-out),transform .4s var(--apm-snappy)}
+#tasks .subt input[type=checkbox]::after{content:"";position:absolute;left:4.5px;top:1px;width:4px;height:8.5px;border:solid var(--onAccent);border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .3s var(--apm-snappy)}
+#tasks .subt input[type=checkbox]:checked{background:var(--accF);border-color:var(--accent)}
+#tasks .subt input[type=checkbox]:checked::after{transform:rotate(45deg) scale(1)}
+#tasks .subt input[type=checkbox]:active{transform:scale(.8)}
+#tasks .subt button[data-sx]{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center}
+#tasks .subt button[data-sx]:hover{color:var(--danger);opacity:1}
+/* the week's tasks: a real + */
+.wkth #wktAdd{min-width:38px;justify-content:center;text-align:center;font-size:16px}
+.wkth #wktTg{display:flex;align-items:center;gap:5px}
+/* «all to tomorrow» and «to another day» share one line */
+#v-today .uxtkrow{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:8px}
+#v-today .uxtkrow .uxtmall{margin:0}
+/* the day line */
+.pdl-hint{min-width:32px;min-height:32px;border:0;background:none;color:var(--muted);cursor:pointer;font:inherit;border-radius:10px}
+.pdl-h[data-tog]{border-radius:9px}
+@media(hover:hover){.pdl-h[data-tog]:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}}
+.pdl-h .pdl-ch{display:inline-flex;align-items:center;min-height:20px}
+#v-today .dtl .bar i,#v-today .pdl-bar i,#v-today .wall .brick{cursor:pointer}
+/* phone: room for a finger, without moving anything */
+@media(max-width:700px){
+  #v-today .task .ck::after,#v-today .mxit .ck::after{inset:-10px}
+  #v-today .pdl-tk .ck::after{inset:-11px}
+  #v-today .task :is(.tkm,.del){position:relative}
+  #v-today .task :is(.tkm,.del)::before{content:"";position:absolute;inset:-4px -3px}
+  #tasks .subt{gap:0}
+  #tasks .subt li{min-height:42px}
+  #tasks .subt label{padding:10px 0}
+  #tasks .subt input[type=checkbox]{width:20px;height:20px}
+  #tasks .subt input[type=checkbox]::after{left:6px;top:2px}
+  #tasks .subt input[type=checkbox]::before{content:"";position:absolute;inset:-12px -8px}
+  #tasks .subt button[data-sx]{width:42px;height:42px}
+  .wkth #wktAdd{min-width:46px;min-height:44px}.wkth #wktTg{min-height:44px}
+  #v-today .missed .del{min-width:44px;min-height:44px}
+  .pdl-h[data-tog]{min-height:44px}
+  .pdl-hint{min-width:44px;min-height:44px;margin:-8px 0}
+  .pdl-ev{min-height:44px;display:flex;align-items:center;gap:6px}
+}
+/* the first and last prayer under the day's bar stay inside the card */
+.dtl .pts span.uxte0{transform:none!important;text-align:start}.dtl .pts span.uxte0::before{margin-inline:0 auto}
+.dtl .pts span.uxte1{transform:translateX(-100%)!important;text-align:end}.dtl .pts span.uxte1::before{margin-inline:auto 0}
+html[dir=rtl] .dtl .pts span.uxte0{transform:none!important}html[dir=rtl] .dtl .pts span.uxte1{transform:translateX(100%)!important}
+@media(max-width:700px){.pdl-tk li{min-height:44px}.pdl-chip{padding:11px 14px;font-size:13px}.prxpop .prxx{min-width:44px;min-height:44px}}
+/* the day's log: its two buttons are seen on a phone, and have a size */
+#sessLog .x{min-width:30px;min-height:30px;border-radius:9px;display:inline-grid;place-items:center;padding:0;flex:none}
+#sessLog .sne{margin-inline-start:auto}#sessLog .sdel{margin-inline-start:0}
+#sessLog .sdel:hover{color:var(--danger)}#sessLog .x:focus-visible{opacity:1}
+@media(hover:none){#sessLog .x{opacity:.75}}
+@media(max-width:700px){
+  #sessLog .x{min-width:42px;min-height:42px}#sessLog li{flex-wrap:wrap;row-gap:0}
+  #catChips .chip,#v-today :is(.tt,#manualBtn,#planBtn,#l15Lt,#tBtns .btn,#ctxBar .chip,#inbBtn,#vacBtn,#nowBtn,#kanBtn,#lightTg,#mediaLogBtn,#mediaAddBtn,#qOpenBtn,#ptplBtn,#arrBtn,#dlBtn,#tpBtn,#rcBtn,#didBtn,#taskAdd,#uxTmAll,#dmvBtn,#crAdd,#adhkarBtn,#tk13Lf){position:relative}
+  #catChips .chip::before,#v-today :is(.tt,#manualBtn,#planBtn,#l15Lt,#tBtns .btn,#ctxBar .chip,#inbBtn,#vacBtn,#nowBtn,#kanBtn,#lightTg,#mediaLogBtn,#mediaAddBtn,#qOpenBtn,#ptplBtn,#arrBtn,#dlBtn,#tpBtn,#rcBtn,#didBtn,#taskAdd,#uxTmAll,#dmvBtn,#crAdd,#adhkarBtn,#tk13Lf)::before{content:"";position:absolute;inset:-5px -3px}
+  #tTaskX{min-width:44px;min-height:44px}
+}
+/* adhkar */
+#adhSheet .dh:focus-visible,#tsTap:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#adhSheet .dh .afb{padding:5px 8px;border-radius:9px}
+#tsUndo:disabled,[data-gm]:disabled,#adhF [data-undo]:disabled{opacity:.4;pointer-events:none}
+@media(hover:none){.mitem :is(.edit,.del){opacity:.75!important}}
+@media(max-width:700px){
+  #adhSheet .sheet-head{gap:8px 10px;padding:12px 14px}
+  #adhSheet #adhSeg{order:1;flex:1 1 calc(100% - 62px);min-width:0}#adhSheet #adhClose{order:2;min-width:44px;min-height:44px}
+  #adhSheet #adhXg{order:3;flex-basis:100%}#adhSheet .prog{order:4;flex:1 1 100%}#adhSheet #adhFocusBtn{order:5}#adhSheet #adhReset{order:6}#adhSheet .sheet-head>#adyBtn{order:6}#adhSheet .sheet-head>.btn{flex:1 1 auto;justify-content:center}
+  #adhSheet #adhSeg button,#adhSheet .sheet-head .btn{min-height:44px}
+  #adhSheet .dh .ft{flex-wrap:wrap;gap:4px 10px;margin-top:6px}#adhSheet .dh .acts{margin-inline-start:auto}
+  #adhSheet .dh .afb,#adhSheet .dh .aok{min-height:44px}#adhSheet .dh .aok{padding-inline:15px}
+  #adhSheet .dh .adel{width:44px;height:44px;margin-block:-6px}
+  #adhF .afnav .btn{min-height:44px}
+  #tsBox .chip,#tsBox .btn{min-height:44px}
+  /* inbox, goals, media */
+  #ibBox .iba button{min-height:44px;padding-inline:14px}#ibBox .iba button[data-a=del]{min-width:44px}
+  #ibBox .btn,#glBox .btn,#glBox .seg button,#planBox .btn,#wrBox .btn{min-height:44px}#glBox :is([data-gm],[data-gp]){min-width:44px}
+  #glBox .link,#wrBox .link{min-width:44px;min-height:44px}
+  #glBox .glit input[type=checkbox],#wrBox .glit input[type=checkbox]{width:24px;height:24px;margin:10px}
+  #v-today .mitem :is(.edit,.del){min-width:40px;min-height:44px}
+}
+@media(max-width:700px){
+  /* the day line's title had four words on four lines beside its buttons */
+  #v-today #pdlCard>h3{flex-wrap:wrap;gap:8px}#v-today #pdlCard>h3>span:first-child{flex:1 0 100%}
+  #v-today #pdlCard>h3 :is(.btn,.uxcm,.pdl-hint){min-width:44px;min-height:44px}
+  /* tomorrow, the week's leftovers, habits, projects */
+  #infoBox :is(.tmlist,.tk13lf,.ibadd) .btn,#infoBox #tk13LfAll{min-height:44px;min-width:44px}
+  #infoBox .tmlist .link{min-width:44px;min-height:44px;margin-block:-4px}
+  .tk13lfl{min-height:44px}
+  #hbGrid .hbrow{flex-wrap:wrap;gap:2px 8px;padding:8px 10px 6px}#hbGrid .hbn{flex:1 1 calc(100% - 40px)}#hbGrid .hbdays{flex:1;gap:4px}#hbGrid .hbdays i{flex:1 1 0;width:auto;max-width:12px;height:12px}
+  #hbGrid .link{min-width:44px;min-height:44px}
+  #pjModal .btn,#planBox #planX{min-height:44px;min-width:44px}#glBox :is(#glP,#glN),#ibBox #ibDict{min-width:44px}
+  #glBox .in,#planBox .in,#pjModal .in{min-height:44px}
+  /* the listening log: tabs and ✕ on the first row, the search under them */
+  #mlogSheet .sheet-head #mlTabs{order:1;flex:1 1 calc(100% - 62px)}#mlogSheet #mlogClose{order:2;min-width:44px;min-height:44px}#mlogSheet .sheet-head>:not(#mlTabs,#mlogClose){order:3}
+  #mlogSheet .sheet-head .seg button,#mlogSheet .sheet-box .btn{min-height:44px}
+  .tqch button{min-height:44px}
+}
+@media(min-width:701px){#hbGrid .hbrow .link{min-width:30px;min-height:30px;border-radius:8px}#hbGrid .hbrow .link:hover{color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}}
+button.evchip{font:inherit;font-size:12px;color:inherit}
+@media(max-width:700px){
+  /* the header's round buttons, the chips row, the filters of the media log, the day line's session button */
+  #v-today #n17TmB{position:relative}#v-today #n17TmB::before,#v-today #tdaRing::before{content:"";position:absolute;inset:-6px -5px;border-radius:50%}#v-today #tdaRing::before{inset:-14px -9px}
+  #v-today .tdev .evchip{position:relative}#v-today .tdev .evchip::before{content:"";position:absolute;inset:-7px -3px}
+  #v-today #mfToday button,#mlogSheet .sheet-box :is(#mfLog,.mfbar) button,#v-today #pdlCard .pdl .btn.sm{min-height:44px}
+  #v-today .ltask>.ck{margin:0 2px}#v-today .ltring{position:relative}#v-today .ltring::before{content:"";position:absolute;inset:-7px}
+  #ppPop #nzV{height:44px}#v-today .tmradd .btn{min-height:44px}
+}
+@media(max-width:700px){html.tdc #v-today .tdev{padding-block:6px;margin-top:4px!important;margin-bottom:-4px}#v-today .pdl-add{min-width:44px;min-height:44px}#v-today .missed .btn{min-height:44px}}
+/* on the PC the card is as narrow: its title gets a line of its own there too */
+#v-today #pdlCard>h3{flex-wrap:wrap;row-gap:8px;justify-content:flex-start}#v-today #pdlCard>h3>.uxcm{margin-inline-start:auto}#v-today #pdlCard>h3>#arrBtn{margin-inline-start:0}#v-today #pdlCard>h3>span:first-child{flex:1 0 100%}
+#infoBox .evact[hidden]{display:none}

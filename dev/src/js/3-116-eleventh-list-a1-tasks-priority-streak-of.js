@@ -35,7 +35,7 @@ function tkFoldPaint(){const box=$('#tasks');if(!box)return;box.querySelector('.
     p.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{closePP();const d=day(k);ids().forEach(id=>{const q=d.tasks.find(z=>z.id===id);if(!q)return;if(b.dataset.p){q.after=b.dataset.p;delete q.at}else delete q.after});done()})};
   bar.querySelector('[data-a="pri"]').onclick=e=>{e.stopPropagation();const p=tkPopAt(e.currentTarget,[[1,'pri.h'],[2,'pri.n'],[3,'pri.l']].map(([v,l])=>`<button data-v="${v}">${esc(t(l))}</button>`).join(''));
     p.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{closePP();const d=day(k);ids().forEach(id=>{const q=d.tasks.find(z=>z.id===id);if(q)priSet(k,q,+b.dataset.v)});done()})};
-  bar.querySelector('[data-a="tag"]').onclick=()=>{const v=(prompt(t('tkb.tagQ'))||'').trim().replace(/^#/,'').replace(/\s+/g,'_');if(!v)return;const d=day(k);ids().forEach(id=>{const q=d.tasks.find(z=>z.id===id);if(q&&!new RegExp('(^|\\s)#'+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\s|$)').test(q.text))q.text=(q.text+' #'+v).trim()});done()}}catch(e){console.error(e)}})}
+  bar.querySelector('[data-a="tag"]').onclick=()=>uiAsk(t('tkb.tagQ'),'',s=>{const v=s.replace(/^#/,'').replace(/\s+/g,'_');if(!v)return;const d=day(k);ids().forEach(id=>{const q=d.tasks.find(z=>z.id===id);if(q&&!new RegExp('(^|\\s)#'+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\s|$)').test(q.text))q.text=(q.text+' #'+v).trim()});done()},{max:30})}catch(e){console.error(e)}})}
 
 /* 11th-6 copy to days, 11th-7 after the next prayer, 11th-4 due date: three rows in the task «⋯» */
 function tkCopyDays(k,id){const x=day(k).tasks.find(q=>q.id===id);if(!x)return;const sel=new Set(),base=keyToDate(todayKey());let off=0;
