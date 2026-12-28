@@ -13,7 +13,7 @@ function uxhClose(m){if(!m)return;const f=UXH_CLOSE[m.id];if(f)f();else if(m.cla
 function uxhMine(e){e.preventDefault();e.stopImmediatePropagation()}
 
 /* ---- Escape: one layer for each press ---- */
-addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||e.defaultPrevented)return;const m=uxhTop();
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||e.defaultPrevented)return;const w=$('#wntOv');if(w){uxhMine(e);w.remove();return}const m=uxhTop();
   if(typeof CPK!=='undefined'&&CPK){uxhMine(e);uxhCpkBack();return}
   if(TPK.el&&!RPK.el&&!(e.target.matches&&e.target.matches('.tpkin'))){uxhMine(e);uxhTpkBack();return}
   if(uxhOwn(m))return;
@@ -21,7 +21,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||e.defaultPrev
   if(!m||UXH_KEEP.has(m.id)||e.target.closest&&e.target.closest('#nfdIn,#wbsQ,#lpvNoteIn'))return;
   uxhMine(e);uxhClose(m)},true);
 /* ---- the phone's back button: the same order; false = leave it to the older steps (folders, pages, leaving the app) ---- */
-function uxhBack(){if(LOCKED||NLP.el)return false;
+function uxhBack(){if(LOCKED||NLP.el)return false;const w=$('#wntOv');if(w){w.remove();return true}
   if(RPK.el){rpkClose();return true}if(TPK.el){uxhTpkBack();return true}if(typeof CPK!=='undefined'&&CPK){uxhCpkBack();return true}
   const m=uxhTop();if(uxhOwn(m))return false;if($('#ppPop')){closePP();return true}
   if(!m||UXH_KEEP.has(m.id))return false;uxhClose(m);return true}
@@ -141,10 +141,20 @@ addEventListener('keydown',e=>{if(!RPK.el||e.ctrlKey||e.metaKey||e.altKey)return
   if(!inQ&&k.length===1&&k!==' '){uxhMine(e);const L_=[...RPK.el.querySelectorAll('.rpki:not([disabled])')];UXH.tl=L_.find(b=>+b.dataset.i===RPK.act);const b=uxhLetter(L_,x=>x.textContent,k);if(b){RPK.act=+b.dataset.i;rpkAct(true);uxhRpkSay()}}},true);
 
 /* ---- time and date pickers ---- */
-hookFn('tpkOpen',()=>tpkOpen,f=>{tpkOpen=f},'post',function(i){const el=TPK.el;if(!el)return;i.classList.add('uxhopen');el.querySelector('.rpkbox').setAttribute('role','dialog');const n=i.getAttribute('aria-label')||i.title;if(n)el.querySelector('.rpkbox').setAttribute('aria-label',n);
+hookFn('tpkOpen',()=>tpkOpen,f=>{tpkOpen=f},'post',function(i){const el=TPK.el;if(!el)return;TPK.k='h';if(UXH.kb&&i.type==='time')uxhTimeCol('h');i.classList.add('uxhopen');el.querySelector('.rpkbox').setAttribute('role','dialog');const n=i.getAttribute('aria-label')||i.title;if(n)el.querySelector('.rpkbox').setAttribute('aria-label',n);
   el.querySelectorAll('.tpkc').forEach(c=>{c.setAttribute('role','group');c.setAttribute('aria-label',t(c.dataset.k==='h'?'tpk.hh':'tpk.mm'));c.querySelectorAll('.tpki:not([data-c="0"])').forEach(b=>b.setAttribute('aria-hidden','true'))});
   if(el.querySelector('.dpkg'))uxhDate(el);if(UXH.kb&&el.querySelector('.dpkg'))uxhDayFocus(TPK.day)});
 hookFn('tpkClose',()=>tpkClose,f=>{tpkClose=f},'pre',function(){const i=TPK.inp,el=TPK.el;if(!i||!el)return;i.classList.remove('uxhopen');if(el.contains(document.activeElement)&&!MOB.matches)setTimeout(()=>{const a=document.activeElement;if((!a||a===document.body)&&i.isConnected)i.focus({preventScroll:true})},0)});
+/* time by keys: up and down change the marked column (minutes by five, with Shift by one), left and right change the column, digits are typed, Enter ends */
+function uxhTimeCol(k){if(!TPK.el)return;TPK.k=k;TPK.el.querySelectorAll('.tpkc').forEach(c=>c.classList.toggle('uxhcol',c.dataset.k===k))}
+addEventListener('keydown',e=>{const el=TPK.el,i=TPK.inp;if(!el||!i||e.ctrlKey||e.metaKey||e.altKey)return;const g=e.target,k=e.key;if(g===i||g.matches&&g.matches('.tpkin'))return;
+  if(i.type!=='time'){if(k.length===1&&k!==' ')uxhMine(e);return}
+  const c=TPK.k||'h';if(k==='ArrowUp'||k==='ArrowDown'){uxhMine(e);uxhTimeCol(c);const v=/^\d\d:\d\d/.test(i.value)?i.value:tpkPad(new Date().getHours())+':00';let h=+v.slice(0,2),m=+v.slice(3,5),d=k==='ArrowDown'?1:-1;if(c==='h')h=(h+d+24)%24;else m=e.shiftKey?(m+d+60)%60:((d>0?Math.floor(m/5)+1:Math.ceil(m/5)-1)*5+60)%60;
+    const n=tpkPad(h)+':'+tpkPad(m);tpkSet(n);el.querySelectorAll('.tpkd b').forEach((b,j)=>{b.textContent=n.split(':')[j]});tpkMark();tpkScroll(true);uxhSay(n)}
+  else if(k==='ArrowLeft'||k==='ArrowRight'){uxhMine(e);uxhTimeCol(c==='h'?'m':'h');uxhSay(t(TPK.k==='h'?'tpk.hh':'tpk.mm'))}
+  else if(k==='Enter'&&!(g.closest&&g.closest('button,[role=button]'))){uxhMine(e);tpkClose()}
+  else if(/^\d$/.test(k)&&el.querySelectorAll('.tpkd b').length===2){e.stopImmediatePropagation();tpkTypeOpen(c==='h'?0:1)}   /* the digit itself lands in the box that has just opened */
+  else if(k.length===1&&k!==' ')uxhMine(e)},true);
 /* the arrows in the field itself move the open picker too */
 document.addEventListener('input',e=>{const i=e.target,el=TPK.el;if(!el||i!==TPK.inp||!e.isTrusted)return;if(i.type==='time'){const v=/^\d\d:\d\d/.test(i.value)?i.value.split(':'):['--','--'];el.querySelectorAll('.tpkd b').forEach((b,k)=>{b.textContent=v[k]});tpkMark();tpkScroll(true)}else if(/^\d{4}-/.test(i.value)){TPK.ym=i.value.slice(0,7);tpkDPaint()}});
 const uxhYm=(ym,n)=>{const [y,m]=ym.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+tpkPad(d.getMonth()+1)};
@@ -248,3 +258,6 @@ addEventListener('click',e=>{const l=e.target.closest&&e.target.closest('label')
  addEventListener('click',e=>{if(e.isTrusted&&run&&mine(e)){run=false;uxhMine(e)}},true);
  ['pointerup','pointercancel','blur'].forEach(n=>addEventListener(n,stop,true));
  addEventListener('pointermove',e=>{if(hold&&!mine(e))stop()},{capture:true,passive:true});addEventListener('contextmenu',e=>{if(mine(e))e.preventDefault()},true)}
+
+/* the pointers of a first visit belong to their page: they go when it is left */
+hookFn('showView',()=>showView,f=>{showView=f},'pre',function(v){const w=$('#wntOv');if(w&&v!==curView())w.remove()});
