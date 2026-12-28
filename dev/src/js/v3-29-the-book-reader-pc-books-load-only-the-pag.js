@@ -10,18 +10,18 @@ async function bkSource(b,L){
   if(!LIB.base){try{await libConnect()}catch(e){}}if(!LIB.base)throw new Error('off');
   const url=libU('/f?id='+b.id),len=+b.s||0;
   if(len>0&&L.PDFDataRangeTransport){const tr=new L.PDFDataRangeTransport(len,null);
-    const get=(a,z,tries)=>libFetch(url,90000,{headers:{Range:`bytes=${a}-${z-1}`}}).then(r=>{if(r.status!==206&&r.status!==200)throw new Error('http');return r.arrayBuffer()}).then(buf=>{const u=new Uint8Array(buf);tr.onDataRange(a,u.length>z-a?u.subarray(a,z):u)}).catch(e=>{if(tries<2)setTimeout(()=>get(a,z,tries+1),800);else toast(t('lb.netErr'))});
+    const get=(a,z,tries)=>libFetch(url,90000,{headers:{Range:`bytes=${a}-${z-1}`}}).then(r=>{if(r.status!==206&&r.status!==200)throw new Error('http');return r.arrayBuffer()}).then(buf=>{const u=new Uint8Array(buf);tr.onDataRange(a,u.length>z-a?u.subarray(a,z):u)}).catch(e=>{if(tries<2)setTimeout(()=>get(a,z,tries+1),800);else if(tr.uxlNo)tr.uxlNo(new Error('off'));else toast(t('lb.netErr'))});
     tr.requestDataRange=(a,z)=>get(a,z,0);return{range:tr,rangeChunkSize:262144}}
   const r=await libFetch(url,300000);if(!r.ok)throw new Error('gone');return{data:new Uint8Array(await r.arrayBuffer())}}
 function bkDocOpts(src){return{...src,isEvalSupported:false,enableXfa:false,disableAutoFetch:true,disableStream:true,standardFontDataUrl:'pdfjs/standard_fonts/'}}
 bkOpen=async function(b){let ov=$('#bkReader');if(!ov){ov=document.createElement('div');ov.id='bkReader';ov.className='bkr';document.body.append(ov)}
   ov.innerHTML=`<div class="bkload" role="status">⏳ ${t('bk.opening')}<br><button class="btn sm" id="bkX0">${t('cancel')}</button></div>`;$('#bkX0').onclick=bkClose;ov.classList.add('on');document.documentElement.classList.add('bkr-on');
-  try{const L=await bkLoadLib(),src=await bkSource(b,L),doc=await L.getDocument(bkDocOpts(src)).promise;if(!$('#bkReader.on')){try{doc.destroy()}catch(e){}return}
+  try{const L=await bkLoadLib(),src=await bkSource(b,L),tr=src.range,doc=await Promise.race([L.getDocument(bkDocOpts(src)).promise,new Promise((_,no)=>{if(tr)tr.uxlNo=no})]);if(tr)tr.uxlNo=null;if(!$('#bkReader.on')){try{doc.destroy()}catch(e){}return}
     BK2.q.clear();BK2.tasks.clear();BK2.act=0;
     const st=BKS(),r=st[b.key]||(st[b.key]={});r.t=b.n;r.n=doc.numPages;r.at=Date.now();r.bm=r.bm||[];r.hl=r.hl||{};r.nt=r.nt||{};
     Object.assign(BK,{key:b.key,doc,title:b.n,zoom:1,hl:false,read:0,lastAct:Date.now(),rendered:new Set(),cur:Math.min(doc.numPages,r.pg||1),dir:r.dir||''});
     BK.night=LIBS().bkNight===true?'night':(LIBS().bkNight||'');bkBuild(ov,r.pg||1);clearInterval(BK.tick);BK.tick=setInterval(bkTick,15000)}
-  catch(e){console.warn(e);ov.innerHTML=`<div class="bkload">⚠ ${t(e.message==='off'?'lb.off':e.message==='gone'?'lb.gone':'bk.fail')}<br><button class="btn sm pri" id="uxlBr">${t('uxl.retry')}</button> <button class="btn sm" id="bkX0">${t('cancel')}</button></div>`;$('#bkX0').onclick=bkClose;$('#uxlBr').onclick=()=>bkOpen(b)}}
+  catch(e){console.warn(e);ov.innerHTML=`<div class="bkload">⚠ ${t(e.message==='off'?'lb.off':e.message==='gone'?'lb.gone':'bk.fail')}<br><button class="btn sm pri" id="uxlBr">${t('uxl.retry')}</button> <button class="btn sm" id="bkX0">${t('cancel')}</button></div>`;$('#bkX0').onclick=bkClose;$('#uxlBr').onclick=()=>{if(!b.local)LIB.base='';bkOpen(b)}}}
 /* the page direction: Arabic text → pages turn to the left side like a printed Arabic book */
 async function bkDirOf(){const r=BKS()[BK.key];if(r&&r.dir)return r.dir;let ar=0,la=0;const doc=BK.doc;
   for(let n=1;n<=Math.min(4,doc.numPages);n++){try{const tc=await(await doc.getPage(n)).getTextContent();tc.items.forEach(i=>{const s=i.str||'';ar+=(s.match(/[؀-ۿ]/g)||[]).length;la+=(s.match(/[A-Za-z]/g)||[]).length})}catch(e){}}
