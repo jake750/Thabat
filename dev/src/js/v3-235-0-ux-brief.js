@@ -121,7 +121,7 @@ function uxrMode(m){if(m===bMode)return;if(m==='week'&&UXRN.mv&&uxrHas())bAnchor
 function uxrNo(b){if(b&&!uxrStill())b.animate([{transform:'none'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:220,easing:'ease-out'})}
 function uxrGrow(){if(uxrStill()||document.hidden||curView()!=='brief')return;$$('#bPlot .cols>.col').forEach((c,i)=>c.animate([{transform:'scaleY(0)'},{transform:'none'}],{duration:360,delay:Math.min(i,14)*14,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'}))}
 /* the records, the weekday table and the consistency score read the whole history and do not depend on the period: kept while the data stays the same */
-function uxrMemo(k,f){if(!UXRN.memo||S.timer)return f();const key=VKP.n+todayKey(),m=UXRN.M[k];if(m&&m.key===key)return m.v;const v=f();UXRN.M[k]={key,v};return v}
+function uxrMemo(k,f){if(!UXRN.memo||S.timer.mode!=='idle')return f();const key=VKP.n+todayKey(),m=UXRN.M[k];if(m&&m.key===key)return m.v;const v=f();UXRN.M[k]={key,v};return v}
 {const _r=crRecords;crRecords=function(){return uxrMemo('rec',_r)}}
 {const _w=wdStats;wdStats=function(){return uxrMemo('wd',_w)}}
 {const _c=consScore;consScore=function(k){return uxrMemo('cons'+k,()=>_c(k))}}
@@ -249,7 +249,8 @@ function uxrDraft(){try{return JSON.parse(localStorage.getItem(UXR_WK)||'null')}
 function uxrGrab(){if(!WR||!$('#wrModal').classList.contains('on'))return;const g=$('#wrGood');if(g){WR.good=g.value;WR.improve=$('#wrImp').value}$$('#wrBox .wrf').forEach(i=>WR.focus[+i.dataset.i]=i.value)}
 function uxrDraftSave(){if(!WR)return;try{localStorage.setItem(UXR_WK,JSON.stringify({wk:WR.wk,good:WR.good,improve:WR.improve,focus:WR.focus,step:WR.step,at:Date.now()}))}catch(e){}}
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#wrBox')&&e.target.matches('textarea,.wrf')){uxrGrab();clearTimeout(UXR.wt);UXR.wt=setTimeout(uxrDraftSave,250)}});
-hookFn('openWeekReview',()=>openWeekReview,f=>{openWeekReview=f},'post',function(){UXR.ws=null;const d=uxrDraft();if(d&&WR&&d.wk===WR.wk&&d.at>((REV()[WR.wk]||{}).at||0)&&(d.good||d.improve||(d.focus||[]).some(Boolean))){WR.good=d.good||'';WR.improve=d.improve||'';WR.focus=(d.focus||[]).concat(['','','']).slice(0,3);WR.step=Math.min(4,d.step||0);renderWR();toast(t('uxr.draft'))}});
+hookFn('openWeekReview',()=>openWeekReview,f=>{openWeekReview=f},'pre',function(){UXR.ws=null});
+hookFn('openWeekReview',()=>openWeekReview,f=>{openWeekReview=f},'post',function(){const d=uxrDraft();if(d&&WR&&d.wk===WR.wk&&d.at>((REV()[WR.wk]||{}).at||0)&&(d.good||d.improve||(d.focus||[]).some(Boolean))){WR.good=d.good||'';WR.improve=d.improve||'';WR.focus=(d.focus||[]).concat(['','','']).slice(0,3);WR.step=Math.min(4,d.step||0);renderWR();toast(t('uxr.draft'))}});
 hookFn('renderWR',()=>renderWR,f=>{renderWR=f},'pre',function(){const b=$('#wrBox'),l=b.querySelector('.wrun');UXR.wf=$('#wrModal').classList.contains('on')?{f:uxrFoc(b),t:l?l.scrollTop:0}:null});
 hookFn('renderWR',()=>renderWR,f=>{renderWR=f},'post',function(){const b=$('#wrBox'),W=WR,was=UXR.ws,st=W.step,moved=was!=null&&was!==st;UXR.ws=st;
   const top=b.querySelector('.wrtop small');if(top)top.insertAdjacentHTML('beforeend',` · <span class="uxrstep">${esc(t('uxr.of',st+1,5))}</span>`);
