@@ -188,3 +188,87 @@ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#nt
   setTimeout(()=>{if(lb.classList.contains('on')&&!lb.contains(document.activeElement))$('#lbX').focus({preventScroll:true})},60)})}
 {hookFn('lbClose',()=>lbClose,f=>{lbClose=f},'pre',function(){const b=UXN.lbBack;UXN.lbBack=null;const lb=$('#lbox');if(lb.contains(document.activeElement))document.activeElement.blur();if(b&&b.isConnected&&b!==document.body)try{b.focus({preventScroll:true})}catch(e){}})}
 {hookFn('renderNoteEd',()=>renderNoteEd,f=>{renderNoteEd=f},'post',function(){$$('#neImgs .neimg').forEach(el=>{uxnKey(el,t('lb.view'))})})}
+
+/* ============ E. the board: its bar, tools and menus (its gestures are in whiteboard-infinite-canvas.js) ============ */
+/* 129, 130, 159: the view travels instead of jumping, and a finger's push runs on a little; a press stops it where it is */
+function uxnGlideStop(end){const g=UXN.gl;if(!g)return;UXN.gl=null;cancelAnimationFrame(g.raf);if(end&&g.b){Object.assign(g.v,g.b);wbApplyView()}else save()}
+function uxnGlide(fn,ms){uxnGlideStop(true);const v=wbView(),a={x:v.x,y:v.y,z:v.z};fn();if(uxnRM()||document.hidden||WB.present)return;const b={x:v.x,y:v.y,z:v.z};if(Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<1&&Math.abs(a.z-b.z)<1e-3)return;
+  const g=UXN.gl={v,b,raf:0},T=ms||280,l0=Math.log(a.z),l1=Math.log(b.z),t0=performance.now();Object.assign(v,a);wbApplyView();
+  const step=now=>{if(UXN.gl!==g)return;const p=Math.min(1,Math.max(0,(now-t0)/T)),e=1-Math.pow(1-p,3);if(p>=1){UXN.gl=null;Object.assign(v,b);wbApplyView();save();return}
+    v.z=Math.exp(l0+(l1-l0)*e);const k=Math.abs(b.z-a.z)>1e-3?(v.z-a.z)/(b.z-a.z):e;v.x=a.x+(b.x-a.x)*k;v.y=a.y+(b.y-a.y)*k;wbApplyView();g.raf=requestAnimationFrame(step)};g.raf=requestAnimationFrame(step)}
+function uxnZoom(f){uxnGlide(()=>{const r=$('#bwrap').getBoundingClientRect();wbZoomAt(r.left+r.width/2,r.top+r.height/2,f)},220)}
+function uxnFling(tr){if(uxnRM()||!tr||tr.length<3)return;const now=performance.now(),l=tr[tr.length-1];if(now-l[0]>70)return;const f=tr.find(q=>l[0]-q[0]<=90)||tr[0],dt=l[0]-f[0];if(dt<12)return;let vx=(l[1]-f[1])/dt,vy=(l[2]-f[2])/dt;const sp=Math.hypot(vx,vy);if(sp<.25)return;const m=Math.min(1,3.2/sp);vx*=m;vy*=m;
+  const v=wbView(),g=UXN.gl={v,b:null,raf:0};let t0=now;const step=n=>{if(UXN.gl!==g)return;const d=Math.min(120,Math.max(0,n-t0));t0=n;v.x+=vx*d;v.y+=vy*d;const k=Math.exp(-d/260);vx*=k;vy*=k;wbApplyView();if(Math.hypot(vx,vy)<.03){UXN.gl=null;save();return}g.raf=requestAnimationFrame(step)};g.raf=requestAnimationFrame(step)}
+
+/* a row that runs on past its edge fades there */
+function uxnEdges(el){if(!el)return;const f=()=>{const m=el.scrollWidth-el.clientWidth,x=Math.abs(el.scrollLeft),rtl=getComputedStyle(el).direction==='rtl';el.classList.toggle('uxnfl',m>4&&(rtl?x<m-4:x>4));el.classList.toggle('uxnfr',m>4&&(rtl?x>4:x<m-4))};if(!el._uxne){el._uxne=1;el.addEventListener('scroll',f,{passive:true})}f()}
+function uxnInto(row,el){if(!row||!el)return;const a=row.getBoundingClientRect(),b=el.getBoundingClientRect(),z=uiZoom()||1;if(b.left<a.left+30)row.scrollLeft-=(a.left+48-b.left)/z;else if(b.right>a.right-30)row.scrollLeft+=(b.right-a.right+48)/z}
+
+/* 125–127: a press on the open board's tab opens its menu */
+function uxnBoardName(){const b=board();uiAsk(t('board.name'),boardName(b),v=>{v=String(v||'').trim();if(!v)return;b.name=v;save();renderBoards()},{max:80})}
+function uxnTabMenu(x){wbMenu(x,[['✎ '+t('uxn.ren'),uxnBoardName],['⧉ '+t('uxn.dupB'),()=>{const b=board();let j=JSON.stringify(b.els||[]);(b.els||[]).forEach(e=>{j=j.split('"'+e.id+'"').join('"'+uid()+'"')});const n=Object.assign(JSON.parse(JSON.stringify(b)),{id:uid(),name:t('uxn.copyOf',boardName(b)),els:JSON.parse(j)});S.boards.splice(S.boards.indexOf(b)+1,0,n);S.activeBoard=n.id;WB.sel.clear();save();renderBoards();toast(t('uxn.dupDone'))}],null,
+  ['✕ '+t('board.del'),()=>{if(S.boards.length<2){toast(t('board.keepOne'));return}if(confirm(t('board.delQ',boardName(board())))){S.boards=S.boards.filter(b=>b!==board());S.activeBoard=S.boards[0].id;WB.sel.clear();save();renderBoards()}}]])}
+{hookFn('renderBoards',()=>renderBoards,f=>{renderBoards=f},'post',function(){const id=board().id,row=$('#boardTabs .uxnbt'),top=$('#boardTabs .wbtop');if(!row||!top)return;
+  $$('#boardTabs .btab[data-id]').forEach(b=>{const on=b.classList.contains('on');b.setAttribute('aria-pressed',on);if(on){b.setAttribute('aria-haspopup','menu');b.title=t('uxn.tabMenu')}else b.removeAttribute('title')});
+  [['#bAdd','uxn.newB'],['#wbUndo','undo'],['#wbRedo','uxn.redo'],['#wbZo','uxn.zout'],['#wbZi','uxn.zin'],['#bZoom','uxn.z100'],['#wbMore','uxn.boardMenu']].forEach(([q,k])=>{const b=$(q);if(!b)return;const s=b.title;b.setAttribute('aria-label',t(k));b.title=t(k)+(/^Ctrl/.test(s)?'  '+s:'')});['#wbIns','#wbTpl','#wbMore'].forEach(q=>$(q)&&$(q).setAttribute('aria-haspopup','menu'));
+  const w=$('#bworld'),ch=UXN.bid&&UXN.bid!==id;UXN.bid=id;if(ch)uxnMove(w,[{opacity:0},{opacity:1}],220);
+  readSoon('uxntabs',()=>{const on=row.querySelector('.on');uxnInto(row,on);uxnEdges(row);uxnEdges(top);wbBarKeep()});if(typeof l15UR==='function')l15UR()})}
+/* 110: nothing to take back: the buttons say so */
+{hookFn('l15UR',()=>l15UR,f=>{l15UR=f},'post',function(){[['#wbUndo',WB.hist],['#wbRedo',WB.redo]].forEach(([q,H])=>{const b=$(q),h=H[board().id];if(b)b.disabled=!(h&&h.length)})})}
+
+/* 114–117: the tool bar keeps its place, the focus and says which tool is chosen */
+UXN.tb={};
+{hookFn('wbToolbar',()=>wbToolbar,f=>{wbToolbar=f},'pre',function(){const a=document.activeElement;UXN.tb.f=null;if(a&&a!==document.body&&a.closest&&a.closest('#btbar,.wbdock')&&(a.type==='range'||a.matches(':focus-visible'))){const k=[...a.attributes].find(x=>/^data-/.test(x.name));if(k)UXN.tb.f=/^data-(t|a|r|pick|em)$/.test(k.name)?`[${k.name}="${k.value}"]`:`[${k.name}]`}})}
+{hookFn('wbToolbar',()=>wbToolbar,f=>{wbToolbar=f},'post',function(){const w=$('#bwrap'),tb=$('#btbar');if(!w||!tb)return;const T=UXN.tb,A=tb.querySelector('.wbt:not(.wbs)'),B=w.querySelector('.wbs'),D=w.querySelector('.wbdock');
+  [[A,'a','scrollLeft'],[D?null:B,'b','scrollLeft'],[D,'d','scrollTop']].forEach(([el,k,p])=>{if(!el)return;if(T[k])el[p]=T[k];el.addEventListener('scroll',()=>{T[k]=el[p]},{passive:true})});
+  w.querySelectorAll('#btbar button,.wbdock button').forEach(b=>{if(b.title&&!b.hasAttribute('aria-label'))b.setAttribute('aria-label',b.title);if(b.dataset.t||b.closest('.wbseg')||['auto','rx','lock','dash','fw','fi'].some(k=>k in b.dataset))b.setAttribute('aria-pressed',b.classList.contains('on'))});
+  w.querySelectorAll('.wbr').forEach(l=>{const i=l.querySelector('input'),o=l.querySelector('output');i.setAttribute('aria-label',l.title);const f=()=>i.setAttribute('aria-valuetext',o.textContent);f();i.addEventListener('input',f)});
+  w.querySelectorAll('[data-pick]').forEach(b=>{const k=b.dataset.pick,e=wbSelFor(k)[0],c=e?wbGet(e,k):(wbSt(WB_TK[WB.tool]||'')||{})[k];b.setAttribute('aria-label',b.title+': '+uxnCol(c));b.setAttribute('aria-haspopup','dialog')});
+  if(T.f){const b=w.querySelector('#btbar '+T.f+',.wbdock '+T.f);if(b)b.focus({preventScroll:true})}
+  const tool=WB.tool!==T.tool;T.tool=WB.tool;if(!w.offsetParent&&!tool)return;readSoon('uxntb',()=>{if(tool&&A)uxnInto(A,A.querySelector('.tool.on'));uxnEdges(A);if(!D)uxnEdges(B);else{const f=()=>D.classList.toggle('uxnfd',D.scrollHeight-D.clientHeight-D.scrollTop>4);D.addEventListener('scroll',f,{passive:true});f()}UXN.barH=tb.offsetHeight});uxnSelUi();uxnEmpty()})}
+/* 119: colours by name */
+{hookFn('wbColorPop',()=>wbColorPop,f=>{wbColorPop=f},'post',function(btn,k){const p=$('#ppPop');if(!p||!p.classList.contains('wbcpop'))return;p.querySelectorAll('.cdot').forEach(b=>{if(b.dataset.padd)return;const i=b.querySelector('i'),c=b.title,n=/^(auto|accent|#)/.test(c)?uxnCol(c):c;b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',b.classList.contains('on'))});const ad=p.querySelector('[data-padd]');if(ad)ad.setAttribute('aria-label',ad.title)})}
+
+/* 149, 124: the handle and the size label stand on the board itself: one size at every zoom, never cut by the element or the edge */
+{const w=$('#bwrap');if(w){const h=document.createElement('i');h.id='uxnBh';h.className='bh uxnbh';h.hidden=true;w.append(h);const e=document.createElement('div');e.id='uxnWbE';e.className='uxnwbe';e.hidden=true;w.append(e);
+  /* 166: writing near the edge made the browser scroll the board's own box (tools and all): the view moves instead */
+  w.addEventListener('scroll',()=>{const x=w.scrollLeft,y=w.scrollTop;if(!x&&!y)return;w.scrollLeft=w.scrollTop=0;const v=wbView();v.x-=x;v.y-=y;wbApplyView()});
+  if(window.ResizeObserver)new ResizeObserver(l=>{const r=l[0].contentRect;UXN.bw=r.width;UXN.bh=r.height;uxnSelUi()}).observe(w)}}
+function uxnDimAt(d,x,top,bot){const W=UXN.bw||1e4,H=UXN.bh||1e4,n=d.textContent.length*6.7+16;let y=bot+10;if(y+22>H-(UXN.barH||0)-14)y=top-30;d.style.left=Math.max(6,Math.min(W-n-6,x))+'px';d.style.top=Math.max(6,Math.min(H-28,y))+'px'}
+function uxnSelUi(){if(UXN.su)return;UXN.su=requestAnimationFrame(()=>{UXN.su=0;try{wbyDim()}catch(e){}uxnHandle()})}
+function uxnHandle(){const h=$('#uxnBh'),w=$('#bwrap');if(!h||!w)return;const id=WB.sel.size===1?[...WB.sel][0]:null,e=id&&wbFind(id),n=id&&WB.nodes[id],on=!!(e&&n&&!e.lock&&e.type!=='arrow'&&WB.tool==='select'&&!WB.present&&WB.edit!==id&&!n.classList.contains('wbcoff'));
+  w.classList.toggle('uxnone',on);h.hidden=!on;if(!on)return;const b=wbBox(e),v=wbView(),o=Math.min(b.w,b.h)*v.z<64?14:3;h.dataset.id=id;h.style.transform=`translate(${(b.x+b.w)*v.z+v.x+o}px,${(b.y+b.h)*v.z+v.y+o}px)`}
+{hookFn('wbSetSel',()=>wbSetSel,f=>{wbSetSel=f},'post',uxnHandle)}
+{hookFn('wbApplyView',()=>wbApplyView,f=>{wbApplyView=f},'post',function(){if(WB.sel.size)uxnHandle()})}
+{hookFn('wbPlace',()=>wbPlace,f=>{wbPlace=f},'post',function(n,e){if(e&&WB.sel.has(e.id))uxnSelUi()})}
+
+/* 132: an empty board says how to begin */
+function uxnEmpty(){const e=$('#uxnWbE');if(!e)return;const on=!WB.present&&!wbEls().length;if(on)e.innerHTML=`<b>${esc(t('uxn.wbE1'))}</b><span>${esc(t(matchMedia('(hover:none)').matches?'uxn.wbE2t':'uxn.wbE2'))}</span>`;e.hidden=!on}
+{hookFn('wbAdd',()=>wbAdd,f=>{wbAdd=f},'post',uxnEmpty)}
+{hookFn('wbPresEnd',()=>wbPresEnd,f=>{wbPresEnd=f},'post',function(){uxnEmpty();uxnSelUi()})}
+
+/* 131: what was removed can come back, even after other changes */
+{hookFn('wbCopy',()=>wbCopy,f=>{wbCopy=f},'pre',function(cut){UXN.cut=!!cut})}
+{hookFn('wbDelete',()=>wbDelete,f=>{wbDelete=f},'pre',function(){UXN.del=[...WB.sel].map(wbFind).filter(e=>e&&!e.lock)})}
+{hookFn('wbDelete',()=>wbDelete,f=>{wbDelete=f},'post',function(){const D=UXN.del,cut=UXN.cut;UXN.del=null;UXN.cut=false;if(!D||!D.length||cut)return;const bid=board().id,h=WB.hist[bid],last=h&&h[h.length-1];
+  uxnOffer(D.length>1?t('uxn.elDelN',D.length):t('uxn.elDel'),t('undo'),()=>{const b=S.boards.find(x=>x.id===bid);if(!b)return;const H=WB.hist[bid];
+    if(board()===b&&H&&H[H.length-1]===last)wbUndo();else{const have=new Set(b.els.map(e=>e.id));if(board()===b)wbSnap();b.els.push(...D.filter(e=>!have.has(e.id)));save();if(board()===b)wbRender()}if(board()===b)wbSetSel(D.map(e=>e.id).filter(wbFind))})})}
+
+/* 137: pictures on their way */
+function uxnBusy(n){const w=$('#bwrap');if(!n||!w)return()=>{};w.setAttribute('aria-busy','true');const tm=setTimeout(()=>{toast(t('uxn.imgAdd'));w.classList.add('uxnbusy')},250);return()=>{clearTimeout(tm);w.removeAttribute('aria-busy');w.classList.remove('uxnbusy')}}
+
+/* 153, 154: the element's menu at the pointer */
+/* the finger that opened the menu must not choose from it as it lifts */
+addEventListener('pointerup',()=>{if(UXN.lp&&!UXN.lpu)UXN.lpu=performance.now()},true);
+addEventListener('click',e=>{if(!UXN.lp)return;const u=UXN.lpu||0;UXN.lp=UXN.lpu=0;if(u&&performance.now()-u<350){e.preventDefault();e.stopPropagation()}},true);
+function uxnElMenu(x,y){window._ppGuard=Date.now()+700;wbSelMenu({id:'',dataset:{a:'more'},classList:{contains:()=>false},closest:()=>null,getBoundingClientRect:()=>({left:x,right:x,top:y,bottom:y,width:0,height:0,x,y})})}
+
+/* 152: the element being written in stays above the phone's keyboard; the board comes back afterwards */
+function uxnEditSee(){const E=UXN.ed;if(!E||!MOB.matches||WB.edit!==E.id)return;const n=WB.nodes[E.id],w=$('#bwrap'),bar=$('#btbar');if(!n||!w)return;uxnGlideStop(true);wbBarKeep();const z=uiZoom()||1,vb=window.visualViewport?visualViewport.offsetTop+visualViewport.height:innerHeight,r=n.getBoundingClientRect(),wr=w.getBoundingClientRect(),lim=Math.min(vb,wr.bottom,bar.getBoundingClientRect().top)-12;
+  const d=Math.min(r.bottom-lim,r.top-wr.top-12);if(d<=2)return;const v=wbView();if(!E.y0)E.y0=[v.y];uxnGlide(()=>{v.y-=d/z;wbApplyView()},200);E.y1=v.y;if(UXN.gl)E.y1=UXN.gl.b.y}
+function uxnEditIn(id){UXN.ed={id};uxnHandle();if(MOB.matches)[60,420].forEach(ms=>setTimeout(uxnEditSee,ms))}
+function uxnEditOut(){const E=UXN.ed;UXN.ed=null;uxnSelUi();if(!E||!E.y0)return;uxnGlideStop(true);setTimeout(()=>{const v=wbView();if(UXN.ed||WB.op||Math.abs(v.y-E.y1)>1)return;uxnGlide(()=>{v.y=E.y0[0];wbApplyView();save()},220)},120)}
+addEventListener('resize',()=>{if(UXN.ed)uxnEditSee()});if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(UXN.ed)uxnEditSee()});
+
+/* 136: names for the presentation's buttons: in Arabic the left one goes on */
+{hookFn('wbPresent',()=>wbPresent,f=>{wbPresent=f},'post',function(){const r=document.documentElement.dir==='rtl';$$('.bpres [data-p]').forEach(b=>{const n=t(b.dataset.p==='x'?'uxn.presX':(b.dataset.p==='1')!==r?'uxn.presN':'uxn.presP');b.setAttribute('aria-label',n);b.title=n});uxnHandle();uxnEmpty()})}
