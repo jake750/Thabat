@@ -149,3 +149,9 @@ html.mode-light :is(.lbpl.lpv,.bkr) .btn:not(.pri,.uxldng){background:#ffffff12;
 .lbpl.lpv .lpvnx{color:#ffffffb0}
 html.mode-light :is(.lbpl.lpv,.bkr) :is(.in,.nsb){background:#ffffff14!important;border-color:#ffffff2e;color:#f3f3f5}
 html.mode-light :is(.lbpl.lpv,.bkr) .in::placeholder{color:#b3b5bd}
+@media(max-width:700px){#v-lib .lbcont,#v-lib .lbch.lchtg{min-height:44px}}
+@media(max-width:700px){
+  .bkr #bkPx{position:relative}.bkr #bkPx::after{content:"";position:absolute;inset:50% auto auto 50%;width:46px;height:46px;transform:translate(-50%,-50%)}
+  .bkr #bk2Sl{height:40px;margin-block:-12px}
+  .bkr .bkme{display:inline-grid;place-items:center;min-width:44px;min-height:40px;margin-block:-10px}
+}
