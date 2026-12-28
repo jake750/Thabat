@@ -206,7 +206,7 @@ function uxhTstOut(el,dx){if(!el||el._gone)return;el._gone=true;const end=()=>{i
  const x=document.createElement('button');x.type='button';x.id='uxhCmdX';x.textContent='✕';x.onclick=()=>cmdClose();i.after(x);
  const fit=()=>{const r=$('#cmdRes'),vv=window.visualViewport;if(!vv||!uxhOn('#cmdk'))return;const kb=MOB.matches&&vv.height<innerHeight-120;r.style.maxHeight=kb?Math.max(120,(vv.height+vv.offsetTop-r.getBoundingClientRect().top-14)/(uiZoom()||1))+'px':''};
  if(window.visualViewport)visualViewport.addEventListener('resize',()=>readSoon('uxhCmd',fit));
- hookFn('cmdOpen',()=>cmdOpen,f=>{cmdOpen=f},'post',function(){x.setAttribute('aria-label',t('uxh.close'));i.setAttribute('aria-label',t('cmd.ph'));$('#cmdRes').setAttribute('aria-label',t('cmd.ph'));readSoon('uxhCmd',fit)})}
+ hookFn('cmdOpen',()=>cmdOpen,f=>{cmdOpen=f},'post',function(){x.setAttribute('aria-label',t('uxh.close'));i.setAttribute('aria-label',t('cmd.ph'));i.setAttribute('enterkeyhint','go');$('#cmdRes').setAttribute('aria-label',t('cmd.ph'));readSoon('uxhCmd',fit)})}
 
 /* ---- questions in the app's own window instead of the browser's ----
    Code all over the app asks with confirm() and prompt() and goes on with the answer in the same line, which only the browser can do.
