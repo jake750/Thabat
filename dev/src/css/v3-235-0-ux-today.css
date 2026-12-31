@@ -64,7 +64,10 @@ html[dir=rtl] .dtl .pts span.uxte0{transform:none!important}html[dir=rtl] .dtl .
 }
 /* adhkar */
 #adhSheet .dh:focus-visible,#tsTap:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-#adhSheet .dh .afb{padding:5px 8px;border-radius:9px}
+#adhSheet .dh .afb{padding:5px 8px;border-radius:9px;margin-inline-start:-8px;white-space:nowrap}
+/* 3.237.2: the foot of a dhikr is one line at any width: what it is («الفضل» goes above the text when both don't fit), then the buttons */
+#adhSheet .dh .ft{flex-wrap:nowrap}#adhSheet .dh .lbl{flex:1 1 0;min-width:0;flex-wrap:nowrap;gap:4px;padding:0}#adhSheet .dh .acts{flex:none}
+#adhSheet .dh .adi{flex:0 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}#adhSheet .dh .adm{min-width:0;line-height:1.6}#adhSheet .dh .adm>*{display:inline-block}#adhSheet .dh .lbl button{flex:none}
 #tsUndo:disabled,[data-gm]:disabled,#adhF [data-undo]:disabled{opacity:.4;pointer-events:none}
 @media(hover:none){.mitem :is(.edit,.del){opacity:.75!important}}
 @media(max-width:700px){
@@ -72,8 +75,8 @@ html[dir=rtl] .dtl .pts span.uxte0{transform:none!important}html[dir=rtl] .dtl .
   #adhSheet #adhSeg{order:1;flex:1 1 calc(100% - 62px);min-width:0}#adhSheet #adhClose{order:2;min-width:44px;min-height:44px}
   #adhSheet #adhXg{order:3;flex-basis:100%}#adhSheet .prog{order:4;flex:1 1 100%}#adhSheet #adhFocusBtn{order:5}#adhSheet #adhReset{order:6}#adhSheet .sheet-head>#adyBtn{order:6}#adhSheet .sheet-head>.btn{flex:1 1 auto;justify-content:center}
   #adhSheet #adhSeg button,#adhSheet .sheet-head .btn{min-height:44px}
-  #adhSheet .dh .ft{flex-wrap:wrap;gap:4px 10px;margin-top:6px}#adhSheet .dh .acts{margin-inline-start:auto}
-  #adhSheet .dh .afb,#adhSheet .dh .aok{min-height:44px}#adhSheet .dh .aok{padding-inline:15px}
+  #adhSheet .dh .ft{gap:8px;margin-top:8px}#adhSheet .dh .acts{gap:8px}
+  #adhSheet .dh .aok{min-height:44px}#adhSheet .dh .afb{min-height:30px;position:relative}#adhSheet .dh .afb::before{content:"";position:absolute;inset:-8px 0}#adhSheet .dh .aok{padding-inline:13px}
   #adhSheet .dh .adel{width:44px;height:44px;margin-block:-6px}
   #adhF .afnav .btn{min-height:44px}
   #tsBox .chip,#tsBox .btn{min-height:44px}

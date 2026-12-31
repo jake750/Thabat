@@ -17,7 +17,7 @@ public class Bridge {
     Bridge(MainActivity a) { this.a = a; }
 
     @JavascriptInterface
-    public String version() { return "16"; }
+    public String version() { return "17"; }
 
     /* 3.227: the launcher icon in the theme colour (switched when the app goes to the background, IconSw) */
     @JavascriptInterface

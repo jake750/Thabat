@@ -80,7 +80,12 @@ body[data-view="quran"] #infoBox{overflow-anchor:none}
 /* the hifz map */
 #qMap h3{flex-wrap:wrap;row-gap:4px}#qMap h3>span:first-child{flex:1 1 100%}
 #v-quran .hselbar.on{position:sticky;bottom:12px;z-index:6;background:var(--panel2);background:color-mix(in srgb,var(--accF) 12%,var(--panel2));box-shadow:0 8px 24px rgba(0,0,0,.28)}
-@media(max-width:700px){#v-quran .hselbar.on{bottom:calc(92px + env(safe-area-inset-bottom,0px))}#v-quran .hselbar .btn.sm{min-height:44px}#hmap:not(.hzdzz) .hc{width:11.2px;height:15px}#qMap .fdvch{min-height:40px}}
+@media(max-width:700px){#v-quran .hselbar.on{bottom:calc(92px + env(safe-area-inset-bottom,0px))}#v-quran .hselbar .btn.sm{min-height:44px}#hmap:not(.hzdzz) .hc{height:15px}#qMap .fdvch{min-height:40px}}
+/* 3.237.2: every row fits the card at any interface zoom: a cell is as wide as the longest row (juz 30 = 23 pages, --hn) allows, up to --hcm;
+   the page counts stand in one column after it */
+#hmap{--hcm:10px;--hcw:min(var(--hcm),calc((100cqw - 46px)/var(--hn,23) - 2px))}
+#hmap:not(.hzdzz) .hc{width:var(--hcw)}#hmap:not(.hzdzz) .hrow{width:calc(46px + var(--hn,23)*(var(--hcw) + 2px))}#hmap .hrow .q8fcn{margin-inline-start:auto}
+@media(max-width:700px){#hmap{--hcm:11.2px}}
 #hmap{-webkit-touch-callout:none;-webkit-user-select:none}
 /* one foot at a time, and nothing under it */
 body[data-view="quran"] #infoBox .infob .thumbbar{position:static;background:none;backdrop-filter:none;border-top:0;margin-inline:0;padding-inline:0}

@@ -1,7 +1,7 @@
 # Thabat (ثبات): guide for Claude
 
 Prayer-centred productivity app by Fourat Bouchaa, credited **jake750_**. One HTML file (no framework, works from `file://`) + Android WebView shell + Windows helper.
-- Version: **3.237.1** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 48, bridge 16 (launcher icon = 9 `Ic_<colour>` aliases, `IconSw.java`, `dev/android/mkicons.py`).
+- Version: **3.237.2** (`APP_VER`). Performance: `python dev/perf.py` (see its header) before and after any heavy change; three tiers `perfTier()`. Android shell: `android/base.apk` = versionCode 49, bridge 17 (launcher icon = 15 `Ic_<colour>` aliases; a new theme colour goes in the 4 places named in `mkicons.py`, `IconSw.java`, `dev/android/mkicons.py`).
 - History, design notes per release, finished lists and **rejected suggestions** are in `CLAUDE_ARCHIVE.md` — grep it, never load it whole.
 
 ## Active
